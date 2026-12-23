@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ANSWER_KEYS, SEED_QUESTIONS } from "@/lib/game/content";
+import { ANSWER_KEYS } from "@/lib/game/answer-keys.server";
+import { SEED_QUESTIONS } from "@/lib/game/content";
 import { buildSession } from "@/lib/game/session";
 import { scoreSession } from "@/lib/game/scoring";
 import type { SubmittedAnswer } from "@/lib/game/types";

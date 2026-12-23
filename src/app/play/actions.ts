@@ -4,7 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getAuthUser } from "@/lib/auth/session";
 import { buildSession } from "@/lib/game/session";
 import { scoreSession } from "@/lib/game/scoring";
-import { ANSWER_KEYS, SEED_QUESTIONS } from "@/lib/game/content";
+import { SEED_QUESTIONS } from "@/lib/game/content";
+import { ANSWER_KEYS } from "@/lib/game/answer-keys.server";
 import { getSubjectsForGrade } from "@/lib/curriculum/framework";
 import type { GameModeId, Question, SubmittedAnswer } from "@/lib/game/types";
 

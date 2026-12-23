@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { isSubjectValidForGrade } from "@/lib/curriculum/framework";
-import { ANSWER_KEYS, SEED_QUESTIONS } from "@/lib/game/content";
+import { ANSWER_KEYS } from "@/lib/game/answer-keys.server";
+import { SEED_QUESTIONS } from "@/lib/game/content";
 import type { SubjectId } from "@/lib/curriculum/framework";
 
 describe("integritas bank soal", () => {
