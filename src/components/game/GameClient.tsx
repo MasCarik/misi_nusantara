@@ -63,6 +63,7 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
   const [selected, setSelected] = useState("");
   const [result, setResult] = useState<ScorePayload | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isEphemeral, setIsEphemeral] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   const startedAtRef = useRef<number>(0);
@@ -82,6 +83,7 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
         setCurrent(0);
         setSelected("");
         setResult(null);
+        setIsEphemeral(payload.isEphemeral);
         startedAtRef.current = Date.now();
         setPhase("playing");
       } catch {
@@ -122,7 +124,7 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
 
     startTransition(async () => {
       try {
-        const scored = await submitSessionAction(session.mode, next);
+        const scored = await submitSessionAction(session.mode, session.sessionId, next);
         setResult(scored);
         setPhase("result");
       } catch {
@@ -145,6 +147,13 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
             jawaban dinilai di server, jadi hasilmu selalu jujur.
           </p>
         </div>
+
+        {isEphemeral ? (
+          <p className="mt-6 rounded-2xl border border-warn-200 bg-warn-50 px-4 py-3 text-xs font-semibold leading-6 text-warn-800">
+            Progres belum tersimpan: penyimpanan sedang disiapkan. Kamu tetap
+            bisa bermain dan melihat hasilmu sekarang.
+          </p>
+        ) : null}
 
         {error ? (
           <div
@@ -366,7 +375,12 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
             <dl className="mt-8 grid grid-cols-3 gap-3">
               <ResultStat label="Poin" value={String(result.totalPoints)} />
               <ResultStat label="XP" value={String(result.xpAwarded)} />
-              <ResultStat label="Maks" value={String(result.maxPoints)} />
+              <ResultStat
+                label={result.totalXp === null ? "Maks" : "Total XP"}
+                value={String(
+                  result.totalXp === null ? result.maxPoints : result.totalXp
+                )}
+              />
             </dl>
           </div>
         </div>

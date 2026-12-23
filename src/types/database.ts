@@ -178,6 +178,276 @@ export interface Database {
           },
         ];
       };
+
+      subjects: {
+        Row: {
+          id: string;
+          name: string;
+          phases: string[];
+          is_integrated_sd: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id: string;
+          name: string;
+          phases: string[];
+          is_integrated_sd?: boolean;
+          created_at?: string;
+        };
+        Update: {
+          name?: string;
+          phases?: string[];
+          is_integrated_sd?: boolean;
+        };
+        Relationships: [];
+      };
+      topics: {
+        Row: {
+          id: string;
+          subject_id: string;
+          name: string;
+          description: string | null;
+          grade_level: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          subject_id: string;
+          name: string;
+          description?: string | null;
+          grade_level: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          name?: string;
+          description?: string | null;
+          grade_level?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "topics_subject_id_fkey";
+            columns: ["subject_id"];
+            isOneToOne: false;
+            referencedRelation: "subjects";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      learning_objectives: {
+        Row: {
+          id: string;
+          topic_id: string;
+          code: string;
+          description: string;
+          pancasila_dimensions: string[];
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id: string;
+          topic_id: string;
+          code: string;
+          description: string;
+          pancasila_dimensions?: string[];
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          code?: string;
+          description?: string;
+          pancasila_dimensions?: string[];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "learning_objectives_topic_id_fkey";
+            columns: ["topic_id"];
+            isOneToOne: false;
+            referencedRelation: "topics";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      questions: {
+        Row: {
+          id: string;
+          objective_id: string;
+          subject_id: string;
+          grade_level: number;
+          difficulty: number;
+          question_type: string;
+          prompt: string;
+          options: unknown;
+          context_ref: string | null;
+          is_published: boolean;
+          created_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id: string;
+          objective_id: string;
+          subject_id: string;
+          grade_level: number;
+          difficulty: number;
+          question_type: string;
+          prompt: string;
+          options?: unknown;
+          context_ref?: string | null;
+          is_published?: boolean;
+          created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          prompt?: string;
+          options?: unknown;
+          difficulty?: number;
+          is_published?: boolean;
+          context_ref?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "questions_objective_id_fkey";
+            columns: ["objective_id"];
+            isOneToOne: false;
+            referencedRelation: "learning_objectives";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "questions_subject_id_fkey";
+            columns: ["subject_id"];
+            isOneToOne: false;
+            referencedRelation: "subjects";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      game_sessions: {
+        Row: {
+          id: string;
+          user_id: string;
+          mode: string;
+          config: unknown;
+          seed: number;
+          grade_level: number;
+          status: string;
+          started_at: string;
+          completed_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          mode: string;
+          config?: unknown;
+          seed: number;
+          grade_level: number;
+          status?: string;
+          started_at?: string;
+          completed_at?: string | null;
+        };
+        Update: {
+          status?: string;
+          completed_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "game_sessions_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      attempts: {
+        Row: {
+          id: string;
+          session_id: string;
+          user_id: string;
+          question_id: string;
+          item_index: number;
+          response: string;
+          is_correct: boolean;
+          awarded_points: number;
+          elapsed_ms: number;
+          answered_at: string;
+        };
+        Insert: {
+          id?: string;
+          session_id: string;
+          user_id: string;
+          question_id: string;
+          item_index: number;
+          response: string;
+          is_correct: boolean;
+          awarded_points?: number;
+          elapsed_ms?: number;
+          answered_at?: string;
+        };
+        Update: never;
+        Relationships: [
+          {
+            foreignKeyName: "attempts_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "game_sessions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      xp_events: {
+        Row: {
+          id: string;
+          user_id: string;
+          session_id: string | null;
+          amount: number;
+          reason: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          session_id?: string | null;
+          amount: number;
+          reason: string;
+          created_at?: string;
+        };
+        Update: never;
+        Relationships: [];
+      };
+      player_profiles: {
+        Row: {
+          user_id: string;
+          xp: number;
+          level: number;
+          streak_days: number;
+          last_active_on: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          user_id: string;
+          xp?: number;
+          level?: number;
+          streak_days?: number;
+          last_active_on?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          xp?: number;
+          level?: number;
+          streak_days?: number;
+          last_active_on?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -203,6 +473,22 @@ export interface Database {
       };
       can_view_profile: {
         Args: { target_user: string };
+        Returns: boolean;
+      };
+      grade_answer: {
+        Args: { target_question: string; submitted_response: string };
+        Returns: boolean;
+      };
+      award_session_xp: {
+        Args: { target_session: string };
+        Returns: number;
+      };
+      level_for_xp: {
+        Args: { total_xp: number };
+        Returns: number;
+      };
+      has_org_role_staff: {
+        Args: Record<string, never>;
         Returns: boolean;
       };
     };
