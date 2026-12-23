@@ -1,4 +1,4 @@
-import { CompassMark } from "@/components/brand/Icons";
+import { CompassRose } from "@/components/brand/Icons";
 
 /**
  * Lambang produk.
@@ -30,7 +30,7 @@ export function Logo({
       <span
         className={`flex ${box} shrink-0 items-center justify-center bg-brand-900 text-accent-300 shadow-[0_2px_10px_rgb(12_38_33/0.22)]`}
       >
-        <CompassMark size={glyph} />
+        <CompassRose size={glyph} />
       </span>
 
       {showWordmark ? (

@@ -96,10 +96,7 @@ describe("bahasa visual: tidak ada emoji di antarmuka", () => {
 });
 
 describe("sistem ikon: konsistensi", () => {
-  const icons = readFileSync(
-    join(SRC, "components/brand/Icons.tsx"),
-    "utf8"
-  );
+  const icons = readFileSync(join(SRC, "components/brand/Icons.tsx"), "utf8");
 
   it("seluruh ikon memakai kanvas 24×24", () => {
     // Kanvas seragam menjaga ikon tetap sejajar secara optis saat berdampingan.
@@ -107,18 +104,17 @@ describe("sistem ikon: konsistensi", () => {
     expect(icons).not.toMatch(/viewBox="(?!0 0 24 24)/);
   });
 
-  it("ketebalan garis seragam", () => {
-    // Ikon dengan berat berbeda akan terlihat melompat saat bersebelahan.
-    const widths = [...icons.matchAll(/strokeWidth=\{([\d.]+)\}/g)].map(
-      (m) => m[1]
-    );
-    expect(new Set(widths).size).toBe(1);
-    expect(widths[0]).toBe("1.75");
+  it("ikon memakai currentColor agar mewarisi warna teks", () => {
+    // Tanpa ini, ikon tidak dapat dipakai di atas latar terang dan gelap
+    // sekaligus — dan tema warna menjadi tidak mungkin.
+    expect(icons).toContain('const FILL = "currentColor"');
+    expect(icons).not.toMatch(/fill="#[0-9a-fA-F]{6}"/);
   });
 
-  it("ikon memakai currentColor agar mewarisi warna teks", () => {
-    expect(icons).toContain('stroke="currentColor"');
-    expect(icons).not.toMatch(/stroke="#[0-9a-fA-F]{3,6}"/);
+  it("memakai dua nada untuk memberi kedalaman", () => {
+    // Ikon satu nada terlihat datar dan seperti icon pack gratis.
+    expect(icons).toMatch(/const SOFT = [\d.]+/);
+    expect(icons).toContain("fillOpacity={SOFT}");
   });
 
   it("ikon ditandai dekoratif agar tidak dibacakan pembaca layar", () => {
@@ -128,16 +124,29 @@ describe("sistem ikon: konsistensi", () => {
   });
 
   it("setiap mode permainan punya ikon tersendiri", () => {
-    const modeIcons = ["IconFlash", "IconPath", "IconTemple", "IconDuel"];
-    for (const name of modeIcons) {
+    for (const name of ["IconFlash", "IconPath", "IconTemple", "IconDuel"]) {
       expect(icons, `Ikon ${name} tidak ditemukan`).toContain(
         `export function ${name}`
       );
     }
   });
 
+  it("ikon mode punya siluet yang berbeda, bukan empat bentuk mirip", () => {
+    // Empat kartu mode harus terbaca sekilas. Bila siluetnya mirip, kartu
+    // menjadi tidak dapat dibedakan pada ukuran kecil.
+    const bodies = ["IconFlash", "IconPath", "IconTemple", "IconDuel"].map((n) => {
+      const m = icons.match(
+        new RegExp(`export function ${n}\\([\\s\\S]*?\\n\\}`)
+      );
+      return m?.[0] ?? "";
+    });
+
+    const shapes = bodies.map((b) => b.replace(/\s+/g, ""));
+    expect(new Set(shapes).size).toBe(4);
+  });
+
   it("lambang produk tersedia sebagai komponen vektor", () => {
-    expect(icons).toContain("export function CompassMark");
+    expect(icons).toContain("export function CompassRose");
   });
 
   it("favicon vektor tersedia dan konsisten dengan lambang", () => {

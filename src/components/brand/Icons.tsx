@@ -3,21 +3,21 @@ import type { SVGProps } from "react";
 /**
  * SISTEM IKON MISI NUSANTARA
  * ============================================================
- * Ikon orisinal, bukan emoji. Emoji membuat antarmuka terlihat cepat dan
- * gratis — dan memang terlihat seperti itu. Sistem ini menggantinya dengan
- * bahasa visual yang konsisten.
+ * Ikon duotone berisi (filled), bukan garis tipis.
  *
- * ATURAN DESAIN (dipatuhi seluruh ikon di berkas ini):
- * - Kanvas 24×24. Seluruh bentuk duduk di dalamnya.
- * - Ketebalan garis 1,75 dengan ujung dan sambungan membulat.
- * - `currentColor` untuk garis utama, sehingga ikon mewarisi warna teks.
- * - Aksen opsional memakai `currentColor` dengan opasitas 0,35 — memberi
- *   kedalaman dua nada tanpa menambah warna baru ke sistem.
- * - Tidak ada detail di bawah 1,5px; ikon harus tetap terbaca pada 20px.
+ * MENGAPA BERISI, BUKAN GARIS:
+ * Versi pertama sistem ini memakai garis tipis seragam — dan hasilnya terlihat
+ * seperti icon pack gratis. Ikon garis tanpa warna dan tanpa bobot kehilangan
+ * kepribadian, dan pada ukuran 26px di dalam kotak berwarna terlihat kosong.
+ * Ikon berisi memberi massa visual, sehingga kartu terasa padat dan ikon tetap
+ * terbaca pada ukuran kecil.
  *
- * Mengganti ikon: pertahankan kanvas dan ketebalan garis agar baris ikon
- * tetap sejajar secara optis. Ikon dengan berat berbeda akan terlihat
- * "melompat" saat bersebelahan.
+ * ATURAN (dipatuhi seluruh ikon di berkas ini):
+ * - Kanvas 24×24. Bentuk mengisi ±80% kanvas, tidak mengambang di tengah.
+ * - Dua nada: bentuk utama `currentColor` penuh, aksen pada opasitas 0,35.
+ *   Ini memberi kedalaman tanpa menambah warna ke sistem.
+ * - Garis hanya dipakai sebagai aksen (urat daun, centang), bukan struktur.
+ * - Tidak ada detail di bawah 1,5px; ikon harus terbaca pada 20px.
  */
 
 export type IconProps = SVGProps<SVGSVGElement> & {
@@ -32,10 +32,6 @@ function Icon({ size = 24, children, ...props }: IconProps) {
       height={size}
       viewBox="0 0 24 24"
       fill="none"
-      stroke="currentColor"
-      strokeWidth={1.75}
-      strokeLinecap="round"
-      strokeLinejoin="round"
       aria-hidden="true"
       focusable="false"
       {...props}
@@ -45,78 +41,122 @@ function Icon({ size = 24, children, ...props }: IconProps) {
   );
 }
 
-/* ============================================================
-   MARCA — KOMPAS NUSANTARA
-   ============================================================
-   Mawar kompas bergaya, dengan geometri yang mengingatkan pada motif
-   batik: lingkaran luar, empat penjuru, dan jarum belah ketupat.
-   Dipakai sebagai lambang produk di header dan favicon. */
+/** Bentuk utama — warna penuh. */
+const FILL = "currentColor";
+/** Bentuk sekunder — nada lebih terang, memberi kedalaman. */
+const SOFT = 0.38;
 
-export function CompassMark({ size = 24, ...props }: IconProps) {
+/* ============================================================
+   LAMBANG PRODUK — MAWAR KOMPAS
+   ============================================================
+   Delapan penjuru: empat utama penuh, empat diagonal lebih terang, di atas
+   cincin. Geometrinya mengingatkan motif batik tanpa menjadi ornamen literal.
+   Bentuknya padat sehingga terbaca bahkan pada 16px (favicon). */
+
+export function CompassRose({ size = 24, ...props }: IconProps) {
   return (
     <Icon size={size} {...props}>
-      {/* Lingkaran luar */}
-      <circle cx="12" cy="12" r="9" />
-      {/* Jarum belah ketupat — dua nada untuk kedalaman */}
-      <path d="M12 4.5 L15 12 L12 19.5 L9 12 Z" opacity="0.35" />
-      <path d="M12 4.5 L15 12 L12 19.5" />
-      {/* Penjuru mendatar */}
-      <path d="M4.5 12 H7.5 M16.5 12 H19.5" opacity="0.5" />
+      {/* Cincin luar */}
+      <circle cx="12" cy="12" r="10" fill={FILL} fillOpacity="0.18" />
+      {/* Penjuru diagonal — lebih terang */}
+      <path
+        d="M12 2 L14.6 9.4 L22 12 L14.6 14.6 L12 22 L9.4 14.6 L2 12 L9.4 9.4 Z"
+        fill={FILL}
+        fillOpacity={SOFT}
+      />
+      {/* Penjuru utama — penuh, menutupi diagonal di tengah */}
+      <path d="M12 1.5 L15.2 8.8 L22.5 12 L15.2 15.2 L12 22.5 L8.8 15.2 L1.5 12 L8.8 8.8 Z" fill={FILL} />
+      {/* Inti terang */}
+      <circle cx="12" cy="12" r="2.4" fill="#fff" fillOpacity="0.9" />
     </Icon>
   );
 }
 
 /* ============================================================
    MODE PERMAINAN
-   ============================================================ */
+   ============================================================
+   Setiap ikon punya siluet yang berbeda jelas pada 26px: kilat (tajam),
+   jalur (melingkar), candi (bertingkat), perisai (kokoh). Perbedaan siluet
+   inilah yang membuat empat kartu terbaca sekilas, bukan empat bentuk mirip. */
 
-/** Misi Kilat — kilat bergaya, bukan emoji petir. */
+/** Misi Kilat — kilat berisi, bukan garis. */
 export function IconFlash({ size = 24, ...props }: IconProps) {
   return (
     <Icon size={size} {...props}>
-      <path d="M13.5 2.5 L5.5 13 H11 L10.5 21.5 L18.5 11 H13 Z" />
-      <path d="M13.5 2.5 L5.5 13 H11" opacity="0.35" />
+      <path
+        d="M13.8 1.8 L4.6 13.2 C4.2 13.7 4.6 14.4 5.2 14.4 H9.6 L8.4 22.2 C8.3 22.9 9.2 23.2 9.6 22.6 L18.9 11.2 C19.3 10.7 18.9 10 18.3 10 H13.9 L15 1.8 C15.1 1.1 14.2 0.8 13.8 1.8 Z"
+        fill={FILL}
+      />
+      <path d="M13.8 1.8 L4.6 13.2 H9.6 L8.4 22.2" fill="#fff" fillOpacity="0.22" />
     </Icon>
   );
 }
 
-/** Latihan Acak — jalur terbuka, menandakan eksplorasi bebas. */
+/** Latihan Acak — jalur berkelok dengan panah, lambang eksplorasi. */
 export function IconPath({ size = 24, ...props }: IconProps) {
   return (
     <Icon size={size} {...props}>
-      <circle cx="6" cy="18" r="2.5" />
-      <circle cx="18" cy="6" r="2.5" />
-      <path d="M8.2 16.4 C11 14.5 9.5 10 13.5 8.6" strokeDasharray="2.5 2.5" />
-      <path d="M14.5 8.2 L18 6" opacity="0.35" />
+      {/* Jalur berkelok, dari bawah-kiri ke kanan-atas */}
+      <path
+        d="M3.6 20.4 C3.6 15.4 8.4 15.8 10.6 12.6 C12.6 9.6 11.4 5.4 15.4 4.2"
+        stroke={FILL}
+        strokeWidth="2.6"
+        strokeLinecap="round"
+      />
+      {/* Ujung panah, sejajar arah jalur */}
+      <path
+        d="M12.2 4.6 L16.4 3.4 L18 7.4"
+        stroke={FILL}
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* Titik awal */}
+      <circle cx="3.6" cy="20.4" r="2.4" fill={FILL} />
+      <circle cx="3.6" cy="20.4" r="1" fill="#fff" fillOpacity="0.8" />
     </Icon>
   );
 }
 
-/** Ujian Akademi — siluet candi bertingkat, motif Nusantara. */
+/** Ujian Akademi — piagam bergulung dengan segel, lambang ujian. */
 export function IconTemple({ size = 24, ...props }: IconProps) {
   return (
     <Icon size={size} {...props}>
-      {/* Puncak */}
-      <path d="M12 3 L14 6.5 H10 Z" />
-      {/* Tiga tingkat yang mengecil ke atas */}
-      <path d="M9.5 6.5 H14.5 L16 10.5 H8 Z" opacity="0.35" />
-      <path d="M8 10.5 H16 L17.5 14.5 H6.5 Z" />
-      {/* Dasar */}
-      <path d="M6.5 14.5 H17.5 V19 H6.5 Z" opacity="0.35" />
-      <path d="M4 19 H20" />
+      {/* Lembar piagam */}
+      <path
+        d="M4.6 2.4 H19.4 C20.5 2.4 21.4 3.3 21.4 4.4 V16.6 C21.4 17.7 20.5 18.6 19.4 18.6 H4.6 C3.5 18.6 2.6 17.7 2.6 16.6 V4.4 C2.6 3.3 3.5 2.4 4.6 2.4 Z"
+        fill={FILL}
+      />
+      {/* Baris teks */}
+      <rect x="6" y="6.4" width="12" height="1.7" rx="0.85" fill="#fff" fillOpacity="0.72" />
+      <rect x="6" y="10" width="8.6" height="1.7" rx="0.85" fill="#fff" fillOpacity="0.5" />
+      {/* Pita segel */}
+      <path d="M13.4 18.6 L15.4 22.6 L17.8 21 L20 22.4 L18 18.6 Z" fill={FILL} fillOpacity={SOFT} />
+      <circle cx="16.6" cy="15.4" r="3.1" fill="#fff" />
+      <circle cx="16.6" cy="15.4" r="1.7" fill={FILL} />
     </Icon>
   );
 }
 
-/** Arena Duel — dua bentuk berhadapan, bukan emoji pedang. */
+/** Arena Duel — perisai berisi dengan percikan benturan. */
 export function IconDuel({ size = 24, ...props }: IconProps) {
   return (
     <Icon size={size} {...props}>
-      {/* Perisai */}
-      <path d="M12 3 L19 5.5 V11.5 C19 16 16 19.5 12 21 C8 19.5 5 16 5 11.5 V5.5 Z" />
-      {/* Percikan di tengah — titik benturan */}
-      <path d="M12 9 V13 M10 11 H14" />
-      <path d="M12 3 L19 5.5 V11.5" opacity="0.35" />
+      <path
+        d="M12 1.8 L20.4 4.6 V11.4 C20.4 16.6 16.8 20.8 12 22.4 C7.2 20.8 3.6 16.6 3.6 11.4 V4.6 Z"
+        fill={FILL}
+      />
+      <path
+        d="M12 1.8 L20.4 4.6 V11.4 C20.4 16.6 16.8 20.8 12 22.4 Z"
+        fill="#fff"
+        fillOpacity="0.16"
+      />
+      {/* Percikan benturan */}
+      <path
+        d="M12 7 L13.4 10.6 L17 12 L13.4 13.4 L12 17 L10.6 13.4 L7 12 L10.6 10.6 Z"
+        fill="#fff"
+        fillOpacity="0.95"
+      />
     </Icon>
   );
 }
@@ -125,139 +165,180 @@ export function IconDuel({ size = 24, ...props }: IconProps) {
    MATA PELAJARAN
    ============================================================ */
 
-/** Matematika — susunan bilangan, bukan emoji angka. */
+/** Matematika — kartu angka berisi. */
 export function IconNumbers({ size = 24, ...props }: IconProps) {
   return (
     <Icon size={size} {...props}>
-      <rect x="3.5" y="4" width="17" height="16" rx="3" />
-      <path d="M8.5 9 V15" />
-      <path d="M8.5 9 H7 M8.5 9 H10" />
-      <path d="M15.5 9 V15" opacity="0.35" />
-      <path d="M13.5 12 H17.5" opacity="0.35" />
+      <rect x="2" y="3.4" width="20" height="17.2" rx="4" fill={FILL} fillOpacity={SOFT} />
+      <path d="M8.6 8 V16 M8.6 8 H7.2 M8.6 8 H10" stroke={FILL} strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M16 8 V16 M13.6 12 H18.4" stroke={FILL} strokeWidth="2.2" strokeLinecap="round" />
     </Icon>
   );
 }
 
-/** Bahasa Indonesia — buku terbuka. */
+/** Bahasa Indonesia — buku terbuka berisi. */
 export function IconBook({ size = 24, ...props }: IconProps) {
   return (
     <Icon size={size} {...props}>
-      <path d="M12 6.5 C10 5 7.5 4.5 4 4.5 V18 C7.5 18 10 18.5 12 20" />
-      <path d="M12 6.5 C14 5 16.5 4.5 20 4.5 V18 C16.5 18 14 18.5 12 20" opacity="0.35" />
-      <path d="M12 6.5 V20" />
+      <path d="M12 5.6 C9.8 3.8 7 3.1 3.2 3.1 V18.6 C7 18.6 9.8 19.3 12 21.1 Z" fill={FILL} />
+      <path d="M12 5.6 C14.2 3.8 17 3.1 20.8 3.1 V18.6 C17 18.6 14.2 19.3 12 21.1 Z" fill={FILL} fillOpacity={SOFT} />
+      <path d="M12 5.6 V21.1" stroke="#fff" strokeOpacity="0.45" strokeWidth="1.4" />
     </Icon>
   );
 }
 
-/** Bahasa Inggris — bola dunia dengan meridian. */
+/** Bahasa Inggris — bola dunia berisi dengan meridian. */
 export function IconGlobe({ size = 24, ...props }: IconProps) {
   return (
     <Icon size={size} {...props}>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M3 12 H21" />
-      <path d="M12 3 C15 6.5 15 17.5 12 21 C9 17.5 9 6.5 12 3 Z" opacity="0.35" />
+      <circle cx="12" cy="12" r="10" fill={FILL} />
+      <ellipse cx="12" cy="12" rx="4.6" ry="10" fill="#fff" fillOpacity="0.28" />
+      <path d="M2.4 8.6 H21.6 M2.4 15.4 H21.6" stroke="#fff" strokeOpacity="0.34" strokeWidth="1.3" />
+      <path d="M12 2 V22" stroke="#fff" strokeOpacity="0.34" strokeWidth="1.3" />
     </Icon>
   );
 }
 
-/** IPAS — daun dengan tulang daun, untuk alam dan sosial terpadu. */
+/** IPAS — daun berisi dengan urat, untuk alam dan sosial terpadu. */
 export function IconLeaf({ size = 24, ...props }: IconProps) {
   return (
     <Icon size={size} {...props}>
-      <path d="M20 4 C10 4 4 9 4 16 C4 18.5 5 20 5 20 C5 20 12 20 16 15 C19 11 20 4 20 4 Z" />
-      <path d="M5 20 C8 15 12 10 17 7" opacity="0.35" />
+      <path
+        d="M21 3 C9.5 3 3 8.5 3 16 C3 19 4.3 21 4.3 21 C4.3 21 12.5 21 17 15.5 C20.5 11.2 21 3 21 3 Z"
+        fill={FILL}
+      />
+      <path
+        d="M4.3 21 C7.5 15.5 12 10.5 17.5 6.8"
+        stroke="#fff"
+        strokeOpacity="0.5"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
     </Icon>
   );
 }
 
-/** IPA/IPS — labu erlenmeyer untuk sains dan sosial tingkat lanjut. */
+/** IPA/IPS — labu erlenmeyer berisi dengan cairan. */
 export function IconFlask({ size = 24, ...props }: IconProps) {
   return (
     <Icon size={size} {...props}>
-      <path d="M9.5 3 H14.5" />
-      <path d="M10.5 3 V9.5 L5.5 18 C4.8 19.3 5.7 21 7.2 21 H16.8 C18.3 21 19.2 19.3 18.5 18 L13.5 9.5 V3" />
-      <path d="M7.5 15.5 H16.5" opacity="0.35" />
+      <path
+        d="M9.4 2.6 H14.6 V9.4 L19.6 18.4 C20.5 20 19.4 22 17.6 22 H6.4 C4.6 22 3.5 20 4.4 18.4 L9.4 9.4 Z"
+        fill={FILL}
+        fillOpacity={SOFT}
+      />
+      <path
+        d="M6.4 15.4 H17.6 L19.6 18.4 C20.5 20 19.4 22 17.6 22 H6.4 C4.6 22 3.5 20 4.4 18.4 Z"
+        fill={FILL}
+      />
+      <rect x="8.6" y="2" width="6.8" height="1.6" rx="0.8" fill={FILL} />
     </Icon>
   );
 }
 
 /* ============================================================
-   UMPAN BALIK & KEADAAN
+   UMPAN BALIK
    ============================================================ */
 
-/** Jawaban benar — centang di dalam lingkaran, dua nada. */
+/** Jawaban benar — centang tebal di lingkaran berisi. */
 export function IconCheck({ size = 24, ...props }: IconProps) {
   return (
     <Icon size={size} {...props}>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M8 12.5 L11 15.5 L16 9.5" />
+      <circle cx="12" cy="12" r="10" fill={FILL} />
+      <path
+        d="M7 12.4 L10.6 16 L17 8.6"
+        stroke="#fff"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </Icon>
   );
 }
 
-/** Perlu dicoba lagi — bohlam, bukan emoji. */
+/** Perlu dicoba lagi — bohlam berisi, bukan garis. */
 export function IconSpark({ size = 24, ...props }: IconProps) {
   return (
     <Icon size={size} {...props}>
-      <path d="M9 17.5 H15" />
-      <path d="M10 20.5 H14" opacity="0.35" />
-      <path d="M12 2.5 V4.5 M5.5 6 L7 7.5 M18.5 6 L17 7.5" />
-      <path d="M12 5 C9.5 5 7.5 7 7.5 9.5 C7.5 11.5 8.5 12.5 9.5 13.5 C10.2 14.2 10.5 15 10.5 15.5 H13.5 C13.5 15 13.8 14.2 14.5 13.5 C15.5 12.5 16.5 11.5 16.5 9.5 C16.5 7 14.5 5 12 5 Z" />
+      <path
+        d="M12 2 C8 2 5 5 5 9 C5 11.8 6.6 13.6 8 14.8 C8.9 15.6 9.4 16.4 9.4 17.4 H14.6 C14.6 16.4 15.1 15.6 16 14.8 C17.4 13.6 19 11.8 19 9 C19 5 16 2 12 2 Z"
+        fill={FILL}
+      />
+      <path d="M12 2 C8 2 5 5 5 9 C5 11.8 6.6 13.6 8 14.8 Z" fill="#fff" fillOpacity="0.24" />
+      <rect x="9.4" y="18.4" width="5.2" height="1.8" rx="0.9" fill={FILL} />
+      <rect x="10.2" y="21" width="3.6" height="1.5" rx="0.75" fill={FILL} fillOpacity={SOFT} />
     </Icon>
   );
 }
 
-/** Halaman bermasalah — kepingan yang tidak utuh. */
+/** Halaman bermasalah — kepingan puzzle berisi. */
 export function IconPuzzle({ size = 24, ...props }: IconProps) {
   return (
     <Icon size={size} {...props}>
-      <path d="M10 3.5 H14 V6 C14 7 14.8 7.5 15.7 7.5 C16.6 7.5 17.5 7 17.5 6 V3.5 H20.5 V10 H18 C17 10 16.5 10.8 16.5 11.7 C16.5 12.6 17 13.5 18 13.5 H20.5 V20.5 H3.5 V13.5 H6 C7 13.5 7.5 12.6 7.5 11.7 C7.5 10.8 7 10 6 10 H3.5 V3.5 H10 Z" />
-      <path d="M3.5 17 H20.5" opacity="0.35" />
+      <path
+        d="M9.4 2.4 H14.6 V5.2 C14.6 6.3 15.5 6.9 16.5 6.9 C17.5 6.9 18.5 6.3 18.5 5.2 V2.4 H21.6 V9.4 H18.8 C17.7 9.4 17.1 10.3 17.1 11.3 C17.1 12.3 17.7 13.3 18.8 13.3 H21.6 V21.6 H2.4 V13.3 H5.2 C6.3 13.3 6.9 12.3 6.9 11.3 C6.9 10.3 6.3 9.4 5.2 9.4 H2.4 V2.4 H9.4 Z"
+        fill={FILL}
+      />
+      <path d="M2.4 16.6 H21.6 V21.6 H2.4 Z" fill="#fff" fillOpacity="0.2" />
     </Icon>
   );
 }
 
-/** Wilayah tidak ditemukan — peta terlipat. */
+/** Wilayah tidak ditemukan — peta terlipat berisi. */
 export function IconMap({ size = 24, ...props }: IconProps) {
   return (
     <Icon size={size} {...props}>
-      <path d="M9 4 L3.5 6.5 V20 L9 17.5 L15 20 L20.5 17.5 V4 L15 6.5 Z" />
-      <path d="M9 4 V17.5 M15 6.5 V20" opacity="0.35" />
-      <circle cx="12" cy="10.5" r="1.5" />
+      <path d="M8.8 3.4 L2.6 6.2 V20.6 L8.8 17.8 Z" fill={FILL} fillOpacity={SOFT} />
+      <path d="M8.8 3.4 L15.2 6.2 V20.6 L8.8 17.8 Z" fill={FILL} />
+      <path d="M15.2 6.2 L21.4 3.4 V17.8 L15.2 20.6 Z" fill={FILL} fillOpacity={SOFT} />
+      <circle cx="12" cy="11.4" r="2.4" fill="#fff" fillOpacity="0.9" />
     </Icon>
   );
 }
 
 /* ============================================================
-   ANTARMUKA
+   PENANDA & ANTARMUKA
    ============================================================ */
 
-/** Penanda konteks Nusantara — bintang sudut delapan, motif batik. */
+/** Penanda konteks Nusantara — bintang batik berisi. */
 export function IconBatik({ size = 24, ...props }: IconProps) {
   return (
     <Icon size={size} {...props}>
-      <path d="M12 2 L14.5 9.5 L22 12 L14.5 14.5 L12 22 L9.5 14.5 L2 12 L9.5 9.5 Z" />
-      <circle cx="12" cy="12" r="2.5" opacity="0.35" />
+      <path
+        d="M12 1.4 L14.8 9.2 L22.6 12 L14.8 14.8 L12 22.6 L9.2 14.8 L1.4 12 L9.2 9.2 Z"
+        fill={FILL}
+      />
+      <circle cx="12" cy="12" r="2.6" fill="#fff" fillOpacity="0.85" />
     </Icon>
   );
 }
 
-/** Tanda keluar dari misi — panah kembali. */
+/** Panah kembali — tebal dan jelas. */
 export function IconArrowLeft({ size = 24, ...props }: IconProps) {
   return (
     <Icon size={size} {...props}>
-      <path d="M19 12 H5" />
-      <path d="M11 6 L5 12 L11 18" />
+      <path
+        d="M20 12 H5 M11 5.5 L4.5 12 L11 18.5"
+        stroke={FILL}
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </Icon>
   );
 }
 
-/** Panah lanjut. */
+/** Panah lanjut — tebal dan jelas. */
 export function IconArrowRight({ size = 24, ...props }: IconProps) {
   return (
     <Icon size={size} {...props}>
-      <path d="M5 12 H19" />
-      <path d="M13 6 L19 12 L13 18" />
+      <path
+        d="M4 12 H19 M13 5.5 L19.5 12 L13 18.5"
+        stroke={FILL}
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </Icon>
   );
 }

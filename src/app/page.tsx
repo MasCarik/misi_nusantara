@@ -28,6 +28,7 @@ const missions: {
   description: string;
   Icon: (props: IconProps) => React.JSX.Element;
   tone: string;
+  meta: string;
 }[] = [
   {
     number: "01",
@@ -35,6 +36,7 @@ const missions: {
     description: "Lima soal singkat untuk pemanasan. Cocok saat waktu terbatas.",
     Icon: IconFlash,
     tone: "bg-accent-100 text-accent-700",
+    meta: "5 soal · tanpa batas waktu",
   },
   {
     number: "02",
@@ -42,6 +44,7 @@ const missions: {
     description: "Tingkat kesulitan menyesuaikan kemampuanmu secara otomatis.",
     Icon: IconPath,
     tone: "bg-brand-100 text-brand-700",
+    meta: "10 soal · adaptif",
   },
   {
     number: "03",
@@ -49,6 +52,7 @@ const missions: {
     description: "Uji kesiapanmu. Umpan balik diberikan setelah selesai.",
     Icon: IconTemple,
     tone: "bg-sky-100 text-sky-700",
+    meta: "20 soal · 120 detik/soal",
   },
   {
     number: "04",
@@ -56,6 +60,7 @@ const missions: {
     description: "Adu ketepatan dengan batas waktu 30 detik per soal.",
     Icon: IconDuel,
     tone: "bg-rose-100 text-rose-700",
+    meta: "10 soal · 30 detik/soal",
   },
 ];
 
@@ -157,15 +162,36 @@ export default async function Home() {
               </dl>
             </div>
 
-            {/* Lambang besar: kompas, bukan emoji pulau. */}
+            {/* Peta mini: tiga kartu mode sebagai pratinjau, bukan lambang
+                kosong di tengah lingkaran. Memberi gambaran isi produk dan
+                mengisi ruang dengan informasi, bukan kekosongan. */}
             <div className="flex justify-center lg:justify-end">
-              <div className="relative">
+              <div className="relative w-full max-w-[19rem]">
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 rounded-full bg-accent-400/20 blur-3xl"
+                  className="absolute -inset-6 rounded-[2rem] bg-accent-400/12 blur-3xl"
                 />
-                <div className="relative flex h-56 w-56 items-center justify-center rounded-full border border-white/12 bg-white/6 text-accent-300 shadow-2xl shadow-black/30 backdrop-blur-sm md:h-64 md:w-64">
-                  <IconBatik size={112} strokeWidth={1.1} />
+
+                <div className="relative space-y-3">
+                  {missions.slice(0, 3).map((m, i) => (
+                    <div
+                      key={m.number}
+                      className="flex items-center gap-4 rounded-2xl border border-white/12 bg-white/8 p-4 backdrop-blur-md"
+                      style={{ marginLeft: `${i * 1.25}rem` }}
+                    >
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-400 text-brand-950">
+                        <m.Icon size={24} />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-sm font-extrabold text-white">
+                          {m.title}
+                        </span>
+                        <span className="mt-0.5 block truncate text-2xs font-semibold text-brand-200">
+                          {m.meta}
+                        </span>
+                      </span>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
@@ -215,7 +241,7 @@ export default async function Home() {
                   <span
                     className={`flex h-14 w-14 items-center justify-center rounded-2xl ${mission.tone}`}
                   >
-                    <mission.Icon size={26} />
+                    <mission.Icon size={30} />
                   </span>
                   <span className="text-sm font-extrabold tabular-nums text-sand-300">
                     {mission.number}
@@ -264,7 +290,7 @@ export default async function Home() {
                 >
                   <div className="flex items-start justify-between gap-3">
                     <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
-                      <Icon size={22} />
+                      <Icon size={24} />
                     </span>
                     <span className="shrink-0 rounded-full bg-brand-50 px-2.5 py-1 text-2xs font-extrabold tabular-nums text-brand-700">
                       {count} soal
