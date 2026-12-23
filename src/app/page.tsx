@@ -40,11 +40,32 @@ const missions = [
   },
 ];
 
+/**
+ * Mata pelajaran yang tersedia. Sengaja TIDAK memuat angka progres: progres
+ * seorang anak hanya boleh berasal dari datanya sendiri, bukan dari nilai
+ * contoh yang ditampilkan seolah-olah nyata.
+ */
 const subjects = [
-  { name: "Matematika", icon: "🔢", progress: 72 },
-  { name: "Bahasa Indonesia", icon: "📖", progress: 55 },
-  { name: "IPAS", icon: "🌿", progress: 40 },
-  { name: "Bahasa Inggris", icon: "🌎", progress: 30 },
+  {
+    name: "Matematika",
+    icon: "🔢",
+    detail: "Bilangan, pecahan, aljabar, dan pemecahan masalah.",
+  },
+  {
+    name: "Bahasa Indonesia",
+    icon: "📖",
+    detail: "Membaca, menulis, dan memahami gagasan dalam teks.",
+  },
+  {
+    name: "IPAS",
+    icon: "🌿",
+    detail: "Alam dan sosial terpadu — untuk jenjang SD kelas 3–6.",
+  },
+  {
+    name: "IPA & IPS",
+    icon: "🔬",
+    detail: "Sains dan sosial — untuk jenjang SMP kelas 7–9.",
+  },
 ];
 
 export default function Home() {
@@ -68,10 +89,18 @@ export default function Home() {
           </div>
 
           <nav className="hidden items-center gap-7 text-sm font-semibold text-slate-600 md:flex">
-            <a href="#beranda" className="text-emerald-800">Beranda</a>
-            <a href="#misi" className="hover:text-emerald-800">Peta Misi</a>
-            <a href="#akademi" className="hover:text-emerald-800">Akademi</a>
-            <a href="#pencapaian" className="hover:text-emerald-800">Pencapaian</a>
+            <Link href="/" className="text-emerald-800">
+              Beranda
+            </Link>
+            <Link href="/play" className="hover:text-emerald-800">
+              Peta Misi
+            </Link>
+            <Link href="/play" className="hover:text-emerald-800">
+              Akademi
+            </Link>
+            <Link href="/dashboard" className="hover:text-emerald-800">
+              Pencapaian
+            </Link>
           </nav>
 
           <Link
@@ -106,12 +135,12 @@ export default function Home() {
                 kesempatan untuk menjadi petualang yang lebih hebat.
               </p>
 
-              <a
-                href="#misi"
+              <Link
+                href="/play"
                 className="mt-7 inline-flex rounded-xl bg-amber-400 px-6 py-3.5 text-sm font-black text-emerald-950 shadow-lg shadow-black/10 transition hover:bg-amber-300"
               >
                 MULAI PETUALANGAN <span className="ml-2">→</span>
-              </a>
+              </Link>
             </div>
 
             <div className="flex justify-center">
@@ -122,26 +151,31 @@ export default function Home() {
           </div>
         </section>
 
-        {/* PLAYER PROFILE */}
-        <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-emerald-900/10 bg-white p-5">
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Petualang
-            </p>
-            <div className="mt-3 flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-2xl">
-                🧑‍🚀
-              </div>
-              <div>
-                <h3 className="font-black text-emerald-950">Sobat TryOn</h3>
-                <p className="text-xs text-slate-500">Calon Penjelajah Hebat</p>
-              </div>
+        {/* AJAKAN BERMAIN — menggantikan kartu statistik contoh.
+            Sebelumnya blok ini menampilkan nama, level, XP, dan koin yang
+            di-hardcode, sehingga tampak seperti data nyata padahal bukan.
+            Progres seorang anak hanya boleh berasal dari datanya sendiri. */}
+        <section className="mt-8 rounded-3xl border border-emerald-900/10 bg-white p-7 md:p-8">
+          <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+            <div>
+              <p className="text-xs font-black tracking-[0.2em] text-emerald-700">
+                MULAI DARI SINI
+              </p>
+              <h2 className="mt-2 text-2xl font-black text-emerald-950">
+                Belum ada misi yang kamu selesaikan
+              </h2>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">
+                Setiap soal dinilai di server, jadi poin dan XP yang kamu lihat
+                nanti benar-benar hasil kerjamu — bukan angka contoh.
+              </p>
             </div>
+            <Link
+              href="/play"
+              className="inline-flex shrink-0 rounded-xl bg-emerald-900 px-6 py-3.5 text-sm font-black text-white transition hover:bg-emerald-800"
+            >
+              COBA MISI PERTAMA →
+            </Link>
           </div>
-
-          <StatCard icon="🏆" label="Level Petualang" value="05" detail="Penjelajah Muda" />
-          <StatCard icon="⭐" label="Total Pengalaman" value="1.250 XP" detail="750 XP menuju level 6" />
-          <StatCard icon="🪙" label="Koin Petualang" value="320" detail="Kumpulkan lebih banyak!" />
         </section>
 
         {/* MISSION MAP */}
@@ -185,9 +219,12 @@ export default function Home() {
                   {mission.description}
                 </p>
 
-                <button className={`mt-5 text-xs font-black tracking-wider transition group-hover:translate-x-1 ${mission.accent}`}>
+                <Link
+                  href="/play"
+                  className={`mt-5 inline-block text-xs font-black tracking-wider transition group-hover:translate-x-1 ${mission.accent}`}
+                >
                   {mission.status} →
-                </button>
+                </Link>
               </article>
             ))}
           </div>
@@ -207,9 +244,10 @@ export default function Home() {
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             {subjects.map((subject) => (
-              <div
+              <Link
                 key={subject.name}
-                className="rounded-2xl border border-emerald-900/10 bg-white p-5"
+                href="/play"
+                className="rounded-2xl border border-emerald-900/10 bg-white p-5 transition hover:-translate-y-1 hover:shadow-lg hover:shadow-emerald-950/5"
               >
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
@@ -218,20 +256,14 @@ export default function Home() {
                       {subject.name}
                     </h3>
                   </div>
-                  <span className="text-sm font-black text-emerald-800">
-                    {subject.progress}%
+                  <span className="text-xs font-bold text-emerald-700">
+                    LATIH →
                   </span>
                 </div>
-                <div className="mt-5 h-2 overflow-hidden rounded-full bg-slate-100">
-                  <div
-                    className="h-full rounded-full bg-emerald-600"
-                    style={{ width: `${subject.progress}%` }}
-                  />
-                </div>
-                <p className="mt-2 text-xs text-slate-400">
-                  Progres demonstrasi
+                <p className="mt-3 text-xs leading-5 text-slate-500">
+                  {subject.detail}
                 </p>
-              </div>
+              </Link>
             ))}
           </div>
         </section>
@@ -271,30 +303,5 @@ export default function Home() {
         </footer>
       </div>
     </main>
-  );
-}
-
-function StatCard({
-  icon,
-  label,
-  value,
-  detail,
-}: {
-  icon: string;
-  label: string;
-  value: string;
-  detail: string;
-}) {
-  return (
-    <div className="rounded-2xl border border-emerald-900/10 bg-white p-5">
-      <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-        {label}
-      </p>
-      <div className="mt-3 flex items-center gap-3">
-        <span className="text-3xl">{icon}</span>
-        <span className="text-2xl font-black text-emerald-950">{value}</span>
-      </div>
-      <p className="mt-2 text-xs text-slate-500">{detail}</p>
-    </div>
   );
 }
