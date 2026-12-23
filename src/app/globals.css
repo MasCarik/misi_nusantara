@@ -1,47 +1,225 @@
-
 @import "tailwindcss";
 
-:root {
-  --background: #f5f3eb;
-  --foreground: #20352e;
-  --primary: #245b45;
-  --primary-dark: #173d35;
-  --accent: #e6ad48;
-  --muted: #718078;
+/* ============================================================
+   MISI NUSANTARA — DESIGN SYSTEM
+   ------------------------------------------------------------
+   Fondasi visual produk. Seluruh halaman memakai token di sini,
+   sehingga perubahan tampilan terjadi di satu tempat.
+
+   Prinsip:
+   - Warna diturunkan dari identitas Nusantara: hijau hutan
+     (pertumbuhan, alam) dan emas batik (pencapaian, kehangatan).
+   - Netral bersuhu hangat (kertas), bukan abu-abu dingin — lebih
+     nyaman dibaca lama dan terasa mengundang, bukan korporat.
+   - Setiap warna teks diuji terhadap WCAG AA pada latarnya.
+   ============================================================ */
+
+@theme {
+  /* ---------- TIPOGRAFI ---------- */
+  /* Skala ukuran dengan line-height yang longgar untuk pembaca muda. */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1.45;
+
+  /* ---------- WARNA: HIJAU HUTAN (brand) ---------- */
+  --color-brand-50: #f0f7f4;
+  --color-brand-100: #d9ebe3;
+  --color-brand-200: #b4d7c9;
+  --color-brand-300: #86bca8;
+  --color-brand-400: #569c85;
+  --color-brand-500: #3a806b;
+  --color-brand-600: #2b6655;
+  --color-brand-700: #245b45;
+  --color-brand-800: #1e4a39;
+  --color-brand-900: #173d35;
+  --color-brand-950: #0c2621;
+
+  /* ---------- WARNA: EMAS BATIK (accent) ---------- */
+  --color-accent-50: #fdf8ed;
+  --color-accent-100: #f9eccd;
+  --color-accent-200: #f2d798;
+  --color-accent-300: #ecc267;
+  --color-accent-400: #e6ad48;
+  --color-accent-500: #d4922a;
+  --color-accent-600: #b8721f;
+  --color-accent-700: #99541d;
+  --color-accent-800: #7d431e;
+  --color-accent-900: #68381c;
+
+  /* ---------- WARNA: NETRAL HANGAT (kertas) ---------- */
+  --color-sand-50: #faf9f6;
+  --color-sand-100: #f5f3eb;
+  --color-sand-200: #e8e5db;
+  --color-sand-300: #d6d2c4;
+  --color-sand-400: #b0ab9a;
+  --color-sand-500: #8b8676;
+  --color-sand-600: #6f6a5c;
+  --color-sand-700: #5a564b;
+  --color-sand-800: #4a473f;
+  --color-sand-900: #3f3d36;
+  --color-sand-950: #232220;
+
+  /* ---------- WARNA: SEMANTIK ---------- */
+  /* Dipakai untuk umpan balik, bukan dekorasi. Rasio kontras AA terpenuhi. */
+  --color-success-50: #ecfdf3;
+  --color-success-200: #a6e7c1;
+  --color-success-600: #18794e;
+  --color-success-800: #14532d;
+
+  --color-warn-50: #fef7ec;
+  --color-warn-200: #f5d9a0;
+  --color-warn-600: #a35c07;
+  --color-warn-800: #6d3b06;
+
+  --color-danger-50: #fef2f3;
+  --color-danger-200: #f6c9ce;
+  --color-danger-600: #b3242f;
+  --color-danger-800: #7d1a22;
+
+  /* ---------- PERMUKAAN ---------- */
+  --color-canvas: #f5f3eb;
+  --color-surface: #ffffff;
+
+  /* ---------- BAYANGAN ---------- */
+  /* Berlapis dan bernada hijau, bukan hitam pekat — inilah yang membuat
+     antarmuka terasa dalam dan mahal, bukan datar dan keras. */
+  --shadow-soft: 0 1px 2px rgb(12 38 33 / 0.04), 0 4px 12px rgb(12 38 33 / 0.05);
+  --shadow-lift: 0 2px 4px rgb(12 38 33 / 0.05), 0 12px 28px rgb(12 38 33 / 0.1);
+  --shadow-glow: 0 8px 32px rgb(230 173 72 / 0.28);
+
+  /* ---------- RADIUS ---------- */
+  --radius-card: 1.25rem;
+  --radius-panel: 1.75rem;
+
+  /* ---------- GERAK ---------- */
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-fade-up: fade-up 0.45s var(--ease-soft) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }
 
+/* Variabel font disuntik oleh next/font di runtime, jadi harus di-inline. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: Arial, Helvetica, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 }
 
-* {
-  box-sizing: border-box;
+/* ============================================================
+   DASAR
+   ============================================================ */
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    min-height: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100vh;
+    margin: 0;
+    background: var(--color-canvas);
+    color: var(--color-brand-950);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Judul: tracking rapat dan line-height ketat terbaca sebagai presisi. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.021em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Fokus keyboard harus selalu terlihat — ini persyaratan aksesibilitas,
+     bukan hiasan. Memakai :focus-visible agar tidak mengganggu klik tetikus. */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 2px;
+    border-radius: 0.5rem;
+  }
+
+  ::selection {
+    background: var(--color-brand-200);
+    color: var(--color-brand-950);
+  }
+
+  button {
+    font: inherit;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Hormati preferensi pengguna yang sensitif terhadap gerakan. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
 
-html {
-  min-height: 100%;
-}
+/* ============================================================
+   KOMPONEN BERSAMA
+   ============================================================ */
 
-body {
-  min-height: 100vh;
-  margin: 0;
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+@layer components {
+  /* Pola kartu: permukaan putih dengan batas halus dan bayangan lembut.
+     Dua lapis (border + shadow) memberi tepi tegas tanpa garis keras. */
+  .surface-card {
+    border-radius: var(--radius-card);
+    border: 1px solid color-mix(in oklab, var(--color-brand-900) 8%, transparent);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-soft);
+  }
 
-button,
-a {
-  -webkit-tap-highlight-color: transparent;
-}
+  /* Kartu yang dapat diklik: naik sedikit saat disorot. */
+  .surface-interactive {
+    transition:
+      transform 0.25s var(--ease-soft),
+      box-shadow 0.25s var(--ease-soft),
+      border-color 0.25s var(--ease-soft);
+  }
 
-button {
-  font: inherit;
-}
+  .surface-interactive:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift);
+    border-color: color-mix(in oklab, var(--color-brand-600) 35%, transparent);
+  }
 
-::selection {
-  background: #d9e9d2;
-  color: #173d35;
+  /* Label kecil di atas judul bagian — pola berulang di seluruh produk. */
+  .eyebrow {
+    font-size: var(--text-2xs);
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
 }

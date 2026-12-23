@@ -5,7 +5,7 @@ import { LoginForm } from "@/components/auth/LoginForm";
 import { getAuthUser, safeRedirectPath } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
-  title: "Masuk Petualang | Misi Nusantara",
+  title: "Masuk Petualang",
 };
 
 export default async function LoginPage({
@@ -22,32 +22,55 @@ export default async function LoginPage({
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center px-5 py-10">
-      <Link
-        href="/"
-        className="mb-7 flex items-center gap-3 transition hover:opacity-85"
-      >
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-900 text-2xl">
-          🧭
-        </div>
-        <div>
-          <p className="text-lg font-black tracking-tight text-emerald-950">
-            MISI NUSANTARA
-          </p>
-          <p className="text-[10px] font-bold tracking-[0.2em] text-emerald-700">
-            AKADEMI PETUALANG
-          </p>
-        </div>
-      </Link>
+    <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-5 py-10">
+      {/* Latar bernada brand agar halaman masuk terasa bagian dari produk. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-40 left-1/2 h-[32rem] w-[32rem] -translate-x-1/2 rounded-full bg-brand-200/35 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-40 right-0 h-96 w-96 rounded-full bg-accent-200/30 blur-3xl"
+      />
 
-      <LoginForm nextPath={nextPath} initialError={params.error} />
+      <div className="relative w-full max-w-md">
+        <Link
+          href="/"
+          className="mb-7 flex items-center justify-center gap-3 rounded-xl transition hover:opacity-85"
+        >
+          <span
+            aria-hidden="true"
+            className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-900 text-2xl shadow-[0_2px_10px_rgb(12_38_33/0.2)]"
+          >
+            🧭
+          </span>
+          <span className="leading-none">
+            <span className="block text-lg font-extrabold tracking-tight text-brand-950">
+              MISI NUSANTARA
+            </span>
+            <span className="eyebrow mt-0.5 block text-brand-700">
+              Akademi Petualang
+            </span>
+          </span>
+        </Link>
 
-      <Link
-        href="/"
-        className="mt-6 text-xs font-bold text-slate-500 transition hover:text-emerald-800"
-      >
-        ← Kembali ke Beranda
-      </Link>
+        <LoginForm nextPath={nextPath} initialError={params.error} />
+
+        <div className="mt-6 flex flex-col items-center gap-2">
+          <Link
+            href="/play"
+            className="text-xs font-bold text-brand-700 transition hover:text-brand-900"
+          >
+            Coba bermain tanpa akun →
+          </Link>
+          <Link
+            href="/"
+            className="text-xs font-bold text-sand-600 transition hover:text-brand-800"
+          >
+            ← Kembali ke Beranda
+          </Link>
+        </div>
+      </div>
     </main>
   );
 }

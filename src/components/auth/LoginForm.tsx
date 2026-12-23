@@ -17,6 +17,12 @@ const URL_ERROR_MESSAGES: Record<string, string> = {
   auth_callback_failed: "Gagal memverifikasi sesi. Silakan masuk kembali.",
 };
 
+const FIELD_CLASS =
+  "w-full rounded-xl border border-brand-900/12 bg-sand-50 px-4 py-3.5 text-sm font-medium text-brand-950 outline-none transition placeholder:text-sand-600 focus:border-brand-600 focus:bg-white focus:ring-4 focus:ring-brand-600/10";
+
+const LABEL_CLASS =
+  "mb-2 block text-2xs font-extrabold uppercase tracking-wider text-sand-600";
+
 export function LoginForm({
   nextPath,
   initialError,
@@ -42,26 +48,36 @@ export function LoginForm({
   const errorMessage = activeState.error ?? urlErrorMessage;
 
   return (
-    <div className="w-full max-w-md rounded-3xl border border-emerald-900/10 bg-white p-7 shadow-sm md:p-8">
-      <div className="mb-6 flex rounded-xl bg-slate-100 p-1 text-sm font-bold">
+    <div className="surface-card p-7 md:p-8">
+      {/* Tab pemilih mode. Memakai role tab agar pembaca layar memahami
+          bahwa ini dua tampilan dari satu formulir. */}
+      <div
+        role="tablist"
+        aria-label="Pilih masuk atau daftar"
+        className="mb-6 flex rounded-xl bg-sand-100 p-1"
+      >
         <button
           type="button"
+          role="tab"
+          aria-selected={mode === "signin"}
           onClick={() => setMode("signin")}
-          className={`flex-1 rounded-lg py-2 transition ${
+          className={`flex-1 rounded-lg py-2.5 text-sm font-extrabold transition ${
             mode === "signin"
-              ? "bg-white text-emerald-950 shadow-sm"
-              : "text-slate-500 hover:text-emerald-900"
+              ? "bg-white text-brand-950 shadow-[0_1px_3px_rgb(12_38_33/0.1)]"
+              : "text-sand-600 hover:text-brand-900"
           }`}
         >
           Masuk
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={mode === "signup"}
           onClick={() => setMode("signup")}
-          className={`flex-1 rounded-lg py-2 transition ${
+          className={`flex-1 rounded-lg py-2.5 text-sm font-extrabold transition ${
             mode === "signup"
-              ? "bg-white text-emerald-950 shadow-sm"
-              : "text-slate-500 hover:text-emerald-900"
+              ? "bg-white text-brand-950 shadow-[0_1px_3px_rgb(12_38_33/0.1)]"
+              : "text-sand-600 hover:text-brand-900"
           }`}
         >
           Daftar Akun
@@ -71,7 +87,7 @@ export function LoginForm({
       {errorMessage ? (
         <div
           role="alert"
-          className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800"
+          className="mb-5 rounded-xl border border-danger-200 bg-danger-50 px-4 py-3 text-sm font-semibold text-danger-800"
         >
           {errorMessage}
         </div>
@@ -80,7 +96,7 @@ export function LoginForm({
       {activeState.message ? (
         <div
           role="status"
-          className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900"
+          className="mb-5 rounded-xl border border-success-200 bg-success-50 px-4 py-3 text-sm font-semibold text-success-800"
         >
           {activeState.message}
         </div>
@@ -88,16 +104,13 @@ export function LoginForm({
 
       <form
         action={mode === "signin" ? signInFormAction : signUpFormAction}
-        className="space-y-4"
+        className="space-y-5"
       >
         <input type="hidden" name="next" value={nextPath} />
 
         {mode === "signup" ? (
           <div>
-            <label
-              htmlFor="display_name"
-              className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600"
-            >
+            <label htmlFor="display_name" className={LABEL_CLASS}>
               Nama Petualang
             </label>
             <input
@@ -109,16 +122,13 @@ export function LoginForm({
               maxLength={100}
               autoComplete="name"
               placeholder="Contoh: Budi Santoso"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-emerald-950 outline-none transition focus:border-emerald-600 focus:bg-white"
+              className={FIELD_CLASS}
             />
           </div>
         ) : null}
 
         <div>
-          <label
-            htmlFor="email"
-            className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600"
-          >
+          <label htmlFor="email" className={LABEL_CLASS}>
             Email
           </label>
           <input
@@ -128,15 +138,12 @@ export function LoginForm({
             required
             autoComplete="email"
             placeholder="nama@sekolah.sch.id"
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-emerald-950 outline-none transition focus:border-emerald-600 focus:bg-white"
+            className={FIELD_CLASS}
           />
         </div>
 
         <div>
-          <label
-            htmlFor="password"
-            className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600"
-          >
+          <label htmlFor="password" className={LABEL_CLASS}>
             Kata Sandi
           </label>
           <input
@@ -151,17 +158,17 @@ export function LoginForm({
             placeholder={
               mode === "signin" ? "Masukkan kata sandi" : "Minimal 8 karakter"
             }
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-emerald-950 outline-none transition focus:border-emerald-600 focus:bg-white"
+            className={FIELD_CLASS}
           />
         </div>
 
         <button
           type="submit"
           disabled={isPending}
-          className="mt-2 w-full rounded-xl bg-emerald-900 px-5 py-3 text-sm font-black text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full rounded-xl bg-brand-900 px-5 py-3.5 text-sm font-extrabold text-white shadow-[0_4px_14px_rgb(12_38_33/0.22)] transition hover:bg-brand-800 disabled:cursor-not-allowed disabled:bg-sand-300 disabled:text-sand-500 disabled:shadow-none"
         >
           {isPending
-            ? "Memproses..."
+            ? "Memproses…"
             : mode === "signin"
               ? "Masuk ke Akademi"
               : "Buat Akun Petualang"}

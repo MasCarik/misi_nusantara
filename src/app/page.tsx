@@ -1,307 +1,363 @@
-
 import Link from "next/link";
+import { AppHeader } from "@/components/layout/AppHeader";
+import { getAuthUser } from "@/lib/auth/session";
+import { getSubjectsForGrade } from "@/lib/curriculum/framework";
+import { SEED_QUESTIONS } from "@/lib/game/content";
+import { PANCASILA_DIMENSIONS } from "@/lib/curriculum/framework";
 
 const missions = [
   {
     number: "01",
     title: "Misi Kilat",
-    description: "Selesaikan tantangan singkat dan kumpulkan XP.",
+    description: "Lima soal singkat untuk pemanasan. Cocok saat waktu terbatas.",
     icon: "⚡",
-    color: "bg-amber-100",
-    accent: "text-amber-700",
-    status: "MULAI MISI",
+    tone: "accent",
   },
   {
     number: "02",
     title: "Latihan Acak",
-    description: "Asah kemampuan dengan soal pilihan acak.",
+    description: "Tingkat kesulitan menyesuaikan kemampuanmu secara otomatis.",
     icon: "🧭",
-    color: "bg-emerald-100",
-    accent: "text-emerald-700",
-    status: "JELAJAHI",
+    tone: "brand",
   },
   {
     number: "03",
     title: "Ujian Akademi",
-    description: "Uji kesiapanmu menghadapi ujian akademik.",
+    description: "Uji kesiapanmu. Umpan balik diberikan setelah selesai.",
     icon: "🏛️",
-    color: "bg-sky-100",
-    accent: "text-sky-700",
-    status: "IKUTI UJIAN",
+    tone: "sky",
   },
   {
     number: "04",
     title: "Arena Duel",
-    description: "Adu strategi dan pengetahuan bersama teman.",
+    description: "Adu ketepatan dengan batas waktu 30 detik per soal.",
     icon: "⚔️",
-    color: "bg-rose-100",
-    accent: "text-rose-700",
-    status: "MASUK ARENA",
+    tone: "rose",
   },
-];
+] as const;
 
-/**
- * Mata pelajaran yang tersedia. Sengaja TIDAK memuat angka progres: progres
- * seorang anak hanya boleh berasal dari datanya sendiri, bukan dari nilai
- * contoh yang ditampilkan seolah-olah nyata.
- */
-const subjects = [
-  {
-    name: "Matematika",
-    icon: "🔢",
-    detail: "Bilangan, pecahan, aljabar, dan pemecahan masalah.",
-  },
-  {
-    name: "Bahasa Indonesia",
-    icon: "📖",
-    detail: "Membaca, menulis, dan memahami gagasan dalam teks.",
-  },
-  {
-    name: "IPAS",
-    icon: "🌿",
-    detail: "Alam dan sosial terpadu — untuk jenjang SD kelas 3–6.",
-  },
-  {
-    name: "IPA & IPS",
-    icon: "🔬",
-    detail: "Sains dan sosial — untuk jenjang SMP kelas 7–9.",
-  },
-];
+const TONE_CLASS: Record<string, string> = {
+  accent: "bg-accent-100 text-accent-700",
+  brand: "bg-brand-100 text-brand-700",
+  sky: "bg-sky-100 text-sky-700",
+  rose: "bg-rose-100 text-rose-700",
+};
 
-export default function Home() {
+export default async function Home() {
+  const user = await getAuthUser();
+
+  // Data nyata dari modul kurikulum — bukan angka contoh.
+  const sampleGrade = 7;
+  const availableSubjects = getSubjectsForGrade(sampleGrade);
+  const subjectCards = availableSubjects
+    .filter((s) =>
+      ["matematika", "bahasa-indonesia", "bahasa-inggris", "ipa", "ips"].includes(
+        s.id
+      )
+    )
+    .slice(0, 6);
+
+  const totalQuestions = SEED_QUESTIONS.length;
+  const gradesCovered = [
+    ...new Set(SEED_QUESTIONS.map((q) => q.grade)),
+  ].sort((a, b) => a - b);
+
   return (
     <main className="min-h-screen">
-      {/* HEADER */}
-      <header className="sticky top-0 z-20 border-b border-emerald-900/10 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-900 text-2xl">
-              🧭
-            </div>
-            <div>
-              <h1 className="text-lg font-black tracking-tight text-emerald-950">
-                MISI NUSANTARA
-              </h1>
-              <p className="text-[10px] font-bold tracking-[0.2em] text-emerald-700">
-                AKADEMI PETUALANG
+      <AppHeader variant="float" />
+
+      <div className="mx-auto max-w-7xl px-5 pb-16 pt-8 md:pt-12">
+        {/* ---------- HERO ---------- */}
+        <section className="relative overflow-hidden rounded-[var(--radius-panel)] bg-brand-950 px-7 py-12 text-white shadow-[0_24px_60px_-12px_rgb(12_38_33/0.5)] md:px-14 md:py-16">
+          {/* Ornamen latar: lingkaran konsentris, samar, memberi kedalaman. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-24 -top-32 h-96 w-96 rounded-full border-[44px] border-white/4"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-40 right-24 h-80 w-80 rounded-full bg-brand-700/25 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-20 bottom-0 h-64 w-64 rounded-full bg-accent-500/8 blur-3xl"
+          />
+
+          <div className="relative z-10 grid items-center gap-10 lg:grid-cols-[1.6fr_1fr]">
+            <div className="animate-[var(--animate-fade-up)]">
+              <p className="inline-flex items-center gap-2 rounded-full border border-accent-300/25 bg-white/6 px-4 py-2 text-2xs font-extrabold uppercase tracking-[0.18em] text-accent-200">
+                <span aria-hidden="true">✦</span>
+                Dunia Petualangan Ilmu
               </p>
-            </div>
-          </div>
 
-          <nav className="hidden items-center gap-7 text-sm font-semibold text-slate-600 md:flex">
-            <Link href="/" className="text-emerald-800">
-              Beranda
-            </Link>
-            <Link href="/play" className="hover:text-emerald-800">
-              Peta Misi
-            </Link>
-            <Link href="/play" className="hover:text-emerald-800">
-              Akademi
-            </Link>
-            <Link href="/dashboard" className="hover:text-emerald-800">
-              Pencapaian
-            </Link>
-          </nav>
-
-          <Link
-            href="/login"
-            className="rounded-xl bg-emerald-900 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-800"
-          >
-            Masuk Petualang
-          </Link>
-        </div>
-      </header>
-
-      <div id="beranda" className="mx-auto max-w-7xl px-5 py-8 md:py-12">
-        {/* HERO */}
-        <section className="relative overflow-hidden rounded-3xl bg-emerald-950 p-7 text-white md:p-12">
-          <div className="absolute -right-12 -top-20 h-72 w-72 rounded-full border-[35px] border-white/5" />
-          <div className="absolute -bottom-28 right-40 h-64 w-64 rounded-full bg-emerald-800/40 blur-2xl" />
-
-          <div className="relative z-10 grid gap-8 md:grid-cols-[1.5fr_1fr] md:items-center">
-            <div>
-              <div className="mb-5 inline-flex rounded-full border border-emerald-300/30 bg-emerald-800/50 px-4 py-2 text-xs font-bold tracking-wider text-emerald-200">
-                ✦ DUNIA PETUALANGAN ILMU ✦
-              </div>
-
-              <h2 className="max-w-2xl text-4xl font-black leading-tight tracking-tight md:text-5xl">
+              <h1 className="mt-6 max-w-2xl text-[2.5rem] font-extrabold leading-[1.08] tracking-tight md:text-6xl">
                 Jelajahi Ilmu.
                 <br />
-                Taklukkan Tantangan!
-              </h2>
+                <span className="text-accent-300">Taklukkan Tantangan.</span>
+              </h1>
 
-              <p className="mt-5 max-w-xl text-sm leading-7 text-emerald-100/80 md:text-base">
+              <p className="mt-6 max-w-xl text-base leading-8 text-brand-100/85">
                 Setiap pengetahuan adalah kekuatan. Setiap tantangan adalah
-                kesempatan untuk menjadi petualang yang lebih hebat.
+                kesempatan menjadi petualang yang lebih hebat — dengan materi
+                yang mengikuti kurikulum Indonesia dan kekayaan Nusantara.
               </p>
 
-              <Link
-                href="/play"
-                className="mt-7 inline-flex rounded-xl bg-amber-400 px-6 py-3.5 text-sm font-black text-emerald-950 shadow-lg shadow-black/10 transition hover:bg-amber-300"
-              >
-                MULAI PETUALANGAN <span className="ml-2">→</span>
-              </Link>
+              <div className="mt-9 flex flex-wrap items-center gap-3">
+                <Link
+                  href="/play"
+                  className="group inline-flex items-center gap-2 rounded-xl bg-accent-400 px-7 py-4 text-sm font-extrabold text-brand-950 shadow-[var(--shadow-glow)] transition hover:bg-accent-300 hover:shadow-[0_12px_40px_rgb(230_173_72/0.4)]"
+                >
+                  MULAI PETUALANGAN
+                  <span
+                    aria-hidden="true"
+                    className="transition-transform group-hover:translate-x-1"
+                  >
+                    →
+                  </span>
+                </Link>
+
+                <Link
+                  href={user ? "/dashboard" : "/login"}
+                  className="rounded-xl border border-white/20 px-7 py-4 text-sm font-bold text-white/90 transition hover:border-white/40 hover:bg-white/6"
+                >
+                  {user ? "Buka Dasbor" : "Masuk Petualang"}
+                </Link>
+              </div>
+
+              {/* Angka nyata, bukan hiasan: dihitung dari bank soal. */}
+              <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4 border-t border-white/10 pt-6">
+                <Stat label="Soal tersedia" value={String(totalQuestions)} />
+                <Stat
+                  label="Jenjang kelas"
+                  value={`${gradesCovered[0]}–${gradesCovered[gradesCovered.length - 1]}`}
+                />
+                <Stat
+                  label="Mata pelajaran"
+                  value={String(availableSubjects.length)}
+                />
+              </dl>
             </div>
 
-            <div className="flex justify-center">
-              <div className="flex h-56 w-56 items-center justify-center rounded-full border border-emerald-300/20 bg-emerald-800/40 text-8xl shadow-2xl shadow-black/20 md:h-64 md:w-64 md:text-9xl">
-                🏝️
+            <div className="flex justify-center lg:justify-end">
+              <div className="relative">
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 rounded-full bg-accent-400/20 blur-3xl"
+                />
+                <div className="relative flex h-56 w-56 items-center justify-center rounded-full border border-white/12 bg-white/6 text-[6rem] shadow-2xl shadow-black/30 backdrop-blur-sm md:h-64 md:w-64 md:text-[7rem]">
+                  🏝️
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* AJAKAN BERMAIN — menggantikan kartu statistik contoh.
-            Sebelumnya blok ini menampilkan nama, level, XP, dan koin yang
-            di-hardcode, sehingga tampak seperti data nyata padahal bukan.
-            Progres seorang anak hanya boleh berasal dari datanya sendiri. */}
-        <section className="mt-8 rounded-3xl border border-emerald-900/10 bg-white p-7 md:p-8">
-          <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-            <div>
-              <p className="text-xs font-black tracking-[0.2em] text-emerald-700">
-                MULAI DARI SINI
-              </p>
-              <h2 className="mt-2 text-2xl font-black text-emerald-950">
-                Belum ada misi yang kamu selesaikan
-              </h2>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">
-                Setiap soal dinilai di server, jadi poin dan XP yang kamu lihat
-                nanti benar-benar hasil kerjamu — bukan angka contoh.
-              </p>
-            </div>
-            <Link
-              href="/play"
-              className="inline-flex shrink-0 rounded-xl bg-emerald-900 px-6 py-3.5 text-sm font-black text-white transition hover:bg-emerald-800"
-            >
-              COBA MISI PERTAMA →
-            </Link>
+        {/* ---------- AJAKAN JUJUR ---------- */}
+        <section className="surface-card mt-6 flex flex-col gap-6 p-7 md:flex-row md:items-center md:justify-between md:p-8">
+          <div>
+            <p className="eyebrow text-brand-700">Mulai dari sini</p>
+            <h2 className="mt-2 text-2xl font-extrabold text-brand-950">
+              {user ? "Siap melanjutkan petualangan?" : "Belum ada misi yang selesai"}
+            </h2>
+            <p className="mt-2 max-w-xl text-sm leading-7 text-sand-700">
+              Setiap jawaban dinilai di server, jadi poin dan XP yang kamu lihat
+              benar-benar hasil kerjamu — bukan angka contoh.
+            </p>
           </div>
+          <Link
+            href="/play"
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand-900 px-6 py-3.5 text-sm font-extrabold text-white shadow-[0_4px_14px_rgb(12_38_33/0.22)] transition hover:bg-brand-800"
+          >
+            COBA MISI PERTAMA
+            <span aria-hidden="true">→</span>
+          </Link>
         </section>
 
-        {/* MISSION MAP */}
-        <section id="misi" className="mt-14">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <p className="text-xs font-black tracking-[0.2em] text-emerald-700">
-                EXPLORE YOUR WORLD
-              </p>
-              <h2 className="mt-2 text-3xl font-black tracking-tight text-emerald-950">
-                Peta Petualangan
-              </h2>
-              <p className="mt-2 text-sm text-slate-500">
-                Pilih misi dan mulailah perjalananmu.
-              </p>
-            </div>
-            <span className="rounded-full bg-emerald-100 px-4 py-2 text-xs font-bold text-emerald-800">
-              4 AREA PETUALANGAN
-            </span>
-          </div>
+        {/* ---------- PETA MISI ---------- */}
+        <section className="mt-14" aria-labelledby="peta-misi">
+          <SectionHeading
+            id="peta-misi"
+            eyebrow="Empat cara belajar"
+            title="Peta Petualangan"
+            description="Pilih misi dan mulailah perjalananmu. Setiap mode punya aturan dan ritme yang berbeda."
+          />
 
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="mt-7 grid gap-5 sm:grid-cols-2">
             {missions.map((mission) => (
-              <article
+              <Link
                 key={mission.number}
-                className="group rounded-2xl border border-emerald-900/10 bg-white p-6 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-950/5"
+                href="/play"
+                className="surface-card surface-interactive group block p-6"
               >
                 <div className="flex items-start justify-between">
-                  <div className={`flex h-14 w-14 items-center justify-center rounded-2xl text-3xl ${mission.color}`}>
+                  <span
+                    aria-hidden="true"
+                    className={`flex h-14 w-14 items-center justify-center rounded-2xl text-3xl ${TONE_CLASS[mission.tone]}`}
+                  >
                     {mission.icon}
-                  </div>
-                  <span className="text-sm font-black text-slate-300">
+                  </span>
+                  <span className="text-sm font-extrabold text-sand-300 tabular-nums">
                     {mission.number}
                   </span>
                 </div>
 
-                <h3 className="mt-5 text-xl font-black text-emerald-950">
+                <h3 className="mt-5 text-xl font-extrabold text-brand-950">
                   {mission.title}
                 </h3>
-                <p className="mt-2 min-h-12 text-sm leading-6 text-slate-500">
+                <p className="mt-2 min-h-12 text-sm leading-6 text-sand-600">
                   {mission.description}
                 </p>
 
-                <Link
-                  href="/play"
-                  className={`mt-5 inline-block text-xs font-black tracking-wider transition group-hover:translate-x-1 ${mission.accent}`}
-                >
-                  {mission.status} →
-                </Link>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* ACADEMY */}
-        <section id="akademi" className="mt-14">
-          <p className="text-xs font-black tracking-[0.2em] text-emerald-700">
-            KNOWLEDGE CENTER
-          </p>
-          <h2 className="mt-2 text-3xl font-black text-emerald-950">
-            Akademi Pengetahuan
-          </h2>
-          <p className="mt-2 text-sm text-slate-500">
-            Tingkatkan kemampuanmu di berbagai bidang ilmu.
-          </p>
-
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            {subjects.map((subject) => (
-              <Link
-                key={subject.name}
-                href="/play"
-                className="rounded-2xl border border-emerald-900/10 bg-white p-5 transition hover:-translate-y-1 hover:shadow-lg hover:shadow-emerald-950/5"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <span className="text-2xl">{subject.icon}</span>
-                    <h3 className="font-bold text-emerald-950">
-                      {subject.name}
-                    </h3>
-                  </div>
-                  <span className="text-xs font-bold text-emerald-700">
-                    LATIH →
+                <span className="mt-5 inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-brand-700">
+                  Mulai
+                  <span
+                    aria-hidden="true"
+                    className="transition-transform group-hover:translate-x-1"
+                  >
+                    →
                   </span>
-                </div>
-                <p className="mt-3 text-xs leading-5 text-slate-500">
-                  {subject.detail}
-                </p>
+                </span>
               </Link>
             ))}
           </div>
         </section>
 
-        {/* ACHIEVEMENT */}
-        <section
-          id="pencapaian"
-          className="mt-14 rounded-3xl border border-amber-200 bg-amber-50 p-7 md:p-9"
-        >
-          <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-            <div>
-              <p className="text-xs font-black tracking-[0.2em] text-amber-700">
-                YOUR NEXT ACHIEVEMENT
-              </p>
-              <h2 className="mt-2 text-2xl font-black text-emerald-950">
-                Perjalanan Hebat Dimulai dari Satu Langkah!
-              </h2>
-              <p className="mt-2 text-sm text-slate-600">
-                Selesaikan misi pertamamu dan kumpulkan pengalaman.
-              </p>
-            </div>
-            <div className="text-center text-6xl">🎖️</div>
+        {/* ---------- AKADEMI ---------- */}
+        <section className="mt-16" aria-labelledby="akademi">
+          <SectionHeading
+            id="akademi"
+            eyebrow="Berdasarkan kurikulum"
+            title="Akademi Pengetahuan"
+            description={`Materi dipetakan ke fase capaian pembelajaran. Jenjang kelas ${gradesCovered[0]}–${gradesCovered[gradesCovered.length - 1]}, sesuai Kurikulum Merdeka.`}
+          />
+
+          <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {subjectCards.map((subject) => {
+              const count = SEED_QUESTIONS.filter(
+                (q) => q.subjectId === subject.id
+              ).length;
+
+              return (
+                <Link
+                  key={subject.id}
+                  href="/play"
+                  className="surface-card surface-interactive group block p-5"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <h3 className="font-extrabold text-brand-950">
+                      {subject.name}
+                    </h3>
+                    <span className="shrink-0 rounded-full bg-brand-50 px-2.5 py-1 text-2xs font-extrabold text-brand-700 tabular-nums">
+                      {count} soal
+                    </span>
+                  </div>
+                  <p className="mt-3 text-xs leading-6 text-sand-600">
+                    {subject.isIntegratedSdSubject
+                      ? "Mata pelajaran gabungan alam dan sosial untuk jenjang SD."
+                      : `Tersedia untuk ${subject.phases.length} fase capaian pembelajaran.`}
+                  </p>
+                  <span className="mt-4 inline-block text-xs font-extrabold text-brand-700">
+                    Latihan →
+                  </span>
+                </Link>
+              );
+            })}
           </div>
         </section>
 
-        {/* FOOTER */}
-        <footer className="mt-14 border-t border-emerald-900/10 py-7 text-center">
-          <p className="text-sm font-black tracking-wider text-emerald-900">
-            MISI NUSANTARA
-          </p>
-          <p className="mt-2 text-xs text-slate-500">
-            Akademi Petualang · Jelajahi Ilmu, Taklukkan Tantangan.
-          </p>
-          <p className="mt-3 text-[10px] text-slate-400">
-            © 2026 Misi Nusantara. Semua hak dilindungi.
-          </p>
+        {/* ---------- KARAKTER ---------- */}
+        <section
+          className="mt-16 overflow-hidden rounded-[var(--radius-panel)] border border-accent-200 bg-accent-50 p-7 md:p-10"
+          aria-labelledby="karakter"
+        >
+          <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:items-center">
+            <div>
+              <p className="eyebrow text-accent-700">
+                Profil Pelajar Pancasila
+              </p>
+              <h2
+                id="karakter"
+                className="mt-2 text-3xl font-extrabold text-brand-950"
+              >
+                Bukan hanya pintar, tapi berkarakter
+              </h2>
+              <p className="mt-3 text-sm leading-7 text-sand-700">
+                Setiap misi dirancang menumbuhkan enam dimensi yang ditetapkan
+                dalam Standar Kompetensi Lulusan — dari bernalar kritis sampai
+                berkebinekaan global.
+              </p>
+            </div>
+
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {PANCASILA_DIMENSIONS.map((dimension) => (
+                <li
+                  key={dimension.id}
+                  className="rounded-2xl border border-accent-200/70 bg-white/70 px-4 py-3"
+                >
+                  <p className="text-xs font-bold leading-5 text-brand-950">
+                    {dimension.name}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* ---------- FOOTER ---------- */}
+        <footer className="mt-16 border-t border-brand-900/8 pt-8">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-sm font-extrabold tracking-tight text-brand-950">
+                MISI NUSANTARA
+              </p>
+              <p className="mt-1 text-xs text-sand-600">
+                Akademi Petualang · Jelajahi Ilmu, Taklukkan Tantangan.
+              </p>
+            </div>
+            <p className="text-2xs text-sand-600">
+              © 2026 Misi Nusantara. Semua hak dilindungi.
+            </p>
+          </div>
         </footer>
       </div>
     </main>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-2xs font-bold uppercase tracking-[0.14em] text-brand-300">
+        {label}
+      </dt>
+      <dd className="mt-1 text-2xl font-extrabold tabular-nums text-white">
+        {value}
+      </dd>
+    </div>
+  );
+}
+
+function SectionHeading({
+  id,
+  eyebrow,
+  title,
+  description,
+}: {
+  id: string;
+  eyebrow: string;
+  title: string;
+  description: string;
+}) {
+  return (
+    <div className="max-w-2xl">
+      <p className="eyebrow text-brand-700">{eyebrow}</p>
+      <h2
+        id={id}
+        className="mt-2 text-3xl font-extrabold tracking-tight text-brand-950 md:text-4xl"
+      >
+        {title}
+      </h2>
+      <p className="mt-3 text-sm leading-7 text-sand-600">{description}</p>
+    </div>
   );
 }
