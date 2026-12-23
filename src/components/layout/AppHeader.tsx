@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/components/brand/Logo";
 
 /**
  * Header aplikasi bersama.
@@ -28,23 +29,10 @@ export function AppHeader({
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3.5">
         <Link
           href="/"
-          className="group flex items-center gap-3 rounded-xl"
+          className="group rounded-xl transition group-hover:opacity-90"
           aria-label="Misi Nusantara — kembali ke beranda"
         >
-          <span
-            aria-hidden="true"
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-900 text-xl shadow-[0_2px_8px_rgb(12_38_33/0.18)] transition group-hover:scale-105"
-          >
-            🧭
-          </span>
-          <span className="leading-none">
-            <span className="block text-[0.95rem] font-extrabold tracking-tight text-brand-950">
-              MISI NUSANTARA
-            </span>
-            <span className="eyebrow mt-0.5 block text-brand-700">
-              Akademi Petualang
-            </span>
-          </span>
+          <Logo />
         </Link>
 
         {showNav ? (

@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import { IconPuzzle } from "@/components/brand/Icons";
 
 export default function GlobalError({
   error,
@@ -18,11 +19,8 @@ export default function GlobalError({
   return (
     <main className="flex min-h-screen items-center justify-center px-5">
       <div className="surface-card w-full max-w-md p-8 text-center">
-        <span
-          aria-hidden="true"
-          className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-warn-50 text-3xl"
-        >
-          🧩
+        <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-warn-50 text-warn-600">
+          <IconPuzzle size={32} />
         </span>
 
         <p className="eyebrow mt-5 text-warn-600">Terjadi gangguan</p>

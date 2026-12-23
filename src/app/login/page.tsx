@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/auth/LoginForm";
+import { Logo } from "@/components/brand/Logo";
+import { IconArrowLeft, IconArrowRight } from "@/components/brand/Icons";
 import { getAuthUser, safeRedirectPath } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
@@ -36,22 +38,9 @@ export default async function LoginPage({
       <div className="relative w-full max-w-md">
         <Link
           href="/"
-          className="mb-7 flex items-center justify-center gap-3 rounded-xl transition hover:opacity-85"
+          className="mb-7 flex justify-center rounded-xl transition hover:opacity-90"
         >
-          <span
-            aria-hidden="true"
-            className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-900 text-2xl shadow-[0_2px_10px_rgb(12_38_33/0.2)]"
-          >
-            🧭
-          </span>
-          <span className="leading-none">
-            <span className="block text-lg font-extrabold tracking-tight text-brand-950">
-              MISI NUSANTARA
-            </span>
-            <span className="eyebrow mt-0.5 block text-brand-700">
-              Akademi Petualang
-            </span>
-          </span>
+          <Logo size="lg" />
         </Link>
 
         <LoginForm nextPath={nextPath} initialError={params.error} />
@@ -59,15 +48,17 @@ export default async function LoginPage({
         <div className="mt-6 flex flex-col items-center gap-2">
           <Link
             href="/play"
-            className="text-xs font-bold text-brand-700 transition hover:text-brand-900"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-700 transition hover:text-brand-900"
           >
-            Coba bermain tanpa akun →
+            Coba bermain tanpa akun
+            <IconArrowRight size={14} />
           </Link>
           <Link
             href="/"
-            className="text-xs font-bold text-sand-600 transition hover:text-brand-800"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-sand-600 transition hover:text-brand-800"
           >
-            ← Kembali ke Beranda
+            <IconArrowLeft size={14} />
+            Kembali ke Beranda
           </Link>
         </div>
       </div>

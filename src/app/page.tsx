@@ -1,66 +1,91 @@
 import Link from "next/link";
 import { AppHeader } from "@/components/layout/AppHeader";
+import {
+  IconArrowRight,
+  IconBatik,
+  IconBook,
+  IconDuel,
+  IconFlask,
+  IconFlash,
+  IconGlobe,
+  IconLeaf,
+  IconNumbers,
+  IconPath,
+  IconTemple,
+  type IconProps,
+} from "@/components/brand/Icons";
 import { getAuthUser } from "@/lib/auth/session";
-import { getSubjectsForGrade } from "@/lib/curriculum/framework";
+import {
+  getSubjectsForGrade,
+  PANCASILA_DIMENSIONS,
+  type SubjectId,
+} from "@/lib/curriculum/framework";
 import { SEED_QUESTIONS } from "@/lib/game/content";
-import { PANCASILA_DIMENSIONS } from "@/lib/curriculum/framework";
 
-const missions = [
+const missions: {
+  number: string;
+  title: string;
+  description: string;
+  Icon: (props: IconProps) => React.JSX.Element;
+  tone: string;
+}[] = [
   {
     number: "01",
     title: "Misi Kilat",
     description: "Lima soal singkat untuk pemanasan. Cocok saat waktu terbatas.",
-    icon: "⚡",
-    tone: "accent",
+    Icon: IconFlash,
+    tone: "bg-accent-100 text-accent-700",
   },
   {
     number: "02",
     title: "Latihan Acak",
     description: "Tingkat kesulitan menyesuaikan kemampuanmu secara otomatis.",
-    icon: "🧭",
-    tone: "brand",
+    Icon: IconPath,
+    tone: "bg-brand-100 text-brand-700",
   },
   {
     number: "03",
     title: "Ujian Akademi",
     description: "Uji kesiapanmu. Umpan balik diberikan setelah selesai.",
-    icon: "🏛️",
-    tone: "sky",
+    Icon: IconTemple,
+    tone: "bg-sky-100 text-sky-700",
   },
   {
     number: "04",
     title: "Arena Duel",
     description: "Adu ketepatan dengan batas waktu 30 detik per soal.",
-    icon: "⚔️",
-    tone: "rose",
+    Icon: IconDuel,
+    tone: "bg-rose-100 text-rose-700",
   },
-] as const;
+];
 
-const TONE_CLASS: Record<string, string> = {
-  accent: "bg-accent-100 text-accent-700",
-  brand: "bg-brand-100 text-brand-700",
-  sky: "bg-sky-100 text-sky-700",
-  rose: "bg-rose-100 text-rose-700",
+/** Ikon per mata pelajaran — kunci memakai SubjectId agar tidak bisa menyimpang. */
+const SUBJECT_ICONS: Partial<Record<SubjectId, (p: IconProps) => React.JSX.Element>> = {
+  matematika: IconNumbers,
+  "bahasa-indonesia": IconBook,
+  "bahasa-inggris": IconGlobe,
+  ipas: IconLeaf,
+  ipa: IconFlask,
+  ips: IconGlobe,
 };
 
 export default async function Home() {
   const user = await getAuthUser();
 
-  // Data nyata dari modul kurikulum — bukan angka contoh.
-  const sampleGrade = 7;
+  // Angka di halaman ini dihitung dari data nyata, bukan ditulis tangan.
+  const gradesCovered = [...new Set(SEED_QUESTIONS.map((q) => q.grade))].sort(
+    (a, b) => a - b
+  );
+  const sampleGrade = gradesCovered[0] ?? 4;
   const availableSubjects = getSubjectsForGrade(sampleGrade);
+
   const subjectCards = availableSubjects
     .filter((s) =>
-      ["matematika", "bahasa-indonesia", "bahasa-inggris", "ipa", "ips"].includes(
+      ["matematika", "bahasa-indonesia", "bahasa-inggris", "ipas", "ipa"].includes(
         s.id
       )
     )
     .slice(0, 6);
-
-  const totalQuestions = SEED_QUESTIONS.length;
-  const gradesCovered = [
-    ...new Set(SEED_QUESTIONS.map((q) => q.grade)),
-  ].sort((a, b) => a - b);
 
   return (
     <main className="min-h-screen">
@@ -69,7 +94,8 @@ export default async function Home() {
       <div className="mx-auto max-w-7xl px-5 pb-16 pt-8 md:pt-12">
         {/* ---------- HERO ---------- */}
         <section className="relative overflow-hidden rounded-[var(--radius-panel)] bg-brand-950 px-7 py-12 text-white shadow-[0_24px_60px_-12px_rgb(12_38_33/0.5)] md:px-14 md:py-16">
-          {/* Ornamen latar: lingkaran konsentris, samar, memberi kedalaman. */}
+          {/* Ornamen: lingkaran konsentris samar, memberi kedalaman tanpa
+              menambah warna. Opasitas rendah agar tidak bersaing dengan teks. */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-24 -top-32 h-96 w-96 rounded-full border-[44px] border-white/4"
@@ -84,9 +110,9 @@ export default async function Home() {
           />
 
           <div className="relative z-10 grid items-center gap-10 lg:grid-cols-[1.6fr_1fr]">
-            <div className="animate-[var(--animate-fade-up)]">
+            <div>
               <p className="inline-flex items-center gap-2 rounded-full border border-accent-300/25 bg-white/6 px-4 py-2 text-2xs font-extrabold uppercase tracking-[0.18em] text-accent-200">
-                <span aria-hidden="true">✦</span>
+                <IconBatik size={13} />
                 Dunia Petualangan Ilmu
               </p>
 
@@ -108,11 +134,8 @@ export default async function Home() {
                   className="group inline-flex items-center gap-2 rounded-xl bg-accent-400 px-7 py-4 text-sm font-extrabold text-brand-950 shadow-[var(--shadow-glow)] transition hover:bg-accent-300 hover:shadow-[0_12px_40px_rgb(230_173_72/0.4)]"
                 >
                   MULAI PETUALANGAN
-                  <span
-                    aria-hidden="true"
-                    className="transition-transform group-hover:translate-x-1"
-                  >
-                    →
+                  <span className="transition-transform group-hover:translate-x-1">
+                    <IconArrowRight size={18} />
                   </span>
                 </Link>
 
@@ -124,28 +147,25 @@ export default async function Home() {
                 </Link>
               </div>
 
-              {/* Angka nyata, bukan hiasan: dihitung dari bank soal. */}
               <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4 border-t border-white/10 pt-6">
-                <Stat label="Soal tersedia" value={String(totalQuestions)} />
+                <Stat label="Soal tersedia" value={String(SEED_QUESTIONS.length)} />
                 <Stat
                   label="Jenjang kelas"
                   value={`${gradesCovered[0]}–${gradesCovered[gradesCovered.length - 1]}`}
                 />
-                <Stat
-                  label="Mata pelajaran"
-                  value={String(availableSubjects.length)}
-                />
+                <Stat label="Fase kurikulum" value="B–D" />
               </dl>
             </div>
 
+            {/* Lambang besar: kompas, bukan emoji pulau. */}
             <div className="flex justify-center lg:justify-end">
               <div className="relative">
                 <div
                   aria-hidden="true"
                   className="absolute inset-0 rounded-full bg-accent-400/20 blur-3xl"
                 />
-                <div className="relative flex h-56 w-56 items-center justify-center rounded-full border border-white/12 bg-white/6 text-[6rem] shadow-2xl shadow-black/30 backdrop-blur-sm md:h-64 md:w-64 md:text-[7rem]">
-                  🏝️
+                <div className="relative flex h-56 w-56 items-center justify-center rounded-full border border-white/12 bg-white/6 text-accent-300 shadow-2xl shadow-black/30 backdrop-blur-sm md:h-64 md:w-64">
+                  <IconBatik size={112} strokeWidth={1.1} />
                 </div>
               </div>
             </div>
@@ -157,7 +177,9 @@ export default async function Home() {
           <div>
             <p className="eyebrow text-brand-700">Mulai dari sini</p>
             <h2 className="mt-2 text-2xl font-extrabold text-brand-950">
-              {user ? "Siap melanjutkan petualangan?" : "Belum ada misi yang selesai"}
+              {user
+                ? "Siap melanjutkan petualangan?"
+                : "Belum ada misi yang selesai"}
             </h2>
             <p className="mt-2 max-w-xl text-sm leading-7 text-sand-700">
               Setiap jawaban dinilai di server, jadi poin dan XP yang kamu lihat
@@ -169,7 +191,7 @@ export default async function Home() {
             className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand-900 px-6 py-3.5 text-sm font-extrabold text-white shadow-[0_4px_14px_rgb(12_38_33/0.22)] transition hover:bg-brand-800"
           >
             COBA MISI PERTAMA
-            <span aria-hidden="true">→</span>
+            <IconArrowRight size={17} />
           </Link>
         </section>
 
@@ -191,12 +213,11 @@ export default async function Home() {
               >
                 <div className="flex items-start justify-between">
                   <span
-                    aria-hidden="true"
-                    className={`flex h-14 w-14 items-center justify-center rounded-2xl text-3xl ${TONE_CLASS[mission.tone]}`}
+                    className={`flex h-14 w-14 items-center justify-center rounded-2xl ${mission.tone}`}
                   >
-                    {mission.icon}
+                    <mission.Icon size={26} />
                   </span>
-                  <span className="text-sm font-extrabold text-sand-300 tabular-nums">
+                  <span className="text-sm font-extrabold tabular-nums text-sand-300">
                     {mission.number}
                   </span>
                 </div>
@@ -210,11 +231,8 @@ export default async function Home() {
 
                 <span className="mt-5 inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-brand-700">
                   Mulai
-                  <span
-                    aria-hidden="true"
-                    className="transition-transform group-hover:translate-x-1"
-                  >
-                    →
+                  <span className="transition-transform group-hover:translate-x-1">
+                    <IconArrowRight size={15} />
                   </span>
                 </span>
               </Link>
@@ -233,6 +251,7 @@ export default async function Home() {
 
           <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {subjectCards.map((subject) => {
+              const Icon = SUBJECT_ICONS[subject.id] ?? IconBook;
               const count = SEED_QUESTIONS.filter(
                 (q) => q.subjectId === subject.id
               ).length;
@@ -244,21 +263,22 @@ export default async function Home() {
                   className="surface-card surface-interactive group block p-5"
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <h3 className="font-extrabold text-brand-950">
-                      {subject.name}
-                    </h3>
-                    <span className="shrink-0 rounded-full bg-brand-50 px-2.5 py-1 text-2xs font-extrabold text-brand-700 tabular-nums">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+                      <Icon size={22} />
+                    </span>
+                    <span className="shrink-0 rounded-full bg-brand-50 px-2.5 py-1 text-2xs font-extrabold tabular-nums text-brand-700">
                       {count} soal
                     </span>
                   </div>
-                  <p className="mt-3 text-xs leading-6 text-sand-600">
+
+                  <h3 className="mt-4 font-extrabold leading-snug text-brand-950">
+                    {subject.name}
+                  </h3>
+                  <p className="mt-2 text-xs leading-6 text-sand-600">
                     {subject.isIntegratedSdSubject
                       ? "Mata pelajaran gabungan alam dan sosial untuk jenjang SD."
                       : `Tersedia untuk ${subject.phases.length} fase capaian pembelajaran.`}
                   </p>
-                  <span className="mt-4 inline-block text-xs font-extrabold text-brand-700">
-                    Latihan →
-                  </span>
                 </Link>
               );
             })}
@@ -292,11 +312,14 @@ export default async function Home() {
               {PANCASILA_DIMENSIONS.map((dimension) => (
                 <li
                   key={dimension.id}
-                  className="rounded-2xl border border-accent-200/70 bg-white/70 px-4 py-3"
+                  className="flex items-start gap-3 rounded-2xl border border-accent-200/70 bg-white/70 px-4 py-3"
                 >
-                  <p className="text-xs font-bold leading-5 text-brand-950">
+                  <span className="mt-0.5 shrink-0 text-accent-600">
+                    <IconBatik size={15} />
+                  </span>
+                  <span className="text-xs font-bold leading-5 text-brand-950">
                     {dimension.name}
-                  </p>
+                  </span>
                 </li>
               ))}
             </ul>

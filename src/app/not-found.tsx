@@ -1,14 +1,12 @@
 import Link from "next/link";
+import { IconMap } from "@/components/brand/Icons";
 
 export default function NotFound() {
   return (
     <main className="flex min-h-screen items-center justify-center px-5">
       <div className="surface-card w-full max-w-md p-8 text-center">
-        <span
-          aria-hidden="true"
-          className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-50 text-3xl"
-        >
-          🗺️
+        <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-50 text-brand-700">
+          <IconMap size={32} />
         </span>
 
         <p className="eyebrow mt-5 text-brand-700">404</p>

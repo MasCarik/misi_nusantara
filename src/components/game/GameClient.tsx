@@ -8,41 +8,58 @@ import {
   type ScorePayload,
   type SessionPayload,
 } from "@/app/play/actions";
+import {
+  IconArrowLeft,
+  IconArrowRight,
+  IconBatik,
+  IconCheck,
+  IconDuel,
+  IconFlash,
+  IconPath,
+  IconSpark,
+  IconTemple,
+  type IconProps,
+} from "@/components/brand/Icons";
 import type { GameModeId } from "@/lib/game/types";
 
 const MODES: {
   id: GameModeId;
   title: string;
   description: string;
-  icon: string;
+  Icon: (props: IconProps) => React.JSX.Element;
+  tone: string;
   meta: string;
 }[] = [
   {
     id: "quick_mission",
     title: "Misi Kilat",
     description: "Pemanasan singkat untuk mengasah ingatan.",
-    icon: "⚡",
+    Icon: IconFlash,
+    tone: "bg-accent-100 text-accent-700",
     meta: "5 soal · tanpa batas waktu",
   },
   {
     id: "random_practice",
     title: "Latihan Acak",
     description: "Kesulitan menyesuaikan kemampuanmu secara otomatis.",
-    icon: "🧭",
+    Icon: IconPath,
+    tone: "bg-brand-100 text-brand-700",
     meta: "10 soal · adaptif",
   },
   {
     id: "academy_exam",
     title: "Ujian Akademi",
     description: "Umpan balik diberikan setelah seluruh soal selesai.",
-    icon: "🏛️",
+    Icon: IconTemple,
+    tone: "bg-sky-100 text-sky-700",
     meta: "20 soal · 120 detik/soal",
   },
   {
     id: "duel_arena",
     title: "Arena Duel",
     description: "Adu ketepatan di bawah tekanan waktu.",
-    icon: "⚔️",
+    Icon: IconDuel,
+    tone: "bg-rose-100 text-rose-700",
     meta: "10 soal · 30 detik/soal",
   },
 ];
@@ -175,10 +192,9 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
             >
               <div className="flex items-start justify-between">
                 <span
-                  aria-hidden="true"
-                  className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-100 text-3xl"
+                  className={`flex h-14 w-14 items-center justify-center rounded-2xl ${mode.tone}`}
                 >
-                  {mode.icon}
+                  <mode.Icon size={26} />
                 </span>
               </div>
 
@@ -193,8 +209,9 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
                 <span className="text-2xs font-bold uppercase tracking-wider text-sand-600">
                   {mode.meta}
                 </span>
-                <span className="text-xs font-extrabold text-brand-700">
-                  {isPending ? "Menyiapkan…" : "Mulai →"}
+                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-brand-700">
+                  {isPending ? "Menyiapkan…" : "Mulai"}
+                  {isPending ? null : <IconArrowRight size={15} />}
                 </span>
               </div>
             </button>
@@ -246,7 +263,7 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
 
           {question.contextRef ? (
             <p className="mt-4 inline-flex items-center gap-2 rounded-xl bg-accent-50 px-3.5 py-2 text-xs font-bold text-accent-800">
-              <span aria-hidden="true">✦</span>
+              <IconBatik size={14} />
               Konteks Nusantara:{" "}
               {question.contextRef.replace(/-/g, " ").replace("species", "flora & fauna")}
             </p>
@@ -330,9 +347,10 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
         <button
           type="button"
           onClick={() => setPhase("choose")}
-          className="mt-5 text-xs font-bold text-sand-600 transition hover:text-brand-800"
+          className="mt-5 inline-flex items-center gap-2 text-xs font-bold text-sand-600 transition hover:text-brand-800"
         >
-          ← Keluar dari misi
+          <IconArrowLeft size={15} />
+          Keluar dari misi
         </button>
       </div>
     );
@@ -400,8 +418,16 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
               }`}
             >
               <div className="flex items-start gap-3">
-                <span aria-hidden="true" className="text-lg">
-                  {answer.isCorrect ? "✅" : "💡"}
+                <span
+                  className={`mt-0.5 shrink-0 ${
+                    answer.isCorrect ? "text-success-600" : "text-warn-600"
+                  }`}
+                >
+                  {answer.isCorrect ? (
+                    <IconCheck size={19} />
+                  ) : (
+                    <IconSpark size={19} />
+                  )}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-3">
