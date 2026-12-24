@@ -9,6 +9,7 @@
  */
 
 import { matchesAcceptedAnswer, normalizeAnswer } from "./answers";
+import { objectivePhrase } from "./objectives";
 import type {
   AnswerKey,
   DifficultyLevel,
@@ -146,22 +147,52 @@ export function nextComboThreshold(comboCount: number): number | null {
 }
 
 /**
- * Umpan balik informatif tanpa membocorkan kunci.
+ * Umpan balik yang mengajarkan sesuatu, tanpa membocorkan kunci.
  *
- * Untuk jawaban salah, umpan balik menyebut bahwa ada jawaban lain yang benar
- * dan mendorong mencoba lagi — bukan mengungkap jawabannya.
+ * MENGAPA DIUBAH:
+ * Sebelumnya jawaban salah selalu dijawab "Belum tepat. Baca lagi dengan
+ * cermat." Kalimat itu berlaku untuk soal apa pun, artinya tidak mengatakan
+ * apa-apa. Kesalahan adalah momen paling berharga untuk belajar, dan di situ
+ * aplikasi ini justru diam.
+ *
+ * Sekarang umpan balik menyebut KONSEP yang sedang diuji, diambil dari tujuan
+ * pembelajaran soal tersebut. Anak jadi tahu apa yang seharusnya dipahami,
+ * bukan sekadar bahwa ia salah.
+ *
+ * ATURAN YANG DIPEGANG:
+ * Jawaban benar TIDAK PERNAH diungkap. Bila diungkap, anak dapat memulai misi
+ * baru, menemui soal yang sama, lalu langsung tahu jawabannya — bank soal bisa
+ * dienumerasi. Karena itu yang diberikan adalah konsepnya, bukan jawabannya.
  */
 export function buildFeedback(
   question: Question,
   isCorrect: boolean
 ): string {
+  const concept = objectivePhrase(question.objectiveId);
+
   if (isCorrect) {
-    return "Tepat sekali! Pertahankan ya.";
+    return concept
+      ? `Tepat sekali! Kamu sudah bisa ${concept}.`
+      : "Tepat sekali! Pertahankan ya.";
   }
 
+  // Nada sengaja tidak menyalahkan: yang belum berhasil adalah percobaan ini,
+  // bukan anaknya. Setelah itu barulah konsepnya disebut.
+  if (concept) {
+    switch (question.type) {
+      case "short_answer":
+        return `Belum tepat. Soal ini menguji apakah kamu bisa ${concept}. Periksa ejaan dan istilah yang kamu pakai.`;
+      case "true_false":
+        return `Belum tepat. Soal ini menguji apakah kamu bisa ${concept}. Pikirkan apakah pernyataan itu selalu berlaku.`;
+      default:
+        return `Belum tepat. Soal ini menguji apakah kamu bisa ${concept}. Baca lagi pilihannya dengan cermat.`;
+    }
+  }
+
+  // Tujuan tidak dikenal — jatuh ke nasihat umum, bukan kalimat kosong.
   switch (question.type) {
     case "multiple_choice":
-      return "Belum tepat. Baca lagi dengan cermat, lalu coba soal berikutnya.";
+      return "Belum tepat. Baca lagi pilihannya dengan cermat, lalu lanjut ke soal berikutnya.";
     case "true_false":
       return "Belum tepat. Pikirkan apakah pernyataan itu selalu berlaku.";
     case "short_answer":
