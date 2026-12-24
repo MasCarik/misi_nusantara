@@ -65,6 +65,17 @@ export interface SessionConfig {
   readonly timeLimitSeconds: number | null;
   /** Apakah umpan balik diberikan segera setelah tiap jawaban. */
   readonly immediateFeedback: boolean;
+  /**
+   * Jumlah nyawa, atau null bila mode ini tidak memakai nyawa.
+   *
+   * KEPUTUSAN DESAIN — nyawa TIDAK diberikan ke semua mode:
+   * Nyawa adalah pengungkit gamifikasi terkuat, dan juga yang paling
+   * menghukum. Pada mode latihan, menghukum kesalahan salah arah: anak yang
+   * sedang belajar justru harus banyak mencoba. Karena itu nyawa hanya dipakai
+   * pada mode yang memang punya taruhan — Ujian Akademi dan Arena Duel —
+   * dan tidak pada Misi Kilat maupun Latihan Acak.
+   */
+  readonly lives: number | null;
 }
 
 /** Jawaban yang dikirim klien. Tidak memuat skor apa pun. */

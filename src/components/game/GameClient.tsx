@@ -14,6 +14,7 @@ import {
   IconArrowRight,
   IconBatik,
   IconCheck,
+  IconClose,
   IconDuel,
   IconFlash,
   IconPath,
@@ -22,6 +23,8 @@ import {
   type IconProps,
 } from "@/components/brand/Icons";
 import { comboMultiplier, formatMultiplier } from "@/lib/game/scoring";
+import { GameHud } from "@/components/game/GameHud";
+import { QuestionTimer } from "@/components/game/QuestionTimer";
 import type { GameModeId } from "@/lib/game/types";
 
 const MODES: {
@@ -88,8 +91,17 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
   const [reveal, setReveal] = useState<{
     isCorrect: boolean;
     feedback: string;
+    awardedPoints: number;
   } | null>(null);
   const [isChecking, setIsChecking] = useState(false);
+  // Hasil tiap soal yang sudah dijawab, untuk titik kemajuan di HUD.
+  /** Hasil per soal. `null` = sudah dijawab tetapi hasilnya belum diungkap
+   *  (mode ujian), sehingga HUD tidak membocorkan benar/salah. */
+  const [results, setResults] = useState<(boolean | null)[]>([]);
+  const [livesLeft, setLivesLeft] = useState<number | null>(null);
+  const [isOutOfLives, setIsOutOfLives] = useState(false);
+  /** Poin berjalan, akumulasi dari server — bukan hitungan klien. */
+  const [runningPoints, setRunningPoints] = useState(0);
 
   const startedAtRef = useRef<number>(0);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -111,6 +123,10 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
         setIsEphemeral(payload.isEphemeral);
         setCombo(0);
         setReveal(null);
+        setResults([]);
+        setLivesLeft(payload.lives);
+        setIsOutOfLives(false);
+        setRunningPoints(0);
         startedAtRef.current = Date.now();
         setPhase("playing");
       } catch {
@@ -148,13 +164,29 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
       setIsChecking(true);
       startTransition(async () => {
         try {
-          const verdict = await checkAnswerAction(question.id, selected);
+          const nextCombo = combo + 1;
+          const verdict = await checkAnswerAction(
+            question.id,
+            selected,
+            nextCombo
+          );
           setReveal(verdict);
-          setCombo(verdict.isCorrect ? combo + 1 : 0);
+          setCombo(verdict.isCorrect ? nextCombo : 0);
+          setRunningPoints((prev) => prev + verdict.awardedPoints);
+          setResults((prev) => [...prev, verdict.isCorrect]);
+
+          // Nyawa hanya berkurang pada mode yang memang memakainya.
+          if (session.lives !== null && !verdict.isCorrect) {
+            setLivesLeft((prev) => {
+              const left = Math.max(0, (prev ?? session.lives!) - 1);
+              if (left === 0) setIsOutOfLives(true);
+              return left;
+            });
+          }
         } catch {
           // Bila pemeriksaan gagal, jangan hentikan permainan — lanjut saja
           // tanpa menampilkan hasil, dan biarkan penilaian akhir yang menentukan.
-          setReveal({ isCorrect: false, feedback: "" });
+          setReveal({ isCorrect: false, feedback: "", awardedPoints: 0 });
           setCombo(0);
         } finally {
           setIsChecking(false);
@@ -165,6 +197,14 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
 
     setSelected("");
     startedAtRef.current = Date.now();
+
+    // Mode tanpa umpan balik langsung (Ujian Akademi, Arena Duel).
+    //
+    // Kemajuan dicatat sebagai `null`, bukan benar/salah: HUD tetap menunjukkan
+    // bahwa soal sudah dijawab, tanpa memberi tahu hasilnya. Menampilkan hijau
+    // atau merah di sini akan membocorkan hal yang justru sengaja ditahan mode
+    // ini — dan membuat "umpan balik setelah selesai" kehilangan artinya.
+    setResults((prev) => [...prev, null]);
 
     if (current + 1 < session.questions.length) {
       setCurrent(current + 1);
@@ -190,7 +230,11 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
     setSelected("");
     startedAtRef.current = Date.now();
 
-    if (current + 1 < session.questions.length) {
+    // Nyawa habis mengakhiri misi lebih awal. Sesi tetap dinilai dengan soal
+    // yang sudah dijawab — bukan dibatalkan — supaya usaha anak tidak hilang.
+    const ending = isOutOfLives || current + 1 >= session.questions.length;
+
+    if (!ending) {
       setCurrent(current + 1);
       return;
     }
@@ -208,6 +252,26 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
         setError("Gagal menilai jawaban. Silakan coba lagi.");
       }
     });
+  }
+
+  /**
+   * Waktu soal habis.
+   *
+   * Soal dilewati APA ADANYA: tidak dijawab, tanpa poin, dan TIDAK mengurangi
+   * nyawa. Menghukum dua kali — kehabisan waktu lalu dianggap salah — tidak
+   * adil untuk anak yang sedang belajar.
+   */
+  function handleExpire() {
+    if (!session || reveal !== null) return;
+
+    // Catat sebagai belum dijawab (null), lalu maju.
+    setResults((prev) => [...prev, null]);
+    setReveal({
+      isCorrect: false,
+      feedback: "Waktu habis. Soal ini dilewati — tidak mengurangi nyawamu.",
+      awardedPoints: 0,
+    });
+    setCombo(0);
   }
 
   // ---------- PILIH MODE ----------
@@ -284,39 +348,53 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
   // ---------- BERMAIN ----------
   if (phase === "playing" && session) {
     const question = session.questions[current];
-    const progress = ((current + 1) / session.questions.length) * 100;
     const isLast = current + 1 === session.questions.length;
 
     return (
       <div className="mx-auto max-w-2xl">
-        <div className="flex items-center justify-between gap-4">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-sand-600">
-            Soal {current + 1} dari {session.questions.length}
-          </p>
-          <span className="rounded-full bg-brand-100 px-3 py-1 text-2xs font-extrabold text-brand-800">
-            Kelas {question.grade}
-          </span>
-        </div>
+        {/* HUD: nyawa, kemajuan, poin, combo — dibaca sekali pandang. */}
+        <GameHud
+          total={session.questions.length}
+          current={current}
+          results={results}
+          combo={combo}
+          multiplierLabel={formatMultiplier(comboMultiplier(combo))}
+          comboLabel={`Rantai ${combo}`}
+          livesLeft={livesLeft}
+          livesTotal={session.lives ?? 0}
+          points={session.immediateFeedback ? runningPoints : null}
+          timer={
+            session.timeLimitSeconds === null ? null : (
+              <QuestionTimer
+                key={question.id}
+                seconds={session.timeLimitSeconds}
+                paused={reveal !== null}
+                onExpire={handleExpire}
+              />
+            )
+          }
+        />
 
+        {/* Kartu soal. Kunci transisi pada nomor soal agar tiap soal masuk
+            dengan animasi — pergantian jadi terasa, bukan berkedip. */}
         <div
-          role="progressbar"
-          aria-valuenow={current + 1}
-          aria-valuemin={1}
-          aria-valuemax={session.questions.length}
-          aria-label="Kemajuan misi"
-          className="mt-3 h-1.5 overflow-hidden rounded-full bg-brand-900/8"
+          key={question.id}
+          className="surface-card mt-5 animate-fade-up overflow-hidden p-7 md:p-8"
         >
-          <div
-            className="h-full rounded-full bg-brand-600 transition-[width] duration-500 ease-[var(--ease-soft)]"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
+          {/* Pita atas: penanda jenis soal, memberi warna tanpa mengganggu. */}
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <span className="eyebrow text-brand-700">
+              Soal {current + 1} / {session.questions.length}
+            </span>
+            <span className="rounded-full bg-brand-50 px-3 py-1 text-2xs font-extrabold text-brand-700">
+              Kelas {question.grade}
+            </span>
+          </div>
 
-        <div className="surface-card mt-6 p-7 md:p-8">
           <h2
             ref={headingRef}
             tabIndex={-1}
-            className="text-lg font-bold leading-8 text-brand-950 outline-none md:text-xl"
+            className="text-xl font-extrabold leading-9 text-brand-950 outline-none md:text-2xl md:leading-10"
           >
             {question.prompt}
           </h2>
@@ -354,37 +432,60 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
             <div
               role="radiogroup"
               aria-label="Pilihan jawaban"
-              className="mt-6 space-y-3"
+              className="mt-6 space-y-2.5"
             >
-              {question.options.map((option) => {
+              {question.options.map((option, index) => {
                 const isChosen = selected === option.id;
+                // Setelah dinilai, tandai pilihan anak: benar atau salah.
+                // Sengaja TIDAK menunjukkan opsi mana yang benar — itu akan
+                // membocorkan kunci dan membuka enumerasi bank soal.
+                const isRevealed = reveal !== null;
+                const isRight = isRevealed && isChosen && reveal.isCorrect;
+                const isWrong = isRevealed && isChosen && !reveal.isCorrect;
+
                 return (
                   <button
                     key={option.id}
                     type="button"
                     role="radio"
                     aria-checked={isChosen}
-                    disabled={reveal !== null}
+                    disabled={isRevealed}
                     onClick={() => setSelected(option.id)}
-                    className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3.5 text-left text-sm font-semibold transition ${
-                      isChosen
-                        ? "border-brand-600 bg-brand-50 text-brand-900 ring-4 ring-brand-600/10"
-                        : "border-brand-900/12 bg-sand-50 text-sand-800 hover:border-brand-400 hover:bg-white"
+                    className={`group flex w-full items-center gap-3.5 rounded-2xl border-2 px-4 py-4 text-left text-sm font-bold transition-all duration-200 ease-[var(--ease-soft)] ${
+                      isRight
+                        ? "animate-pop border-success-500 bg-success-50 text-success-900"
+                        : isWrong
+                          ? "animate-shake border-danger-400 bg-danger-50 text-danger-900"
+                          : isChosen
+                            ? "border-brand-600 bg-brand-50 text-brand-900 shadow-[0_2px_12px_rgb(12_38_33/0.1)]"
+                            : isRevealed
+                              ? "border-brand-900/8 bg-sand-50 text-sand-500"
+                              : "border-brand-900/10 bg-sand-50 text-sand-800 hover:-translate-y-0.5 hover:border-brand-400 hover:bg-white hover:shadow-[0_4px_16px_rgb(12_38_33/0.08)]"
                     }`}
                   >
+                    {/* Huruf pilihan: bahasa universal kuis. Membuat opsi
+                        terasa sebagai jawaban, bukan tombol radio formulir. */}
                     <span
                       aria-hidden="true"
-                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition ${
-                        isChosen
-                          ? "border-brand-600 bg-brand-600"
-                          : "border-sand-300"
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold transition ${
+                        isRight
+                          ? "bg-success-500 text-white"
+                          : isWrong
+                            ? "bg-danger-500 text-white"
+                            : isChosen
+                              ? "bg-brand-600 text-white"
+                              : "bg-white text-brand-700 shadow-[0_1px_3px_rgb(12_38_33/0.1)] group-hover:bg-brand-600 group-hover:text-white"
                       }`}
                     >
-                      {isChosen ? (
-                        <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                      ) : null}
+                      {isRight ? (
+                        <IconCheck size={16} />
+                      ) : isWrong ? (
+                        <IconClose size={16} />
+                      ) : (
+                        String.fromCharCode(65 + index)
+                      )}
                     </span>
-                    {option.text}
+                    <span className="min-w-0 flex-1 leading-6">{option.text}</span>
                   </button>
                 );
               })}
@@ -396,49 +497,59 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
             <div
               role="status"
               aria-live="polite"
-              className={`mt-7 rounded-2xl border p-5 ${
+              className={`mt-7 animate-pop rounded-2xl border-2 p-5 ${
                 reveal.isCorrect
-                  ? "border-success-200 bg-success-50"
-                  : "border-warn-200 bg-warn-50"
+                  ? "border-success-300 bg-gradient-to-b from-success-50 to-white"
+                  : "border-warn-300 bg-gradient-to-b from-warn-50 to-white"
               }`}
             >
-              <div className="flex items-start gap-3">
+              <div className="flex items-start gap-3.5">
                 <span
-                  className={`mt-0.5 shrink-0 ${
-                    reveal.isCorrect ? "text-success-600" : "text-warn-600"
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white ${
+                    reveal.isCorrect ? "bg-success-500" : "bg-warn-500"
                   }`}
                 >
                   {reveal.isCorrect ? (
-                    <IconCheck size={20} />
+                    <IconCheck size={19} />
                   ) : (
-                    <IconSpark size={20} />
+                    <IconSpark size={19} />
                   )}
                 </span>
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p
-                    className={`text-sm font-extrabold ${
+                    className={`text-base font-extrabold ${
                       reveal.isCorrect ? "text-success-800" : "text-warn-800"
                     }`}
                   >
-                    {reveal.isCorrect ? "Benar!" : "Belum tepat"}
+                    {reveal.isCorrect ? "Tepat sekali!" : "Belum tepat"}
                   </p>
                   <p className="mt-1 text-xs leading-6 text-sand-700">
                     {reveal.feedback}
                   </p>
 
-                  {/* Lencana combo: hanya muncul saat rantai sudah berarti,
-                      supaya perayaan tetap terasa istimewa. */}
-                  {reveal.isCorrect && combo >= 2 ? (
-                    <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-accent-400 px-3 py-1.5 text-2xs font-extrabold text-brand-950">
-                      <IconFlash size={13} />
-                      Rantai {combo} · pengganda{" "}
-                      {formatMultiplier(comboMultiplier(combo))}
+                  {/* Poin yang baru didapat, muncul mengambang ke atas. */}
+                  {reveal.isCorrect ? (
+                    <p className="mt-2 animate-rise text-sm font-extrabold tabular-nums text-success-700">
+                      +{reveal.awardedPoints} poin
                     </p>
                   ) : null}
 
+                  {/* Combo TIDAK diulang di sini — HUD di atas sudah
+                      menampilkannya, dan mengulang hal yang sama membuat layar
+                      terasa berisik. Yang hanya bisa disampaikan di sini
+                      adalah maknanya: rantai baru saja putus. */}
                   {!reveal.isCorrect && combo > 0 ? (
                     <p className="mt-3 text-2xs font-bold text-warn-700">
                       Rantai {combo} putus. Mulai lagi dari awal — kamu bisa.
+                    </p>
+                  ) : null}
+
+                  {/* Nyawa habis. Nadanya sengaja tidak menyalahkan: yang
+                      gagal adalah percobaan ini, bukan anaknya. */}
+                  {isOutOfLives ? (
+                    <p className="mt-3 rounded-xl bg-white/70 px-3 py-2 text-2xs font-bold leading-5 text-warn-800">
+                      Nyawamu habis. Tidak apa-apa — ini kesempatan belajar.
+                      Lihat hasilmu, lalu coba lagi.
                     </p>
                   ) : null}
                 </div>
@@ -452,7 +563,7 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
               >
                 {isPending
                   ? "Menyiapkan…"
-                  : isLast
+                  : isOutOfLives || isLast
                     ? "LIHAT HASIL"
                     : "LANJUT"}
               </button>
@@ -472,15 +583,6 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
             </button>
           )}
 
-          {/* Indikator rantai berjalan — hanya saat mode memberi umpan balik
-              langsung dan rantai sudah mulai terbentuk. */}
-          {session.immediateFeedback && combo >= 2 && !reveal ? (
-            <p className="mt-4 flex items-center justify-center gap-2 text-2xs font-extrabold text-accent-700">
-              <IconFlash size={14} />
-              Rantai {combo} terjaga · pengganda{" "}
-              {formatMultiplier(comboMultiplier(combo))}
-            </p>
-          ) : null}
         </div>
 
         <button
@@ -501,6 +603,17 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
     const isStrong = percent >= 80;
     const isPassing = percent >= 60;
 
+    // Kasus tepi: seluruh soal kehabisan waktu sehingga tidak ada yang
+    // terjawab. Tanpa penanganan khusus, layar akan menampilkan "0 dari 0
+    // soal benar" — benar secara teknis, tapi membingungkan.
+    const nothingAnswered = result.answers.length === 0;
+
+    const tier = isStrong
+      ? { label: "LUAR BIASA", tone: "text-success-300" }
+      : isPassing
+        ? { label: "BAGUS", tone: "text-accent-300" }
+        : { label: "COBA LAGI", tone: "text-accent-300" };
+
     return (
       <div className="mx-auto max-w-2xl">
         <div className="relative overflow-hidden rounded-[var(--radius-panel)] bg-brand-950 px-7 py-10 text-center text-white shadow-[0_24px_60px_-12px_rgb(12_38_33/0.5)] md:px-10">
@@ -508,25 +621,80 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
             aria-hidden="true"
             className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full border-[36px] border-white/4"
           />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-28 -left-24 h-64 w-64 rounded-full border-[30px] border-white/3"
+          />
 
           <div className="relative">
             <p className="eyebrow text-accent-300">Misi Selesai</p>
 
-            <p className="mt-4 text-[4.5rem] font-extrabold leading-none tabular-nums">
-              {percent}
-              <span className="text-3xl text-brand-300">%</span>
+            {/* Cincin skor. Angka besar saja terasa datar; cincin yang terisi
+                memberi rasa "seberapa penuh" dalam sekali pandang, dan
+                pengisiannya sendiri adalah perayaannya. */}
+            <div className="relative mx-auto mt-5 h-40 w-40">
+              <svg
+                viewBox="0 0 120 120"
+                className="h-full w-full -rotate-90"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="60"
+                  cy="60"
+                  r="52"
+                  fill="none"
+                  stroke="rgb(255 255 255 / 0.1)"
+                  strokeWidth="9"
+                />
+                <circle
+                  cx="60"
+                  cy="60"
+                  r="52"
+                  fill="none"
+                  stroke={
+                    isStrong
+                      ? "var(--color-success-400)"
+                      : isPassing
+                        ? "var(--color-accent-400)"
+                        : "var(--color-warn-400)"
+                  }
+                  strokeWidth="9"
+                  strokeLinecap="round"
+                  strokeDasharray={`${2 * Math.PI * 52}`}
+                  strokeDashoffset={`${2 * Math.PI * 52 * (1 - result.accuracy)}`}
+                  style={{
+                    transition: "stroke-dashoffset 1s var(--ease-soft)",
+                  }}
+                />
+              </svg>
+
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-5xl font-extrabold leading-none tabular-nums">
+                  {percent}
+                  <span className="text-2xl text-brand-300">%</span>
+                </span>
+                <span
+                  className={`mt-2 text-2xs font-extrabold tracking-[0.14em] ${tier.tone}`}
+                >
+                  {tier.label}
+                </span>
+              </div>
+            </div>
+
+            <p className="mt-5 text-sm text-brand-100/85">
+              {nothingAnswered
+                ? "Tidak ada soal yang terjawab karena waktu habis."
+                : `${result.correctCount} dari ${result.answers.length} soal benar`}
             </p>
 
-            <p className="mt-3 text-sm text-brand-100/85">
-              {result.correctCount} dari {result.answers.length} soal benar
-            </p>
-
-            <p className="mx-auto mt-5 max-w-md text-sm font-semibold leading-7 text-accent-200">
-              {isStrong
-                ? "Luar biasa! Penguasaanmu sudah sangat baik."
-                : isPassing
-                  ? "Bagus! Sedikit lagi menuju penguasaan penuh."
-                  : "Tetap semangat — coba lagi dan kamu akan meningkat."}
+            <p className="mx-auto mt-4 max-w-md text-sm font-semibold leading-7 text-accent-200">
+              {nothingAnswered
+                ? "Waktu memang ketat. Coba lagi dan jawab yang kamu yakini lebih dulu."
+                : isStrong
+                  ? "Luar biasa! Penguasaanmu sudah sangat baik."
+                  : isPassing
+                    ? "Bagus! Sedikit lagi menuju penguasaan penuh."
+                    : "Tetap semangat — coba lagi dan kamu akan meningkat."}
             </p>
 
             <dl className="mt-8 grid grid-cols-3 gap-3">
@@ -543,12 +711,32 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
             {/* Rantai terpanjang dirayakan hanya bila bermakna (≥3).
                 Memamerkan rantai 1 atau 2 membuat perayaan kehilangan arti. */}
             {result.longestCombo >= 3 ? (
-              <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-accent-300/30 bg-accent-400/12 px-4 py-2 text-xs font-extrabold text-accent-200">
-                <IconBatik size={14} />
+              <p className="mt-5 inline-flex animate-burst items-center gap-2 rounded-full border border-accent-300/30 bg-accent-400/12 px-4 py-2 text-xs font-extrabold text-accent-200">
+                <IconFlash size={14} />
                 Rantai terpanjang {result.longestCombo} jawaban benar beruntun
               </p>
             ) : null}
           </div>
+        </div>
+
+        {/* Ajakan mengulang ditempatkan tepat setelah perayaan: di sinilah
+            anak paling ingin mencoba lagi. Sebelumnya hanya ada jalan keluar. */}
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+          <button
+            type="button"
+            disabled={isPending}
+            onClick={() => begin(result.mode)}
+            className="flex-1 rounded-xl bg-brand-900 px-5 py-4 text-sm font-extrabold text-white shadow-[0_4px_14px_rgb(12_38_33/0.22)] transition hover:bg-brand-800 disabled:bg-sand-300"
+          >
+            {isPending ? "Menyiapkan…" : "COBA LAGI"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setPhase("choose")}
+            className="flex-1 rounded-xl border-2 border-brand-900/12 bg-white px-5 py-4 text-sm font-extrabold text-brand-900 transition hover:border-brand-400 hover:bg-brand-50"
+          >
+            PILIH MISI LAIN
+          </button>
         </div>
 
         <h2 className="mt-8 text-lg font-extrabold text-brand-950">

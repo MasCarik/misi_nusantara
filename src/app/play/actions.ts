@@ -6,6 +6,7 @@ import { buildSession, resolveDifficulty } from "@/lib/game/session";
 import {
   basePointsForDifficulty,
   buildFeedback,
+  comboMultiplier,
   isAnswerCorrect,
   scoreSession,
 } from "@/lib/game/scoring";
@@ -53,6 +54,8 @@ export interface SessionPayload {
   readonly questions: readonly PlayableQuestion[];
   readonly immediateFeedback: boolean;
   readonly timeLimitSeconds: number | null;
+  /** Jumlah nyawa mode ini, atau null bila tidak memakai nyawa. */
+  readonly lives: number | null;
   /** Id sesi tersimpan, atau null bila database belum siap. */
   readonly sessionId: string | null;
   /** True bila progres TIDAK dapat disimpan (database belum siap). */
@@ -60,6 +63,9 @@ export interface SessionPayload {
 }
 
 export interface ScorePayload {
+  /** Mode yang baru dimainkan — dipakai layar hasil untuk menawarkan ulangan
+   *  pada mode yang sama, bukan memaksa anak memilih ulang dari awal. */
+  readonly mode: GameModeId;
   readonly totalPoints: number;
   readonly maxPoints: number;
   readonly correctCount: number;
@@ -216,6 +222,7 @@ export async function startSessionAction(
     questions: questions.map(toPlayable),
     immediateFeedback: config.immediateFeedback,
     timeLimitSeconds: config.timeLimitSeconds,
+    lives: config.lives,
     sessionId,
     isEphemeral: sessionId === null,
   };
@@ -235,8 +242,9 @@ export async function startSessionAction(
  */
 export async function checkAnswerAction(
   questionId: string,
-  response: string
-): Promise<{ isCorrect: boolean; feedback: string }> {
+  response: string,
+  comboCount = 0
+): Promise<{ isCorrect: boolean; feedback: string; awardedPoints: number }> {
   const user = await getAuthUser();
   const grade = await resolveGrade(user?.id ?? null);
 
@@ -249,6 +257,7 @@ export async function checkAnswerAction(
     return {
       isCorrect: false,
       feedback: "Soal tidak dikenali. Lanjutkan ke soal berikutnya.",
+      awardedPoints: 0,
     };
   }
 
@@ -260,7 +269,20 @@ export async function checkAnswerAction(
         response
       );
 
-  return { isCorrect, feedback: buildFeedback(question, isCorrect) };
+  // Poin dihitung SERVER dan dikirim untuk ditampilkan. Klien tidak pernah
+  // menghitung sendiri: angka di layar harus sama dengan angka yang dicatat.
+  const awardedPoints = isCorrect
+    ? Math.round(
+        basePointsForDifficulty(question.difficulty) *
+          comboMultiplier(comboCount)
+      )
+    : 0;
+
+  return {
+    isCorrect,
+    feedback: buildFeedback(question, isCorrect),
+    awardedPoints,
+  };
 }
 
 /**
@@ -369,6 +391,7 @@ export async function submitSessionAction(
     maxPoints: result.maxPoints,
     correctCount,
     accuracy,
+    mode: result.mode,
     xpAwarded: result.xpAwarded,
     totalXp,
     longestCombo: result.longestCombo,

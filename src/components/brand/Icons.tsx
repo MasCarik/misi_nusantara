@@ -271,6 +271,21 @@ export function IconSpark({ size = 24, ...props }: IconProps) {
   );
 }
 
+/** Jawaban keliru — lingkaran berisi dengan silang. Pasangan IconCheck. */
+export function IconClose({ size = 24, ...props }: IconProps) {
+  return (
+    <Icon size={size} {...props}>
+      <circle cx="12" cy="12" r="10" fill={FILL} />
+      <path
+        d="M8.6 8.6 L15.4 15.4 M15.4 8.6 L8.6 15.4"
+        stroke="#fff"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+      />
+    </Icon>
+  );
+}
+
 /** Halaman bermasalah — kepingan puzzle berisi. */
 export function IconPuzzle({ size = 24, ...props }: IconProps) {
   return (

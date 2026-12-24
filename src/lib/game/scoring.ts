@@ -34,6 +34,8 @@ export const MODE_CONFIGS: Record<GameModeId, SessionConfig> = {
     difficulty: 2,
     timeLimitSeconds: null,
     immediateFeedback: true,
+    // Tanpa nyawa: misi pemanasan tidak boleh menghukum.
+    lives: null,
   },
   random_practice: {
     mode: "random_practice",
@@ -41,6 +43,8 @@ export const MODE_CONFIGS: Record<GameModeId, SessionConfig> = {
     difficulty: "adaptive",
     timeLimitSeconds: null,
     immediateFeedback: true,
+    // Tanpa nyawa: latihan adalah tempat aman untuk salah.
+    lives: null,
   },
   academy_exam: {
     mode: "academy_exam",
@@ -48,6 +52,8 @@ export const MODE_CONFIGS: Record<GameModeId, SessionConfig> = {
     difficulty: 3,
     timeLimitSeconds: 120,
     immediateFeedback: false,
+    // 3 nyawa: ujian punya taruhan, tapi masih memberi ruang tiga kesalahan.
+    lives: 3,
   },
   duel_arena: {
     mode: "duel_arena",
@@ -55,6 +61,8 @@ export const MODE_CONFIGS: Record<GameModeId, SessionConfig> = {
     difficulty: 3,
     timeLimitSeconds: 30,
     immediateFeedback: false,
+    // 3 nyawa: sama seperti ujian, dengan tekanan waktu sebagai taruhan tambahan.
+    lives: 3,
   },
 };
 

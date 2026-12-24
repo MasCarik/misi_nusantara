@@ -43,7 +43,8 @@ export default async function PlayPage() {
 
   return (
     <main className="min-h-screen">
-      <AppHeader />
+      {/* Varian fokus: navigasi disembunyikan agar bermain tanpa gangguan. */}
+      <AppHeader variant="focus" />
 
       <div className="mx-auto max-w-4xl px-5 py-8 md:py-12">
         {gradeSource === "contoh" ? (
