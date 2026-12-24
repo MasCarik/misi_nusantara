@@ -92,6 +92,51 @@ export function basePointsForDifficulty(difficulty: DifficultyLevel): number {
   return 10 + (difficulty - 1) * 5;
 }
 
+// ============================================================
+// COMBO — RANTAI JAWABAN BENAR
+// ============================================================
+//
+// MENGAPA COMBO:
+// Sebelum ini, setiap soal berdiri sendiri: menjawab benar soal ke-5 terasa
+// persis sama dengan soal ke-1. Tidak ada tekstur, tidak ada ketegangan, dan
+// tidak ada alasan untuk berkonsentrasi lebih keras. Combo memberi loop
+// permainan naik-turun pertamanya: rantai yang tumbuh terasa layak dijaga,
+// dan rantai yang putus terasa sebagai kehilangan.
+//
+// SELARAS DENGAN NILAI PRODUK:
+// Combo menghargai KETEPATAN BERUNTUN, bukan kecepatan. Ini konsisten dengan
+// keputusan lama di modul ini: "tidak ada bonus kecepatan, karena mengejar
+// kecepatan pada anak mendorong menebak, bukan berpikir." Combo justru
+// mendorong kebalikannya — berhenti, berpikir, pastikan benar.
+//
+// Dibatasi 2× dengan sengaja. Pengganda tanpa batas membuat satu kesalahan
+// menghapus terlalu banyak kerja, dan itu menghukum anak yang sedang belajar —
+// persis yang tidak boleh terjadi pada produk edukasi.
+
+/** Pengganda menurut panjang rantai (termasuk jawaban benar saat ini). */
+export function comboMultiplier(comboCount: number): number {
+  if (comboCount >= 5) return 2;
+  if (comboCount >= 3) return 1.5;
+  if (comboCount >= 2) return 1.25;
+  return 1;
+}
+
+/** Label singkat untuk antarmuka, mis. "1,5×". Memakai koma sesuai kaidah Indonesia. */
+export function formatMultiplier(multiplier: number): string {
+  return `${multiplier.toString().replace(".", ",")}×`;
+}
+
+/**
+ * Ambang rantai berikutnya, untuk memberi anak sasaran yang jelas.
+ * Mengembalikan null bila pengganda sudah mencapai batas.
+ */
+export function nextComboThreshold(comboCount: number): number | null {
+  if (comboCount < 2) return 2;
+  if (comboCount < 3) return 3;
+  if (comboCount < 5) return 5;
+  return null;
+}
+
 /**
  * Umpan balik informatif tanpa membocorkan kunci.
  *
@@ -127,6 +172,13 @@ export function buildFeedback(
  *
  * Menerima jawaban siswa dan kunci jawaban yang hanya ada di server. Fungsi ini
  * murni: masukan yang sama selalu menghasilkan keluaran yang sama.
+ *
+ * PENTING — URUTAN ITU BERMAKNA:
+ * Combo dihitung mengikuti urutan `submitted`. Karena urutan memengaruhi
+ * pengganda, pemanggil TIDAK BOLEH memakai urutan mentah dari klien: klien
+ * dapat mengurutkan jawaban benarnya di depan untuk memperbesar combo.
+ * Pemanggil harus menyusun ulang jawaban menurut urutan soal yang disajikan
+ * (server-side), baru memanggil fungsi ini.
  */
 export function scoreSession(
   questions: readonly Question[],
@@ -141,6 +193,9 @@ export function scoreSession(
   let totalPoints = 0;
   let maxPoints = 0;
   let correctCount = 0;
+  let comboCount = 0;
+  let longestCombo = 0;
+  let scoredIndex = 0;
 
   for (const submission of submitted) {
     const question = questionById.get(submission.questionId);
@@ -159,19 +214,38 @@ export function scoreSession(
     );
     const basePoints = basePointsForDifficulty(question.difficulty);
 
-    maxPoints += basePoints;
+    // Combo hanya tumbuh dari jawaban benar, dan putus seketika saat salah.
+    // Rantai yang putus harus terasa sebagai kehilangan — itulah ketegangannya.
+    comboCount = isCorrect ? comboCount + 1 : 0;
+    longestCombo = Math.max(longestCombo, comboCount);
+
+    const multiplier = isCorrect ? comboMultiplier(comboCount) : 1;
+    const awardedPoints = isCorrect
+      ? Math.round(basePoints * multiplier)
+      : 0;
+
+    // Maksimum teoretis = seluruh soal dijawab benar beruntun, sehingga
+    // pengganda ikut terhitung. Tanpa ini, total poin pemain bisa melampaui
+    // "maks" dan bilah kemajuan akan melewati 100%.
+    maxPoints += Math.round(
+      basePoints * comboMultiplier(scoredIndex + 1)
+    );
+
+    scoredIndex += 1;
 
     if (isCorrect) {
       correctCount += 1;
-      totalPoints += basePoints;
+      totalPoints += awardedPoints;
     }
 
     answers.push({
       questionId: submission.questionId,
       isCorrect,
-      awardedPoints: isCorrect ? basePoints : 0,
+      awardedPoints,
       elapsedMs: Math.max(0, submission.elapsedMs),
       feedback: buildFeedback(question, isCorrect),
+      comboCount,
+      multiplier,
     });
   }
 
@@ -185,6 +259,7 @@ export function scoreSession(
     correctCount,
     accuracy,
     xpAwarded: calculateXp(totalPoints, accuracy),
+    longestCombo,
   };
 }
 

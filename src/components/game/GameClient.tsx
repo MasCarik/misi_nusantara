@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   startSessionAction,
   submitSessionAction,
+  checkAnswerAction,
   type ScorePayload,
   type SessionPayload,
 } from "@/app/play/actions";
@@ -20,6 +21,7 @@ import {
   IconTemple,
   type IconProps,
 } from "@/components/brand/Icons";
+import { comboMultiplier, formatMultiplier } from "@/lib/game/scoring";
 import type { GameModeId } from "@/lib/game/types";
 
 const MODES: {
@@ -82,6 +84,12 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
   const [error, setError] = useState<string | null>(null);
   const [isEphemeral, setIsEphemeral] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const [combo, setCombo] = useState(0);
+  const [reveal, setReveal] = useState<{
+    isCorrect: boolean;
+    feedback: string;
+  } | null>(null);
+  const [isChecking, setIsChecking] = useState(false);
 
   const startedAtRef = useRef<number>(0);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -101,6 +109,8 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
         setSelected("");
         setResult(null);
         setIsEphemeral(payload.isEphemeral);
+        setCombo(0);
+        setReveal(null);
         startedAtRef.current = Date.now();
         setPhase("playing");
       } catch {
@@ -118,7 +128,7 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
   }, [phase, current]);
 
   function submitAnswer() {
-    if (!session || selected === "") return;
+    if (!session || selected === "" || reveal !== null) return;
 
     const question = session.questions[current];
     const next: Answer[] = [
@@ -131,6 +141,28 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
     ];
 
     setAnswers(next);
+
+    // Mode dengan umpan balik langsung menampilkan hasil sebelum lanjut.
+    // Inilah yang membuat combo terasa: anak melihat rantainya tumbuh.
+    if (session.immediateFeedback) {
+      setIsChecking(true);
+      startTransition(async () => {
+        try {
+          const verdict = await checkAnswerAction(question.id, selected);
+          setReveal(verdict);
+          setCombo(verdict.isCorrect ? combo + 1 : 0);
+        } catch {
+          // Bila pemeriksaan gagal, jangan hentikan permainan — lanjut saja
+          // tanpa menampilkan hasil, dan biarkan penilaian akhir yang menentukan.
+          setReveal({ isCorrect: false, feedback: "" });
+          setCombo(0);
+        } finally {
+          setIsChecking(false);
+        }
+      });
+      return;
+    }
+
     setSelected("");
     startedAtRef.current = Date.now();
 
@@ -142,6 +174,34 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
     startTransition(async () => {
       try {
         const scored = await submitSessionAction(session.mode, session.sessionId, next);
+        setResult(scored);
+        setPhase("result");
+      } catch {
+        setError("Gagal menilai jawaban. Silakan coba lagi.");
+      }
+    });
+  }
+
+  /** Lanjut ke soal berikutnya setelah umpan balik langsung ditampilkan. */
+  function advance() {
+    if (!session) return;
+
+    setReveal(null);
+    setSelected("");
+    startedAtRef.current = Date.now();
+
+    if (current + 1 < session.questions.length) {
+      setCurrent(current + 1);
+      return;
+    }
+
+    startTransition(async () => {
+      try {
+        const scored = await submitSessionAction(
+          session.mode,
+          session.sessionId,
+          answers
+        );
         setResult(scored);
         setPhase("result");
       } catch {
@@ -304,6 +364,7 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
                     type="button"
                     role="radio"
                     aria-checked={isChosen}
+                    disabled={reveal !== null}
                     onClick={() => setSelected(option.id)}
                     className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3.5 text-left text-sm font-semibold transition ${
                       isChosen
@@ -330,18 +391,96 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
             </div>
           )}
 
-          <button
-            type="button"
-            disabled={selected === "" || isPending}
-            onClick={submitAnswer}
-            className="mt-7 w-full rounded-xl bg-brand-900 px-5 py-4 text-sm font-extrabold text-white shadow-[0_4px_14px_rgb(12_38_33/0.22)] transition hover:bg-brand-800 disabled:cursor-not-allowed disabled:bg-sand-300 disabled:text-sand-500 disabled:shadow-none"
-          >
-            {isPending
-              ? "Menilai…"
-              : isLast
-                ? "SELESAIKAN MISI"
-                : "JAWAB & LANJUT"}
-          </button>
+          {/* ---------- PANEL UMPAN BALIK LANGSUNG ---------- */}
+          {reveal ? (
+            <div
+              role="status"
+              aria-live="polite"
+              className={`mt-7 rounded-2xl border p-5 ${
+                reveal.isCorrect
+                  ? "border-success-200 bg-success-50"
+                  : "border-warn-200 bg-warn-50"
+              }`}
+            >
+              <div className="flex items-start gap-3">
+                <span
+                  className={`mt-0.5 shrink-0 ${
+                    reveal.isCorrect ? "text-success-600" : "text-warn-600"
+                  }`}
+                >
+                  {reveal.isCorrect ? (
+                    <IconCheck size={20} />
+                  ) : (
+                    <IconSpark size={20} />
+                  )}
+                </span>
+                <div className="min-w-0">
+                  <p
+                    className={`text-sm font-extrabold ${
+                      reveal.isCorrect ? "text-success-800" : "text-warn-800"
+                    }`}
+                  >
+                    {reveal.isCorrect ? "Benar!" : "Belum tepat"}
+                  </p>
+                  <p className="mt-1 text-xs leading-6 text-sand-700">
+                    {reveal.feedback}
+                  </p>
+
+                  {/* Lencana combo: hanya muncul saat rantai sudah berarti,
+                      supaya perayaan tetap terasa istimewa. */}
+                  {reveal.isCorrect && combo >= 2 ? (
+                    <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-accent-400 px-3 py-1.5 text-2xs font-extrabold text-brand-950">
+                      <IconFlash size={13} />
+                      Rantai {combo} · pengganda{" "}
+                      {formatMultiplier(comboMultiplier(combo))}
+                    </p>
+                  ) : null}
+
+                  {!reveal.isCorrect && combo > 0 ? (
+                    <p className="mt-3 text-2xs font-bold text-warn-700">
+                      Rantai {combo} putus. Mulai lagi dari awal — kamu bisa.
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={advance}
+                disabled={isPending}
+                className="mt-5 w-full rounded-xl bg-brand-900 px-5 py-3.5 text-sm font-extrabold text-white transition hover:bg-brand-800 disabled:bg-sand-300"
+              >
+                {isPending
+                  ? "Menyiapkan…"
+                  : isLast
+                    ? "LIHAT HASIL"
+                    : "LANJUT"}
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              disabled={selected === "" || isPending || isChecking}
+              onClick={submitAnswer}
+              className="mt-7 w-full rounded-xl bg-brand-900 px-5 py-4 text-sm font-extrabold text-white shadow-[0_4px_14px_rgb(12_38_33/0.22)] transition hover:bg-brand-800 disabled:cursor-not-allowed disabled:bg-sand-300 disabled:text-sand-500 disabled:shadow-none"
+            >
+              {isPending || isChecking
+                ? "Menilai…"
+                : isLast
+                  ? "SELESAIKAN MISI"
+                  : "JAWAB"}
+            </button>
+          )}
+
+          {/* Indikator rantai berjalan — hanya saat mode memberi umpan balik
+              langsung dan rantai sudah mulai terbentuk. */}
+          {session.immediateFeedback && combo >= 2 && !reveal ? (
+            <p className="mt-4 flex items-center justify-center gap-2 text-2xs font-extrabold text-accent-700">
+              <IconFlash size={14} />
+              Rantai {combo} terjaga · pengganda{" "}
+              {formatMultiplier(comboMultiplier(combo))}
+            </p>
+          ) : null}
         </div>
 
         <button
@@ -400,6 +539,15 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
                 )}
               />
             </dl>
+
+            {/* Rantai terpanjang dirayakan hanya bila bermakna (≥3).
+                Memamerkan rantai 1 atau 2 membuat perayaan kehilangan arti. */}
+            {result.longestCombo >= 3 ? (
+              <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-accent-300/30 bg-accent-400/12 px-4 py-2 text-xs font-extrabold text-accent-200">
+                <IconBatik size={14} />
+                Rantai terpanjang {result.longestCombo} jawaban benar beruntun
+              </p>
+            ) : null}
           </div>
         </div>
 
@@ -434,6 +582,11 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
                     <p className="text-2xs font-extrabold uppercase tracking-wider text-sand-600">
                       Soal {index + 1}
                     </p>
+                    {answer.multiplier > 1 ? (
+                      <span className="mr-2 inline-flex items-center rounded-full bg-accent-400 px-2 py-0.5 text-2xs font-extrabold text-brand-950">
+                        {formatMultiplier(answer.multiplier)}
+                      </span>
+                    ) : null}
                     <span
                       className={`text-2xs font-extrabold tabular-nums ${
                         answer.isCorrect ? "text-success-600" : "text-warn-600"

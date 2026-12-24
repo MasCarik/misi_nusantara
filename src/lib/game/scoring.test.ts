@@ -183,12 +183,20 @@ describe("scoreSession", () => {
     ];
 
     const result = scoreSession(questions, keys, submitted, "quick_mission");
+
+    // Kedua jawaban benar dan beruntun, sehingga pengganda combo ikut berlaku:
+    // soal pertama 1×, soal kedua 1,25×. maxPoints harus mencerminkan hal yang
+    // sama, jika tidak total poin pemain bisa melampaui "maks".
     const expected =
-      basePointsForDifficulty(1) + basePointsForDifficulty(3);
+      Math.round(basePointsForDifficulty(1) * 1) +
+      Math.round(basePointsForDifficulty(3) * 1.25);
 
     expect(result.maxPoints).toBe(expected);
     expect(result.totalPoints).toBe(expected);
     expect(result.accuracy).toBe(1);
+
+    // Invarian yang paling penting: sesi sempurna tidak pernah melewati maks.
+    expect(result.totalPoints).toBeLessThanOrEqual(result.maxPoints);
   });
 
   it("mengabaikan jawaban untuk soal di luar sesi", () => {

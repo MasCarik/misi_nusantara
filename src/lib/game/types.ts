@@ -82,6 +82,10 @@ export interface ScoredAnswer {
   readonly elapsedMs: number;
   /** Umpan balik untuk siswa — tidak pernah memuat kunci jawaban. */
   readonly feedback: string;
+  /** Panjang rantai jawaban benar saat soal ini dijawab (0 bila salah). */
+  readonly comboCount: number;
+  /** Pengganda yang benar-benar diterapkan pada poin soal ini. */
+  readonly multiplier: number;
 }
 
 export interface SessionResult {
@@ -92,4 +96,6 @@ export interface SessionResult {
   readonly correctCount: number;
   readonly accuracy: number;
   readonly xpAwarded: number;
+  /** Rantai benar terpanjang dalam sesi ini — bahan perayaan di layar hasil. */
+  readonly longestCombo: number;
 }

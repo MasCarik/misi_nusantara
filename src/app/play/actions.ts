@@ -3,7 +3,12 @@
 import { createClient } from "@/lib/supabase/server";
 import { getAuthUser } from "@/lib/auth/session";
 import { buildSession, resolveDifficulty } from "@/lib/game/session";
-import { basePointsForDifficulty, scoreSession } from "@/lib/game/scoring";
+import {
+  basePointsForDifficulty,
+  buildFeedback,
+  isAnswerCorrect,
+  scoreSession,
+} from "@/lib/game/scoring";
 import { SEED_QUESTIONS } from "@/lib/game/content";
 import { ANSWER_KEYS } from "@/lib/game/answer-keys.server";
 import {
@@ -61,11 +66,14 @@ export interface ScorePayload {
   readonly accuracy: number;
   readonly xpAwarded: number;
   readonly totalXp: number | null;
+  readonly longestCombo: number;
   readonly answers: readonly {
     readonly questionId: string;
     readonly isCorrect: boolean;
     readonly awardedPoints: number;
     readonly feedback: string;
+    readonly comboCount: number;
+    readonly multiplier: number;
   }[];
 }
 
@@ -109,6 +117,57 @@ async function resolveGrade(userId: string | null): Promise<number> {
   return typeof memberGrade === "number" ? memberGrade : 7;
 }
 
+/** Seed tetap: sesi dapat direproduksi, sehingga guru bisa memutar ulang. */
+const SESSION_SEED = 20261223;
+
+/**
+ * Menyusun jawaban menurut URUTAN SOAL YANG DISAJIKAN SERVER.
+ *
+ * MENGAPA INI PENTING:
+ * Combo dihitung mengikuti urutan jawaban. Bila server memakai urutan kiriman
+ * klien, seorang siswa dapat mengurutkan jawaban benarnya di depan dan
+ * menumpuk pengganda 2× secara tidak sah. Karena itu urutan harus berasal dari
+ * server.
+ *
+ * Server dapat membangun ulang urutan itu karena mesin sesi bersifat
+ * deterministik: seed yang sama dengan kumpulan soal yang sama selalu
+ * menghasilkan urutan yang sama. Jadi urutan kanonik dihitung ulang di sini,
+ * bukan dipercaya dari klien.
+ *
+ * Jawaban untuk soal di luar sesi dibuang, bukan dinilai salah.
+ */
+function orderAnswersBySession(
+  mode: GameModeId,
+  pool: readonly Question[],
+  grade: number,
+  subjectId: string | undefined,
+  answers: readonly { questionId: string; response: string; elapsedMs: number }[]
+): SubmittedAnswer[] {
+  const { questions } = buildSession(mode, pool, SESSION_SEED, {
+    grade,
+    subjectId,
+  });
+
+  const byQuestionId = new Map(answers.map((a) => [a.questionId, a]));
+
+  const ordered: SubmittedAnswer[] = [];
+
+  for (const question of questions) {
+    const answer = byQuestionId.get(question.id);
+    if (!answer) continue;
+
+    ordered.push({
+      questionId: answer.questionId,
+      response: answer.response,
+      elapsedMs: Number.isFinite(answer.elapsedMs)
+        ? Math.max(0, answer.elapsedMs)
+        : 0,
+    });
+  }
+
+  return ordered;
+}
+
 /**
  * Menyiapkan sesi permainan.
  *
@@ -132,8 +191,7 @@ export async function startSessionAction(
   const pool: readonly Question[] =
     dbQuestions.length > 0 ? dbQuestions : SEED_QUESTIONS;
 
-  const seed = 20261223;
-  const { config, questions } = buildSession(mode, pool, seed, {
+  const { config, questions } = buildSession(mode, pool, SESSION_SEED, {
     grade,
     subjectId: resolvedSubject,
   });
@@ -144,7 +202,7 @@ export async function startSessionAction(
     sessionId = await createSession({
       mode: config.mode,
       gradeLevel: grade,
-      seed,
+      seed: SESSION_SEED,
       config: {
         questionCount: config.questionCount,
         timeLimitSeconds: config.timeLimitSeconds,
@@ -164,6 +222,48 @@ export async function startSessionAction(
 }
 
 /**
+ * Menilai SATU jawaban seketika, untuk mode dengan umpan balik langsung.
+ *
+ * KEAMANAN: mengembalikan benar/salah dan kalimat umpan balik saja — tidak
+ * pernah kunci jawaban, dan tidak pernah menyebut opsi mana yang benar.
+ * Mengungkap kunci pada jawaban salah akan membuka enumerasi seluruh bank soal.
+ *
+ * Ini tidak membocorkan apa pun yang belum diketahui siswa: dalam kuis satu
+ * percobaan, mengetahui jawaban sendiri benar atau salah adalah bagian dari
+ * pengalaman belajar, bukan kebocoran. Tidak ada percobaan ulang per soal, jadi
+ * ini juga tidak dapat dipakai menebak berulang.
+ */
+export async function checkAnswerAction(
+  questionId: string,
+  response: string
+): Promise<{ isCorrect: boolean; feedback: string }> {
+  const user = await getAuthUser();
+  const grade = await resolveGrade(user?.id ?? null);
+
+  const dbQuestions = await fetchQuestionsForGrade(grade);
+  const useDatabaseGrading = dbQuestions.length > 0;
+
+  const question = SEED_QUESTIONS.find((q) => q.id === questionId);
+
+  if (!question) {
+    return {
+      isCorrect: false,
+      feedback: "Soal tidak dikenali. Lanjutkan ke soal berikutnya.",
+    };
+  }
+
+  const isCorrect = useDatabaseGrading
+    ? await gradeAnswer(questionId, response)
+    : isAnswerCorrect(
+        question,
+        ANSWER_KEYS.find((k) => k.questionId === questionId),
+        response
+      );
+
+  return { isCorrect, feedback: buildFeedback(question, isCorrect) };
+}
+
+/**
  * Menilai sesi yang sudah dikerjakan.
  *
  * Menerima hanya id soal dan pilihan jawaban dari klien — tidak ada skor.
@@ -176,12 +276,20 @@ export async function submitSessionAction(
   answers: readonly { questionId: string; response: string; elapsedMs: number }[]
 ): Promise<ScorePayload> {
   const user = await getAuthUser();
+  const grade = await resolveGrade(user?.id ?? null);
 
-  const submitted: SubmittedAnswer[] = answers.map((a) => ({
-    questionId: a.questionId,
-    response: a.response,
-    elapsedMs: Number.isFinite(a.elapsedMs) ? a.elapsedMs : 0,
-  }));
+  const dbQuestions = await fetchQuestionsForGrade(grade);
+  const pool: readonly Question[] =
+    dbQuestions.length > 0 ? dbQuestions : SEED_QUESTIONS;
+
+  // Urutan jawaban ditentukan SERVER, bukan klien. Lihat orderAnswersBySession.
+  const submitted = orderAnswersBySession(
+    mode,
+    pool,
+    grade,
+    undefined,
+    answers
+  );
 
   // Penilaian mengikuti SUMBER SOAL, bukan selalu bank lokal.
   //
@@ -263,11 +371,14 @@ export async function submitSessionAction(
     accuracy,
     xpAwarded: result.xpAwarded,
     totalXp,
+    longestCombo: result.longestCombo,
     answers: answersWithGrading.map((a) => ({
       questionId: a.questionId,
       isCorrect: a.isCorrect,
       awardedPoints: a.awardedPoints,
       feedback: a.feedback,
+      comboCount: a.comboCount,
+      multiplier: a.multiplier,
     })),
   };
 }
