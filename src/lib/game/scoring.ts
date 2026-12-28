@@ -89,6 +89,23 @@ export function isAnswerCorrect(
     response === answerKey.correctOptionId;
 }
 
+/** Menilai teks opsi, aman terhadap ID atau urutan opsi yang berubah. */
+export function isAnswerTextCorrect(
+  question: Question,
+  answerKey: AnswerKey | undefined,
+  responseText: string
+): boolean {
+  if (question.type === "short_answer") {
+    return isAnswerCorrect(question, answerKey, responseText);
+  }
+
+  if (!answerKey?.correctOptionId) return false;
+  const correctText = question.options.find(
+    (option) => option.id === answerKey.correctOptionId
+  )?.text;
+  return correctText !== undefined && responseText === correctText;
+}
+
 // ============================================================
 // POIN & UMPAN BALIK
 // ============================================================

@@ -5,7 +5,7 @@ import {
   findAnswerKey,
   findCorrectAnswerText,
 } from "@/lib/game/question-pool.server";
-import { isAnswerCorrect } from "@/lib/game/scoring";
+import { isAnswerCorrect, isAnswerTextCorrect } from "@/lib/game/scoring";
 
 describe("pembahasan bank soal", () => {
   it("setiap soal bawaan memiliki pembahasan yang cukup untuk mengajar", () => {
@@ -56,5 +56,15 @@ describe("pembahasan bank soal", () => {
     }
 
     expect(invalid).toEqual([]);
+  });
+
+  it("menilai teks opsi benar meski ID atau urutan opsi berbeda", () => {
+    const question = BUILT_IN_QUESTIONS.find(
+      (item) => item.prompt === "2 + 7 × 5 = ?"
+    );
+    expect(question).toBeDefined();
+    expect(
+      isAnswerTextCorrect(question!, findAnswerKey(question!.id), "37")
+    ).toBe(true);
   });
 });

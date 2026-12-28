@@ -209,11 +209,15 @@ export function GameClient({
       startTransition(async () => {
         try {
           const nextCombo = combo + 1;
+          const responseText = question.options.find(
+            (option) => option.id === selected
+          )?.text ?? selected;
           const verdict = await checkAnswerAction(
             question.id,
             selected,
             nextCombo,
-            session.sessionId
+            session.sessionId,
+            responseText
           );
           setReveal(verdict);
           setCombo(verdict.isCorrect ? nextCombo : 0);
