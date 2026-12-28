@@ -42,6 +42,9 @@ export const MATEMATIKA_K4_FAMILIES = [
  */
 const BANK = assembleBank(MATEMATIKA_K4_FAMILIES);
 
+/** Soal, kunci, dan pembahasan kelas 4 untuk katalog server pusat. */
+export const MATEMATIKA_K4_BANK_ENTRIES = BANK.entries;
+
 /** Jumlah soal dalam bank. */
 export const MATEMATIKA_K4_COUNT = BANK.entries.length;
 

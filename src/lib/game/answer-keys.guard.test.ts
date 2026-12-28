@@ -53,6 +53,8 @@ describe("KEAMANAN: kunci jawaban tidak boleh sampai ke browser", () => {
       // tidak boleh diimpor dari kode yang dikirim ke browser.
       if (
         source.includes("answer-keys.server") ||
+        source.includes("catalog.server") ||
+        source.includes("legacy-answers.server") ||
         source.includes('from "@/lib/game/content"') &&
           source.includes("ANSWER_KEYS")
       ) {

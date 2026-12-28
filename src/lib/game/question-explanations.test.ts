@@ -6,8 +6,26 @@ import {
   findCorrectAnswerText,
 } from "@/lib/game/question-pool.server";
 import { isAnswerCorrect, isAnswerTextCorrect } from "@/lib/game/scoring";
+import { BANK_ENTRIES, SOURCES } from "@/lib/game/bank/catalog.server";
 
 describe("pembahasan bank soal", () => {
+  it("setiap sumber mapel mendaftarkan soal, kunci, dan pembahasan bersama", () => {
+    for (const source of SOURCES) {
+      expect(
+        source.questions.map((question) => question.id),
+        `${source.subjectId}: daftar soal berbeda dari entri berkunci`
+      ).toEqual(source.entries.map((entry) => entry.question.id));
+      for (const entry of source.entries) {
+        expect(findAnswerKey(entry.question.id), `${entry.question.id}: kunci`).toEqual(entry.key);
+        expect(BUILT_IN_EXPLANATIONS[entry.question.id], `${entry.question.id}: pembahasan`).toEqual({
+          explanation: entry.question.explanation,
+          hint: entry.question.hint,
+        });
+      }
+    }
+    expect(BANK_ENTRIES.length).toBeGreaterThan(0);
+  });
+
   it("id soal unik di seluruh bank bawaan", () => {
     const ids = BUILT_IN_QUESTIONS.map((question) => question.id);
     expect(new Set(ids).size).toBe(ids.length);

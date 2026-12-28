@@ -19,7 +19,12 @@
  */
 
 import { assembleBank } from "./assemble";
-import { MATEMATIKA_K4_FAMILIES, MATEMATIKA_K4_QUESTIONS, MATEMATIKA_K4_EXPLANATIONS } from "./matematika-k4";
+import {
+  MATEMATIKA_K4_BANK_ENTRIES,
+  MATEMATIKA_K4_FAMILIES,
+  MATEMATIKA_K4_QUESTIONS,
+  MATEMATIKA_K4_EXPLANATIONS,
+} from "./matematika-k4";
 import { MATEMATIKA_K5_FAMILIES } from "./families/matematika-k5";
 import { MATEMATIKA_K6_FAMILIES } from "./families/matematika-k6";
 import { MATEMATIKA_K7_FAMILIES } from "./families/matematika-k7";
@@ -94,6 +99,12 @@ function toClientQuestion(question: BankQuestion): Question {
 const BANK_TANPA_K4: readonly BankEntry[] = BANK.entries.filter(
   (e) => e.question.grade !== 4
 );
+
+/** Seluruh entri Matematika, termasuk soal dan kunci, untuk katalog server. */
+export const MATEMATIKA_BANK_ENTRIES: readonly BankEntry[] = [
+  ...MATEMATIKA_K4_BANK_ENTRIES,
+  ...BANK_TANPA_K4,
+];
 
 /**
  * Seluruh soal Matematika kelas 4–9, tanpa kunci jawaban.
