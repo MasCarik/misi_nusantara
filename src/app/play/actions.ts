@@ -13,7 +13,9 @@ import {
 import {
   BUILT_IN_QUESTIONS,
   findAnswerKey,
+  findBuiltInExplanation,
   findBuiltInQuestion,
+  findCorrectAnswerText,
   selectQuestionPool,
 } from "@/lib/game/question-pool.server";
 import { SEMUA_KUNCI_BANK } from "@/lib/game/bank/answer-keys.server";
@@ -84,6 +86,9 @@ export interface ScorePayload {
     readonly isCorrect: boolean;
     readonly awardedPoints: number;
     readonly feedback: string;
+    /** Pembahasan baru dikirim setelah seluruh sesi selesai dinilai. */
+    readonly explanation: string | null;
+    readonly correctAnswer: string | null;
     readonly comboCount: number;
     readonly multiplier: number;
   }[];
@@ -300,7 +305,13 @@ export async function checkAnswerAction(
   questionId: string,
   response: string,
   comboCount = 0
-): Promise<{ isCorrect: boolean; feedback: string; awardedPoints: number }> {
+): Promise<{
+  isCorrect: boolean;
+  feedback: string;
+  awardedPoints: number;
+  explanation: string | null;
+  correctAnswer: string | null;
+}> {
   const user = await getAuthUser();
   const grade = await resolveGrade(user?.id ?? null);
 
@@ -316,6 +327,8 @@ export async function checkAnswerAction(
       isCorrect: false,
       feedback: "Soal tidak dikenali. Lanjutkan ke soal berikutnya.",
       awardedPoints: 0,
+      explanation: null,
+      correctAnswer: null,
     };
   }
 
@@ -339,6 +352,8 @@ export async function checkAnswerAction(
     isCorrect,
     feedback: buildFeedback(question, isCorrect),
     awardedPoints,
+    explanation: findBuiltInExplanation(questionId)?.explanation ?? null,
+    correctAnswer: findCorrectAnswerText(questionId),
   };
 }
 
@@ -498,6 +513,8 @@ export async function submitSessionAction(
       isCorrect: a.isCorrect,
       awardedPoints: a.awardedPoints,
       feedback: a.feedback,
+      explanation: findBuiltInExplanation(a.questionId)?.explanation ?? null,
+      correctAnswer: findCorrectAnswerText(a.questionId),
       comboCount: a.comboCount,
       multiplier: a.multiplier,
     })),

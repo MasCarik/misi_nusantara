@@ -128,6 +128,8 @@ export function GameClient({
     isCorrect: boolean;
     feedback: string;
     awardedPoints: number;
+    explanation: string | null;
+    correctAnswer: string | null;
   } | null>(null);
   const [isChecking, setIsChecking] = useState(false);
   // Hasil tiap soal yang sudah dijawab, untuk titik kemajuan di HUD.
@@ -228,7 +230,13 @@ export function GameClient({
         } catch {
           // Bila pemeriksaan gagal, jangan hentikan permainan — lanjut saja
           // tanpa menampilkan hasil, dan biarkan penilaian akhir yang menentukan.
-          setReveal({ isCorrect: false, feedback: "", awardedPoints: 0 });
+          setReveal({
+            isCorrect: false,
+            feedback: "",
+            awardedPoints: 0,
+            explanation: null,
+            correctAnswer: null,
+          });
           setCombo(0);
         } finally {
           setIsChecking(false);
@@ -314,6 +322,8 @@ export function GameClient({
       isCorrect: false,
       feedback: "Waktu habis. Soal ini dilewati — tidak mengurangi nyawamu.",
       awardedPoints: 0,
+      explanation: null,
+      correctAnswer: null,
     });
     setCombo(0);
   }
@@ -679,6 +689,22 @@ export function GameClient({
                     {reveal.feedback}
                   </p>
 
+                  {reveal.explanation ? (
+                    <div className="mt-4 rounded-xl border border-slate-200 bg-white/75 p-3.5 dark:border-slate-300/15 dark:bg-slate-100/5">
+                      <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-700 dark:text-slate-200">
+                        Pembahasan
+                      </p>
+                      <p className="mt-1.5 text-xs leading-6 text-sand-700 dark:text-slate-200">
+                        {reveal.explanation}
+                      </p>
+                      {reveal.correctAnswer ? (
+                        <p className="mt-2 text-xs font-bold leading-5 text-brand-900 dark:text-white">
+                          Jawaban benar: {reveal.correctAnswer}
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : null}
+
                   {/* Poin yang baru didapat, muncul mengambang ke atas. */}
                   {reveal.isCorrect ? (
                     <p className="mt-2 animate-rise text-sm font-extrabold tabular-nums text-success-700">
@@ -945,6 +971,21 @@ export function GameClient({
                   <p className="mt-1.5 text-sm font-semibold text-brand-950">
                     {answer.feedback}
                   </p>
+                  {answer.explanation ? (
+                    <div className="mt-3 rounded-xl border border-white/80 bg-white/75 p-3 dark:border-slate-300/15 dark:bg-slate-100/5">
+                      <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-700 dark:text-slate-200">
+                        Pembahasan
+                      </p>
+                      <p className="mt-1.5 text-xs leading-6 text-sand-700 dark:text-slate-200">
+                        {answer.explanation}
+                      </p>
+                      {answer.correctAnswer ? (
+                        <p className="mt-2 text-xs font-bold leading-5 text-brand-900 dark:text-white">
+                          Jawaban benar: {answer.correctAnswer}
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : null}
                 </div>
               </div>
             </li>

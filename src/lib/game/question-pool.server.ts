@@ -22,15 +22,33 @@
  *      tidak rusak.
  */
 
-import { ANSWER_KEYS } from "@/lib/game/answer-keys.server";
+import { ANSWER_KEYS, SEED_EXPLANATIONS } from "@/lib/game/answer-keys.server";
 import { SEMUA_KUNCI_BANK } from "@/lib/game/bank/answer-keys.server";
-import { BAHASA_INDONESIA_QUESTIONS } from "@/lib/game/bank/bahasa-indonesia";
-import { BAHASA_INGGRIS_QUESTIONS } from "@/lib/game/bank/bahasa-inggris";
-import { IPA_IPAS_QUESTIONS } from "@/lib/game/bank/ipa-ipas";
-import { IPS_QUESTIONS } from "@/lib/game/bank/ips";
-import { PENDIDIKAN_PANCASILA_QUESTIONS } from "@/lib/game/bank/pendidikan-pancasila";
-import { MAPEL_LAIN_QUESTIONS } from "@/lib/game/bank/mapel-lain";
-import { MATEMATIKA_QUESTIONS } from "@/lib/game/bank/matematika";
+import {
+  BAHASA_INDONESIA_EXPLANATIONS,
+  BAHASA_INDONESIA_QUESTIONS,
+} from "@/lib/game/bank/bahasa-indonesia";
+import {
+  BAHASA_INGGRIS_EXPLANATIONS,
+  BAHASA_INGGRIS_QUESTIONS,
+} from "@/lib/game/bank/bahasa-inggris";
+import {
+  IPA_IPAS_EXPLANATIONS,
+  IPA_IPAS_QUESTIONS,
+} from "@/lib/game/bank/ipa-ipas";
+import { IPS_EXPLANATIONS, IPS_QUESTIONS } from "@/lib/game/bank/ips";
+import {
+  PENDIDIKAN_PANCASILA_EXPLANATIONS,
+  PENDIDIKAN_PANCASILA_QUESTIONS,
+} from "@/lib/game/bank/pendidikan-pancasila";
+import {
+  MAPEL_LAIN_EXPLANATIONS,
+  MAPEL_LAIN_QUESTIONS,
+} from "@/lib/game/bank/mapel-lain";
+import {
+  MATEMATIKA_EXPLANATIONS,
+  MATEMATIKA_QUESTIONS,
+} from "@/lib/game/bank/matematika";
 import { SEED_QUESTIONS } from "@/lib/game/content";
 import type { AnswerKey, Question } from "@/lib/game/types";
 
@@ -57,6 +75,23 @@ export const BUILT_IN_QUESTIONS: readonly Question[] = [
 ];
 
 /**
+ * Pembahasan disimpan di server dan hanya dikirim setelah jawaban dinilai.
+ * Peta ini juga mencakup soal seed lama yang tidak berasal dari generator bank.
+ */
+export const BUILT_IN_EXPLANATIONS: Readonly<
+  Record<string, { explanation: string; hint: string }>
+> = {
+  ...MATEMATIKA_EXPLANATIONS,
+  ...BAHASA_INDONESIA_EXPLANATIONS,
+  ...BAHASA_INGGRIS_EXPLANATIONS,
+  ...IPA_IPAS_EXPLANATIONS,
+  ...IPS_EXPLANATIONS,
+  ...PENDIDIKAN_PANCASILA_EXPLANATIONS,
+  ...MAPEL_LAIN_EXPLANATIONS,
+  ...SEED_EXPLANATIONS,
+};
+
+/**
  * Seluruh kunci jawaban bawaan.
  *
  * Bank digabung dengan kunci lama. Bila ada id yang sama, kunci bank yang
@@ -79,6 +114,24 @@ export function findAnswerKey(questionId: string): AnswerKey | undefined {
 /** Mencari soal berdasarkan id, dari sumber mana pun. */
 export function findBuiltInQuestion(questionId: string): Question | undefined {
   return BUILT_IN_QUESTIONS.find((q) => q.id === questionId);
+}
+
+/** Mengambil pembahasan hanya dari sisi server. */
+export function findBuiltInExplanation(questionId: string) {
+  return BUILT_IN_EXPLANATIONS[questionId];
+}
+
+/** Jawaban benar dalam bentuk teks untuk ditampilkan setelah penilaian. */
+export function findCorrectAnswerText(questionId: string): string | null {
+  const question = findBuiltInQuestion(questionId);
+  const key = findAnswerKey(questionId);
+  if (!question || !key) return null;
+
+  if (key.correctOptionId) {
+    return question.options.find((option) => option.id === key.correctOptionId)?.text ?? null;
+  }
+
+  return key.acceptedAnswers?.[0] ?? null;
 }
 
 /**
