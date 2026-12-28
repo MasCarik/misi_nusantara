@@ -317,7 +317,7 @@ export async function checkAnswerAction(
   // dari bank baru tidak akan dikenali dan selalu dinilai salah.
   const question = findBuiltInQuestion(questionId);
 
-  if (!question) {
+  if (!question && !sessionId) {
     return {
       isCorrect: false,
       feedback: "Soal tidak dikenali. Lanjutkan ke soal berikutnya.",
@@ -330,24 +330,33 @@ export async function checkAnswerAction(
   // `findAnswerKey` mencari dari SELURUH sumber kunci — kunci lama maupun
   // seluruh bank mata pelajaran. Memakai daftar kunci lama di sini membuat
   // soal dari bank baru selalu dinilai salah.
-  const isCorrect = sessionId
-    ? await gradeAnswer(questionId, response)
-    : isAnswerCorrect(question, findAnswerKey(questionId), response);
+  // Soal bawaan dan kuncinya dirakit dari sumber yang sama. Memakai RPC untuk
+  // soal ini dapat membandingkan opsi lokal dengan kunci DB yang sudah usang.
+  // Soal yang hanya ada di database tetap dinilai oleh RPC tertutup.
+  const isCorrect = question
+    ? isAnswerCorrect(question, findAnswerKey(questionId), response)
+    : sessionId
+      ? await gradeAnswer(questionId, response)
+      : false;
 
   // Poin dihitung SERVER dan dikirim untuk ditampilkan. Klien tidak pernah
   // menghitung sendiri: angka di layar harus sama dengan angka yang dicatat.
   const awardedPoints = isCorrect
     ? Math.round(
-        basePointsForDifficulty(question.difficulty) *
+        basePointsForDifficulty(question?.difficulty ?? 1) *
           comboMultiplier(comboCount)
       )
     : 0;
 
   return {
     isCorrect,
-    feedback: buildFeedback(question, isCorrect),
+    feedback: question
+      ? buildFeedback(question, isCorrect)
+      : isCorrect
+        ? "Tepat sekali! Jawabanmu benar."
+        : "Belum tepat. Coba ingat kembali materi yang dipelajari.",
     awardedPoints,
-    explanation: findBuiltInExplanation(questionId)?.explanation ?? null,
+      explanation: findBuiltInExplanation(questionId)?.explanation ?? null,
     correctAnswer: findCorrectAnswerText(questionId),
   };
 }
@@ -422,10 +431,19 @@ export async function submitSessionAction(
 
   if (useDatabaseGrading) {
     const gradingResults = await Promise.all(
-      submitted.map(async (answer) => ({
-        questionId: answer.questionId,
-        isCorrect: await gradeAnswer(answer.questionId, answer.response),
-      }))
+      submitted.map(async (answer) => {
+        const localQuestion = findBuiltInQuestion(answer.questionId);
+        return {
+          questionId: answer.questionId,
+          isCorrect: localQuestion
+            ? isAnswerCorrect(
+                localQuestion,
+                findAnswerKey(answer.questionId),
+                answer.response
+              )
+            : await gradeAnswer(answer.questionId, answer.response),
+        };
+      })
     );
     for (const item of gradingResults) {
       graded.set(item.questionId, item.isCorrect);
@@ -452,7 +470,7 @@ export async function submitSessionAction(
     if (!useDatabaseGrading) return a;
 
     const isCorrect = graded.get(a.questionId) ?? false;
-    const question = findBuiltInQuestion(a.questionId);
+    const question = findBuiltInQuestion(a.questionId) ?? pool.find((item) => item.id === a.questionId);
     const points = isCorrect && question
       ? basePointsForDifficulty(question.difficulty)
       : 0;
@@ -473,7 +491,7 @@ export async function submitSessionAction(
   if (user && sessionId) {
     // Catat seluruh jawaban dalam satu insert. attempts tetap append-only.
     const attempts = submitted.flatMap((answer, index) => {
-      const question = findBuiltInQuestion(answer.questionId);
+      const question = findBuiltInQuestion(answer.questionId) ?? pool.find((item) => item.id === answer.questionId);
       if (!question) return [];
 
       const isCorrect = graded.get(answer.questionId) ?? false;
