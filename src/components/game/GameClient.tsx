@@ -212,7 +212,8 @@ export function GameClient({
           const verdict = await checkAnswerAction(
             question.id,
             selected,
-            nextCombo
+            nextCombo,
+            session.sessionId
           );
           setReveal(verdict);
           setCombo(verdict.isCorrect ? nextCombo : 0);

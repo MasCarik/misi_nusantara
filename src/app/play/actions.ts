@@ -25,7 +25,7 @@ import {
   createSession,
   fetchQuestionsForGrade,
   gradeAnswer,
-  recordAttempt,
+  recordAttempts,
 } from "@/lib/game/repository";
 import { isKnownSubjectId, normalizeGrade } from "@/lib/curriculum/framework";
 import { getPlayableSubjects } from "@/lib/game/subject-options.server";
@@ -304,7 +304,8 @@ export async function startSessionAction(
 export async function checkAnswerAction(
   questionId: string,
   response: string,
-  comboCount = 0
+  comboCount = 0,
+  sessionId: string | null = null
 ): Promise<{
   isCorrect: boolean;
   feedback: string;
@@ -312,12 +313,6 @@ export async function checkAnswerAction(
   explanation: string | null;
   correctAnswer: string | null;
 }> {
-  const user = await getAuthUser();
-  const grade = await resolveGrade(user?.id ?? null);
-
-  const dbQuestions = await fetchQuestionsForGrade(grade);
-  const useDatabaseGrading = dbQuestions.length > 0;
-
   // Soal dicari dari SELURUH sumber, bukan hanya soal lama. Tanpa ini, soal
   // dari bank baru tidak akan dikenali dan selalu dinilai salah.
   const question = findBuiltInQuestion(questionId);
@@ -335,7 +330,7 @@ export async function checkAnswerAction(
   // `findAnswerKey` mencari dari SELURUH sumber kunci — kunci lama maupun
   // seluruh bank mata pelajaran. Memakai daftar kunci lama di sini membuat
   // soal dari bank baru selalu dinilai salah.
-  const isCorrect = useDatabaseGrading
+  const isCorrect = sessionId
     ? await gradeAnswer(questionId, response)
     : isAnswerCorrect(question, findAnswerKey(questionId), response);
 
@@ -426,11 +421,14 @@ export async function submitSessionAction(
   const graded = new Map<string, boolean>();
 
   if (useDatabaseGrading) {
-    for (const answer of submitted) {
-      graded.set(
-        answer.questionId,
-        await gradeAnswer(answer.questionId, answer.response)
-      );
+    const gradingResults = await Promise.all(
+      submitted.map(async (answer) => ({
+        questionId: answer.questionId,
+        isCorrect: await gradeAnswer(answer.questionId, answer.response),
+      }))
+    );
+    for (const item of gradingResults) {
+      graded.set(item.questionId, item.isCorrect);
     }
   }
 
@@ -473,14 +471,14 @@ export async function submitSessionAction(
   let totalXp: number | null = null;
 
   if (user && sessionId) {
-    // Catat setiap jawaban. attempts bersifat append-only.
-    for (const [index, answer] of submitted.entries()) {
+    // Catat seluruh jawaban dalam satu insert. attempts tetap append-only.
+    const attempts = submitted.flatMap((answer, index) => {
       const question = findBuiltInQuestion(answer.questionId);
-      if (!question) continue;
+      if (!question) return [];
 
       const isCorrect = graded.get(answer.questionId) ?? false;
 
-      await recordAttempt({
+      return [{
         sessionId,
         questionId: answer.questionId,
         itemIndex: index,
@@ -490,8 +488,9 @@ export async function submitSessionAction(
           ? basePointsForDifficulty(question.difficulty)
           : 0,
         elapsedMs: answer.elapsedMs,
-      });
-    }
+      }];
+    });
+    await recordAttempts(attempts);
 
     await completeSession(sessionId);
     // XP dihitung di database dari attempts yang baru dicatat — bukan dari

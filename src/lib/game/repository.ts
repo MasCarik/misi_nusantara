@@ -173,6 +173,42 @@ export async function recordAttempt(input: {
   return !error;
 }
 
+/** Menyimpan seluruh jawaban sesi dalam satu permintaan database. */
+export async function recordAttempts(
+  inputs: readonly {
+    sessionId: string;
+    questionId: string;
+    itemIndex: number;
+    response: string;
+    isCorrect: boolean;
+    awardedPoints: number;
+    elapsedMs: number;
+  }[]
+): Promise<boolean> {
+  if (inputs.length === 0) return true;
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return false;
+
+  const { error } = await supabase.from("attempts").insert(
+    inputs.map((input) => ({
+      session_id: input.sessionId,
+      user_id: user.id,
+      question_id: input.questionId,
+      item_index: input.itemIndex,
+      response: input.response,
+      is_correct: input.isCorrect,
+      awarded_points: input.awardedPoints,
+      elapsed_ms: Math.max(0, Math.round(input.elapsedMs)),
+    }))
+  );
+
+  return !error;
+}
+
 /** Menandai sesi selesai. Skor tetap tidak dapat diubah dari sini. */
 export async function completeSession(sessionId: string): Promise<boolean> {
   const supabase = await createClient();
