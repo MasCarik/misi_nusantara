@@ -659,16 +659,18 @@ export function GameClient({
             <div
               role="status"
               aria-live="polite"
-              className={`mt-7 animate-pop rounded-2xl border-2 p-5 ${
+              className={`feedback-panel mt-7 animate-pop rounded-2xl border p-5 ${
                 reveal.isCorrect
-                  ? "border-success-300 bg-gradient-to-b from-success-50 to-white"
-                  : "border-warn-300 bg-gradient-to-b from-warn-50 to-white"
+                  ? "feedback-panel-correct"
+                  : "feedback-panel-incorrect"
               }`}
             >
               <div className="flex items-start gap-3.5">
                 <span
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white ${
-                    reveal.isCorrect ? "bg-success-500" : "bg-warn-500"
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                    reveal.isCorrect
+                      ? "bg-success-400 text-[#103b2d]"
+                      : "bg-warn-500 text-white"
                   }`}
                 >
                   {reveal.isCorrect ? (
@@ -680,7 +682,9 @@ export function GameClient({
                 <div className="min-w-0 flex-1">
                   <p
                     className={`text-base font-extrabold ${
-                      reveal.isCorrect ? "text-success-800" : "text-warn-800"
+                      reveal.isCorrect
+                        ? "feedback-title-correct"
+                        : "feedback-title-incorrect"
                     }`}
                   >
                     {reveal.isCorrect ? "Tepat sekali!" : "Belum tepat"}
@@ -690,7 +694,7 @@ export function GameClient({
                   </p>
 
                   {reveal.explanation ? (
-                    <div className="mt-4 rounded-xl border border-slate-200 bg-white/75 p-3.5 dark:border-slate-300/15 dark:bg-slate-100/5">
+                    <div className="feedback-explanation mt-4 rounded-xl border p-3.5">
                       <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-700 dark:text-slate-200">
                         Pembahasan
                       </p>
@@ -932,10 +936,10 @@ export function GameClient({
           {result.answers.map((answer, index) => (
             <li
               key={answer.questionId}
-              className={`rounded-2xl border p-4 ${
+              className={`answer-feedback-card rounded-2xl border p-4 ${
                 answer.isCorrect
-                  ? "border-success-200 bg-success-50"
-                  : "border-warn-200 bg-warn-50"
+                  ? "answer-feedback-correct"
+                  : "answer-feedback-incorrect"
               }`}
             >
               <div className="flex items-start gap-3">
@@ -972,7 +976,7 @@ export function GameClient({
                     {answer.feedback}
                   </p>
                   {answer.explanation ? (
-                    <div className="mt-3 rounded-xl border border-white/80 bg-white/75 p-3 dark:border-slate-300/15 dark:bg-slate-100/5">
+                    <div className="feedback-explanation mt-3 rounded-xl border p-3">
                       <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-700 dark:text-slate-200">
                         Pembahasan
                       </p>
