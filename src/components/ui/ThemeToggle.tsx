@@ -62,7 +62,7 @@ export function ThemeToggle() {
       onClick={toggleTheme}
       aria-label={isDark ? "Beralih ke mode terang" : "Beralih ke mode gelap"}
       title={isDark ? "Mode Terang" : "Mode Gelap"}
-      className="fixed right-4 top-4 z-50 flex h-11 w-11 items-center justify-center rounded-full border border-brand-900/15 bg-surface/95 text-brand-950 shadow-lg shadow-black/15 backdrop-blur-md transition hover:scale-105 hover:bg-brand-50 active:scale-95 dark:border-amber-300/30 dark:bg-[#12332b]/95 dark:text-amber-300 dark:shadow-black/40 dark:hover:bg-[#184439]"
+      className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-300/70 bg-gradient-to-b from-white to-slate-100 text-brand-900 shadow-[0_2px_8px_rgb(15_23_42/0.1),inset_0_1px_0_rgb(255_255_255/0.9)] transition hover:-translate-y-0.5 hover:border-slate-400 hover:shadow-[0_5px_12px_rgb(15_23_42/0.14)] active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:border-slate-400/25 dark:from-slate-200/15 dark:to-slate-300/5 dark:text-slate-100 dark:shadow-[0_2px_8px_rgb(0_0_0/0.2),inset_0_1px_0_rgb(255_255_255/0.08)] dark:hover:border-slate-300/50 dark:hover:from-slate-200/20"
     >
       {isDark ? (
         <svg

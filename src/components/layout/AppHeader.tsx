@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 import { IconArrowLeft } from "@/components/brand/Icons";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 /**
  * Header aplikasi bersama.
@@ -26,10 +27,10 @@ export function AppHeader({
     <header
       className={
         isFloat
-          ? "sticky top-0 z-30 border-b border-brand-900/8 bg-[#fbf9f3]/88 backdrop-blur-xl"
+          ? "sticky top-0 z-30 border-b border-slate-300/45 bg-[#fbf9f3]/88 shadow-[0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-2xl"
           : isFocus
-            ? "sticky top-0 z-30 border-b border-brand-900/8 bg-surface/95 backdrop-blur-md"
-            : "sticky top-0 z-30 border-b border-brand-900/8 bg-surface/90 backdrop-blur-md"
+            ? "sticky top-0 z-30 border-b border-slate-300/40 bg-surface/95 shadow-[0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-2xl"
+            : "sticky top-0 z-30 border-b border-slate-300/40 bg-surface/90 shadow-[0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-2xl"
       }
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3.5">
@@ -55,7 +56,9 @@ export function AppHeader({
           </nav>
         ) : null}
 
-        {isFocus ? (
+        <div className="flex shrink-0 items-center gap-2">
+          <ThemeToggle />
+          {isFocus ? (
           /* Mode fokus tidak boleh terasa seperti jebakan: navigasi penuh
              dihapus agar tidak mengalihkan perhatian, tetapi satu jalan keluar
              tetap disediakan. */
@@ -66,15 +69,26 @@ export function AppHeader({
             <IconArrowLeft size={14} />
             Beranda
           </Link>
-        ) : (
-          <Link
-            href="/play"
-            className="shrink-0 rounded-xl bg-brand-900 px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_2px_10px_rgb(12_38_33/0.2)] transition hover:bg-brand-800 hover:shadow-[0_4px_16px_rgb(12_38_33/0.25)]"
-          >
-            JELAJAHI MISI
-          </Link>
-        )}
+          ) : (
+            <Link
+              href="/play"
+              className="shrink-0 rounded-xl border border-white/10 bg-gradient-to-b from-brand-800 to-brand-950 px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_5px_14px_rgb(12_38_33/0.2),inset_0_1px_0_rgb(255_255_255/0.14)] transition hover:-translate-y-0.5 hover:from-brand-700 hover:to-brand-900 hover:shadow-[0_8px_20px_rgb(12_38_33/0.22)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+            >
+              JELAJAHI MISI
+            </Link>
+          )}
+        </div>
       </div>
+      {showNav && !isFocus ? (
+        <nav
+          aria-label="Navigasi utama seluler"
+          className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-5 pb-3 text-xs font-bold text-sand-600 md:hidden"
+        >
+          <MobileNavLink href="/">Beranda</MobileNavLink>
+          <MobileNavLink href="/play">Peta Misi</MobileNavLink>
+          <MobileNavLink href="/dashboard">Dasbor</MobileNavLink>
+        </nav>
+      ) : null}
     </header>
   );
 }
@@ -90,6 +104,23 @@ function NavLink({
     <Link
       href={href}
       className="rounded-full px-4 py-2 transition hover:bg-brand-50 hover:text-brand-900"
+    >
+      {children}
+    </Link>
+  );
+}
+
+function MobileNavLink({
+  href,
+  children,
+}: {
+  href: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      className="shrink-0 rounded-full border border-slate-300/50 bg-white/55 px-4 py-2.5 transition hover:border-brand-500/35 hover:bg-white hover:text-brand-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10 dark:hover:text-accent-200"
     >
       {children}
     </Link>

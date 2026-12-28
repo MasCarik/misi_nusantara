@@ -134,8 +134,8 @@ export default function Home() {
           <div className="relative z-10 grid gap-10 md:grid-cols-[1.45fr_1fr] md:items-center">
             <div>
               <div className="mb-5 flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center gap-2 rounded-full border border-amber-200/25 bg-amber-100/10 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.14em] text-amber-100">
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber-300" />
+                <span className="inline-flex items-center gap-2 rounded-full border border-slate-100/25 bg-gradient-to-r from-white/10 to-white/5 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.14em] text-slate-100 shadow-[inset_0_1px_0_rgb(255_255_255/0.13)]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-slate-200 shadow-[0_0_10px_rgb(226_232_240/0.85)]" />
                   ATLAS BELAJAR NUSANTARA
                 </span>
                 <span className="inline-flex items-center rounded-full border border-white/15 bg-white/8 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-white/85">
@@ -144,7 +144,7 @@ export default function Home() {
               </div>
 
               <h1 className="font-display max-w-2xl text-4xl font-extrabold leading-[1.08] tracking-tight md:text-6xl">
-                Jelajahi Ilmu.
+                <span className="hero-platinum-title">Jelajahi Ilmu.</span>
                 <br />
                 <span className="text-amber-300">Taklukkan Tantangan!</span>
               </h1>
@@ -411,7 +411,7 @@ function StatCard({
   icon: React.ReactNode;
 }) {
   return (
-    <div className="card-premium relative overflow-hidden rounded-2xl border border-emerald-950/10 bg-white p-5">
+    <div className="card-premium relative overflow-hidden rounded-2xl border border-slate-300/55 bg-gradient-to-br from-white via-white to-slate-50/75 p-5 dark:from-[#102b24] dark:via-[#0f2922] dark:to-slate-300/[0.04]">
       <div className={`absolute inset-x-0 top-0 h-1 ${accent}`} />
       <div className="flex items-start justify-between gap-3">
         <div>
