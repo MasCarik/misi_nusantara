@@ -84,13 +84,14 @@ const BANGUN: readonly {
   readonly nama: string;
   readonly sisi: number;
   readonly sifat: string;
+  readonly empatSudutSikuSiku: boolean;
 }[] = [
-  { nama: "persegi", sisi: 4, sifat: "keempat sisinya sama panjang" },
-  { nama: "persegi panjang", sisi: 4, sifat: "sisi-sisi yang berhadapan sama panjang" },
-  { nama: "segitiga sama sisi", sisi: 3, sifat: "ketiga sisinya sama panjang" },
-  { nama: "segitiga siku-siku", sisi: 3, sifat: "salah satu sudutnya 90 derajat" },
-  { nama: "jajar genjang", sisi: 4, sifat: "sisi berhadapan sejajar dan sama panjang" },
-  { nama: "trapesium", sisi: 4, sifat: "memiliki tepat sepasang sisi sejajar" },
+  { nama: "persegi", sisi: 4, sifat: "keempat sisinya sama panjang", empatSudutSikuSiku: true },
+  { nama: "persegi panjang", sisi: 4, sifat: "sisi-sisi yang berhadapan sama panjang", empatSudutSikuSiku: true },
+  { nama: "segitiga sama sisi", sisi: 3, sifat: "ketiga sisinya sama panjang", empatSudutSikuSiku: false },
+  { nama: "segitiga siku-siku", sisi: 3, sifat: "salah satu sudutnya 90 derajat", empatSudutSikuSiku: false },
+  { nama: "jajar genjang", sisi: 4, sifat: "sisi berhadapan sejajar dan sama panjang", empatSudutSikuSiku: false },
+  { nama: "trapesium", sisi: 4, sifat: "memiliki tepat sepasang sisi sejajar", empatSudutSikuSiku: false },
 ];
 
 /** Keliling bangun datar. */
@@ -310,16 +311,22 @@ const sifatBangun: QuestionFamily = {
         ? `Pernyataan itu benar. ${namaBangun} memang memiliki ${jumlahBenar} sisi.`
         : `Pernyataan itu salah. ${namaBangun} memiliki ${jumlahBenar} sisi, bukan ${jumlahDisebut}. Menghitung sisi berarti menghitung seluruh ruas garis yang membentuk tepinya.`;
     } else {
-      // Bentuk 3: ciri sudut. Hanya berlaku untuk bangun yang cirinya memang
-      // menyebut sudut; untuk bangun lain, pernyataannya menjadi salah.
-      const punyaSikuSiku = bangun.sifat.includes("sudut");
-      const menyatakanPunya = isTrue ? punyaSikuSiku : !punyaSikuSiku;
+      // Bentuk 3: jumlah sudut siku-siku. Teks ciri sisi tidak bisa dipakai
+      // untuk menebak sudut; nyatakan sifat ini secara eksplisit per bangun.
+      // Klaim empat sudut siku-siku hanya berlaku untuk persegi dan persegi
+      // panjang, sehingga tidak ambigu untuk trapesium atau jajar genjang.
+      const menyatakanPunya = isTrue
+        ? bangun.empatSudutSikuSiku
+        : !bangun.empatSudutSikuSiku;
       prompt = menyatakanPunya
-        ? `${namaBangun} memiliki sudut siku-siku.`
-        : `${namaBangun} tidak memiliki sudut siku-siku.`;
-      explanation = menyatakanPunya
-        ? `Pernyataan itu benar. ${namaBangun} ${bangun.sifat}.`
-        : `Pernyataan itu salah. ${namaBangun} ${bangun.sifat}, jadi pernyataan tentang sudutnya tidak tepat.`;
+        ? `${namaBangun} memiliki empat sudut siku-siku.`
+        : `${namaBangun} tidak memiliki empat sudut siku-siku.`;
+      const faktaSudut = bangun.empatSudutSikuSiku
+        ? `${namaBangun} memiliki empat sudut siku-siku.`
+        : `${namaBangun} tidak memiliki empat sudut siku-siku.`;
+      explanation = isTrue
+        ? `Pernyataan itu benar. ${faktaSudut}`
+        : `Pernyataan itu salah. ${faktaSudut}`;
     }
 
     const { options, correctId } = trueFalse(isTrue);

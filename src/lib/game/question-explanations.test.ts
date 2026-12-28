@@ -8,6 +8,11 @@ import {
 import { isAnswerCorrect, isAnswerTextCorrect } from "@/lib/game/scoring";
 
 describe("pembahasan bank soal", () => {
+  it("id soal unik di seluruh bank bawaan", () => {
+    const ids = BUILT_IN_QUESTIONS.map((question) => question.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
   it("setiap soal bawaan memiliki pembahasan yang cukup untuk mengajar", () => {
     const missing = BUILT_IN_QUESTIONS.filter((question) => {
       const explanation = BUILT_IN_EXPLANATIONS[question.id]?.explanation.trim();
@@ -55,6 +60,36 @@ describe("pembahasan bank soal", () => {
       }
     }
 
+    expect(invalid).toEqual([]);
+  });
+
+  it("kunci benar/salah tidak bertentangan dengan pembahasannya", () => {
+    const contradictory: string[] = [];
+    for (const question of BUILT_IN_QUESTIONS) {
+      if (question.type !== "true_false") continue;
+      const explanation = BUILT_IN_EXPLANATIONS[question.id]?.explanation ?? "";
+      const claim = explanation.match(/Pernyataan itu (benar|salah)/i)?.[1]?.toLowerCase();
+      const key = findAnswerKey(question.id);
+      const answer = question.options.find((option) => option.id === key?.correctOptionId)?.text;
+      if (claim && ((answer === "Benar") !== (claim === "benar"))) {
+        contradictory.push(question.id);
+      }
+    }
+    expect(contradictory).toEqual([]);
+  });
+
+  it("soal empat sudut siku-siku sesuai sifat bangunnya", () => {
+    const invalid: string[] = [];
+    for (const question of BUILT_IN_QUESTIONS) {
+      if (!question.id.startsWith("mtk4-bangun-sifat-") || !question.prompt.includes("empat sudut siku-siku")) continue;
+      const nama = question.prompt.split(" ")[0]!.toLowerCase();
+      const seharusnyaBenar = nama === "persegi";
+      const key = findAnswerKey(question.id);
+      const jawaban = question.options.find((option) => option.id === key?.correctOptionId)?.text;
+      const menyatakanBenar = !question.prompt.includes("tidak memiliki empat sudut siku-siku.");
+      const hasilBenar = menyatakanBenar === seharusnyaBenar;
+      if ((jawaban === "Benar") !== hasilBenar) invalid.push(question.id);
+    }
     expect(invalid).toEqual([]);
   });
 
