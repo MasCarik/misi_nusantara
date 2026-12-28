@@ -47,27 +47,29 @@ const FILL = "currentColor";
 const SOFT = 0.38;
 
 /* ============================================================
-   LAMBANG PRODUK — MAWAR KOMPAS
+   LAMBANG PRODUK — KOMPAS PENJELAJAH
    ============================================================
-   Delapan penjuru: empat utama penuh, empat diagonal lebih terang, di atas
-   cincin. Geometrinya mengingatkan motif batik tanpa menjadi ornamen literal.
-   Bentuknya padat sehingga terbaca bahkan pada 16px (favicon). */
+   Empat penjuru utama, garis mata angin, dan inti berwarna emas mengikuti
+   lambang Misi Nusantara. */
 
 export function CompassRose({ size = 24, ...props }: IconProps) {
   return (
     <Icon size={size} {...props}>
-      {/* Cincin luar */}
-      <circle cx="12" cy="12" r="10" fill={FILL} fillOpacity="0.18" />
-      {/* Penjuru diagonal — lebih terang */}
+      {/* Cincin peta dan garis mata angin */}
+      <circle cx="12" cy="12" r="10" fill="none" stroke={FILL} strokeOpacity="0.32" strokeWidth="0.7" strokeDasharray="1.2 2" />
+      <circle cx="12" cy="12" r="7.4" fill="none" stroke={FILL} strokeOpacity="0.3" strokeWidth="0.7" />
       <path
-        d="M12 2 L14.6 9.4 L22 12 L14.6 14.6 L12 22 L9.4 14.6 L2 12 L9.4 9.4 Z"
-        fill={FILL}
-        fillOpacity={SOFT}
+        d="M4.2 4.2 9.8 9.8M19.8 4.2 14.2 9.8M19.8 19.8 14.2 14.2M4.2 19.8 9.8 14.2"
+        fill="none"
+        stroke={FILL}
+        strokeOpacity={SOFT}
+        strokeWidth="0.7"
       />
-      {/* Penjuru utama — penuh, menutupi diagonal di tengah */}
-      <path d="M12 1.5 L15.2 8.8 L22.5 12 L15.2 15.2 L12 22.5 L8.8 15.2 L1.5 12 L8.8 8.8 Z" fill={FILL} />
-      {/* Inti terang */}
-      <circle cx="12" cy="12" r="2.4" fill="#fff" fillOpacity="0.9" />
+      {/* Penjuru utama */}
+      <path d="M12 1.2 14 9.8 22.8 12 14 14.1 12 22.8 9.9 14.1 1.2 12 9.9 9.8Z" fill={FILL} />
+      {/* Inti kompas */}
+      <circle cx="12" cy="12" r="2.8" fill="none" stroke={FILL} strokeWidth="1.1" />
+      <circle cx="12" cy="12" r="1.55" fill={FILL} />
     </Icon>
   );
 }

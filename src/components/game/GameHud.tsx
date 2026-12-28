@@ -45,7 +45,7 @@ function ProgressDots({
         aria-valuemin={1}
         aria-valuemax={total}
         aria-label={`Soal ${current + 1} dari ${total}`}
-        className="h-2 flex-1 overflow-hidden rounded-full bg-brand-900/10"
+        className="h-2 flex-1 overflow-hidden rounded-full bg-brand-900/10 dark:bg-white/15"
       >
         <div
           className="h-full rounded-full bg-gradient-to-r from-brand-600 to-accent-500 transition-[width] duration-500 ease-[var(--ease-soft)]"
@@ -78,7 +78,7 @@ function ProgressDots({
                     : result === false
                       ? "bg-warn-400"
                       : "bg-brand-600/45"
-                  : "bg-brand-900/12"
+                  : "bg-brand-900/12 dark:bg-white/20"
             }`}
           />
         );
@@ -181,13 +181,13 @@ export function GameHud({
   timer?: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-brand-900/8 bg-white/70 px-4 py-3 shadow-[var(--shadow-soft)] backdrop-blur-sm">
+    <div className="flex items-center gap-3 rounded-2xl border border-brand-900/8 bg-white/70 px-4 py-3 shadow-[var(--shadow-soft)] backdrop-blur-sm dark:border-white/10 dark:bg-[#10261f]/95">
       {livesLeft !== null ? (
         <>
           <Hearts total={livesTotal} left={livesLeft} />
           <span
             aria-hidden="true"
-            className="h-5 w-px shrink-0 bg-brand-900/10"
+            className="h-5 w-px shrink-0 bg-brand-900/10 dark:bg-white/15"
           />
         </>
       ) : null}
@@ -200,7 +200,7 @@ export function GameHud({
         <>
           <span
             aria-hidden="true"
-            className="h-5 w-px shrink-0 bg-brand-900/10"
+            className="h-5 w-px shrink-0 bg-brand-900/10 dark:bg-white/15"
           />
 
           <span className="flex shrink-0 items-center gap-1.5 text-2xs font-extrabold tabular-nums text-brand-900">

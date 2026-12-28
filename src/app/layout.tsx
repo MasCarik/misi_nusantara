@@ -1,33 +1,24 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import "./globals.css";
 
-/**
- * Plus Jakarta Sans — dirancang di Jakarta, sehingga identitas tipografinya
- * selaras dengan produk ini: huruf geometris yang ramah, dengan angka yang
- * jelas terbaca. Di-host sendiri oleh Next.js pada saat build, jadi tidak ada
- * permintaan ke Google saat pengguna membuka halaman.
- */
-const jakarta = Plus_Jakarta_Sans({
+const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
+  variable: "--font-sans",
   display: "swap",
-  variable: "--font-jakarta",
+});
+
+const bricolageGrotesque = Bricolage_Grotesque({
+  subsets: ["latin"],
+  variable: "--font-display",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: {
-    default: "Misi Nusantara | Akademi Petualang",
-    template: "%s | Misi Nusantara",
-  },
+  title: "Misi Nusantara | Akademi Petualang",
   description:
-    "Jelajahi pengetahuan, selesaikan misi, dan jadilah petualang hebat bersama Misi Nusantara.",
-  applicationName: "Misi Nusantara",
-};
-
-export const viewport = {
-  themeColor: "#173d35",
-  width: "device-width",
-  initialScale: 1,
+    "Platform educational adventure game untuk siswa SD kelas 4–6 dan SMP kelas 7–9. Jelajahi pengetahuan, selesaikan misi, dan jadilah petualang hebat.",
 };
 
 export default function RootLayout({
@@ -36,8 +27,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={jakarta.variable}>
-      <body>{children}</body>
+    <html
+      lang="id"
+      className={`${plusJakartaSans.variable} ${bricolageGrotesque.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="antialiased">
+        <ThemeToggle />
+        {children}
+      </body>
     </html>
   );
 }

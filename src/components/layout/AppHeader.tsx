@@ -26,7 +26,7 @@ export function AppHeader({
     <header
       className={
         isFloat
-          ? "sticky top-0 z-30 border-b border-brand-900/8 bg-sand-100/85 backdrop-blur-md"
+          ? "sticky top-0 z-30 border-b border-brand-900/8 bg-[#fbf9f3]/88 backdrop-blur-xl"
           : isFocus
             ? "sticky top-0 z-30 border-b border-brand-900/8 bg-surface/95 backdrop-blur-md"
             : "sticky top-0 z-30 border-b border-brand-900/8 bg-surface/90 backdrop-blur-md"
@@ -35,7 +35,7 @@ export function AppHeader({
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3.5">
         <Link
           href="/"
-          className="group rounded-xl transition group-hover:opacity-90"
+          className="group rounded-xl transition-opacity hover:opacity-85"
           aria-label="Misi Nusantara — kembali ke beranda"
         >
           <Logo />
@@ -47,7 +47,7 @@ export function AppHeader({
         {showNav && !isFocus ? (
           <nav
             aria-label="Navigasi utama"
-            className="hidden items-center gap-1 text-sm font-semibold text-sand-700 md:flex"
+            className="hidden items-center gap-1 rounded-full border border-brand-900/8 bg-white/70 p-1 text-sm font-semibold text-sand-700 shadow-sm md:flex"
           >
             <NavLink href="/">Beranda</NavLink>
             <NavLink href="/play">Peta Misi</NavLink>
@@ -71,7 +71,7 @@ export function AppHeader({
             href="/play"
             className="shrink-0 rounded-xl bg-brand-900 px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_2px_10px_rgb(12_38_33/0.2)] transition hover:bg-brand-800 hover:shadow-[0_4px_16px_rgb(12_38_33/0.25)]"
           >
-            MAIN SEKARANG
+            JELAJAHI MISI
           </Link>
         )}
       </div>
@@ -89,7 +89,7 @@ function NavLink({
   return (
     <Link
       href={href}
-      className="rounded-lg px-3 py-2 transition hover:bg-brand-900/6 hover:text-brand-900"
+      className="rounded-full px-4 py-2 transition hover:bg-brand-50 hover:text-brand-900"
     >
       {children}
     </Link>

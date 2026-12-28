@@ -110,3 +110,19 @@ export interface SessionResult {
   /** Rantai benar terpanjang dalam sesi ini — bahan perayaan di layar hasil. */
   readonly longestCombo: number;
 }
+
+/**
+ * Satu pilihan mata pelajaran yang siap ditampilkan di antarmuka.
+ *
+ * Diletakkan di sini, bukan di berkas server, karena komponen klien perlu
+ * menyebut tipenya. Mengimpor tipe dari berkas `.server` memang tidak
+ * membawa kodenya ke bundel klien — tetapi berkas itu MEMUAT kunci jawaban,
+ * dan satu impor nilai yang keliru sudah cukup untuk membocorkannya. Tipe
+ * yang dipakai bersama sebaiknya tidak tinggal serumah dengan rahasia.
+ */
+export interface SubjectOption {
+  readonly id: string;
+  readonly name: string;
+  /** Jumlah soal yang tersedia untuk jenjang ini. */
+  readonly questionCount: number;
+}

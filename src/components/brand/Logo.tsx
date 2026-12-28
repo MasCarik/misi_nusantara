@@ -16,9 +16,9 @@ export function Logo({
   showWordmark?: boolean;
 }) {
   const box = {
-    sm: "h-9 w-9 rounded-[0.65rem]",
-    md: "h-10 w-10 rounded-xl",
-    lg: "h-14 w-14 rounded-2xl",
+    sm: "h-9 w-9 rounded-xl",
+    md: "h-10 w-10 rounded-[0.9rem]",
+    lg: "h-14 w-14 rounded-[1.15rem]",
   }[size];
 
   const glyph = { sm: 20, md: 22, lg: 32 }[size];
@@ -28,7 +28,7 @@ export function Logo({
   return (
     <span className="flex items-center gap-3">
       <span
-        className={`flex ${box} shrink-0 items-center justify-center bg-brand-900 text-accent-300 shadow-[0_2px_10px_rgb(12_38_33/0.22)]`}
+        className={`flex ${box} shrink-0 items-center justify-center border border-accent-300/30 bg-gradient-to-b from-[#2b735b] via-[#14513f] to-[#09382c] text-[#f5ce70] shadow-[0_4px_14px_rgb(12_38_33/0.16)]`}
       >
         <CompassRose size={glyph} />
       </span>

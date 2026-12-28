@@ -96,8 +96,16 @@ describe("Server Actions: tidak memercayai klien", () => {
   it("memvalidasi mata pelajaran terhadap jenjang sebelum dipakai", () => {
     const source = read(ACTIONS);
 
-    expect(source).toContain("getSubjectsForGrade");
-    expect(source).toContain("allowed.includes");
+    // Penyaringnya harus bertumpu pada mata pelajaran yang BENAR-BENAR dapat
+    // dimainkan, bukan sekadar sah menurut kurikulum.
+    //
+    // Bedanya penting: mata pelajaran yang sah tetapi belum berisi soal akan
+    // lolos penyaringan lama, lalu pemilihan soal turun ke aturan cadangan
+    // dan menyajikan soal dari mata pelajaran LAIN. Pemain memilih Bahasa
+    // Indonesia dan mendapat soal matematika, tanpa tanda apa pun bahwa
+    // permintaannya tidak terpenuhi.
+    expect(source).toContain("getPlayableSubjects");
+    expect(source).toContain("bolehDimainkan.includes");
   });
 });
 

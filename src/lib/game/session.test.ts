@@ -129,12 +129,33 @@ describe("buildSession", () => {
     expect(questions).toEqual([]);
   });
 
-  it("mengabaikan soal tanpa opsi jawaban", () => {
+  it("mengabaikan soal PILIHAN GANDA yang tidak punya opsi jawaban", () => {
+    // Soal pilihan ganda tanpa pilihan berarti rusak — tidak ada yang dapat
+    // dipilih anak, jadi harus dibuang.
+    //
+    // Perhatikan: penyaringnya berdasarkan TIPE, bukan berdasarkan ada
+    // tidaknya pilihan. Sebelumnya penyaring memakai `options.length > 0`
+    // saja, dan itu ikut membuang SELURUH soal isian singkat — yang memang
+    // tidak punya pilihan, dan justru karena itu tidak dapat ditebak.
     const withEmpty = [...bank, question("kosong", { options: [] })];
     const { questions } = buildSession("random_practice", withEmpty, 1, {
       grade: 7,
     });
     expect(questions.map((q) => q.id)).not.toContain("kosong");
+  });
+
+  it("TIDAK membuang soal isian singkat", () => {
+    // Soal isian punya options kosong. Penyaring lama membuangnya, sehingga
+    // tipe soal yang paling kuat mengukur penguasaan hilang tanpa jejak.
+    const denganIsian = [
+      ...bank,
+      question("isian", { type: "short_answer", options: [] }),
+    ];
+    const { questions } = buildSession("random_practice", denganIsian, 1, {
+      grade: 7,
+      overrides: { questionCount: 50 },
+    });
+    expect(questions.map((q) => q.id)).toContain("isian");
   });
 
   it("deterministik untuk seed yang sama", () => {

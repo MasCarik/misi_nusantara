@@ -1,10 +1,22 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
 import { AppHeader } from "@/components/layout/AppHeader";
+import { SubjectMark } from "@/components/brand/SubjectMark";
 import { signOutAction } from "@/app/login/actions";
+import {
+  ArchipelagoMapBackdrop,
+  CoinTokenIcon,
+  HudBadgeIcon,
+  LevelShieldIcon,
+  XpSparkIcon,
+} from "@/components/ui/GameOrnaments";
 import { requireAuth } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
-import { getSubjectsForGrade } from "@/lib/curriculum/framework";
+import { getPlayableSubjects } from "@/lib/game/subject-options.server";
+import { normalizeGrade } from "@/lib/curriculum/framework";
+
+/** Jenjang contoh untuk tamu. Sama dengan yang dipakai halaman bermain. */
+const JENJANG_CONTOH = 7;
 import type { OrganizationRole } from "@/types/database";
 
 export const metadata: Metadata = {
@@ -22,24 +34,73 @@ export default async function DashboardPage() {
   const user = await requireAuth("/dashboard");
   const supabase = await createClient();
 
-  const [{ data: profile }, { data: memberships }] = await Promise.all([
-    supabase
-      .from("profiles")
-      .select("id, display_name, avatar_url")
-      .eq("id", user.id)
-      .maybeSingle(),
-    supabase
-      .from("organization_memberships")
-      .select(
-        "id, organization_id, role, status, organizations(id, name, slug, status)"
-      )
-      .eq("user_id", user.id)
-      .eq("status", "active"),
-  ]);
+  const [{ data: profile }, { data: memberships }, { data: statsData }] =
+    await Promise.all([
+      supabase
+        .from("profiles")
+        .select("id, display_name, avatar_url")
+        .eq("id", user.id)
+        .maybeSingle(),
+      supabase
+        .from("organization_memberships")
+        .select(
+          "id, organization_id, role, status, organizations(id, name, slug, status)"
+        )
+        .eq("user_id", user.id)
+        .eq("status", "active"),
+      supabase
+        .from("player_stats")
+        .select("xp, level, coins, streak_days")
+        .eq("user_id", user.id)
+        .maybeSingle(),
+    ]);
+
+  const stats = statsData as
+    | { xp: number; level: number; coins: number; streak_days: number }
+    | null
+    | undefined;
+  const playerLevel = stats?.level ?? 1;
+  const playerXp = stats?.xp ?? 0;
+  const playerCoins = stats?.coins ?? 0;
+  const playerStreak = stats?.streak_days ?? 0;
+  const xpInCurrentLevel = playerXp % 250;
+  const xpProgressPercent = Math.round((xpInCurrentLevel / 250) * 100);
 
   const displayName = profile?.display_name ?? user.email ?? "Petualang";
   const activeMemberships = memberships ?? [];
-  const subjects = getSubjectsForGrade(7).slice(0, 4);
+
+  // Jenjang diambil dari keanggotaan kelas yang nyata. Tamu dan pengguna yang
+  // belum terhubung ke kelas memakai kelas 7 sebagai contoh, sama seperti di
+  // halaman bermain — supaya dasbor dan latihan tidak menampilkan jenjang
+  // yang berbeda.
+  const { data: kelasData } = await supabase
+    .from("class_memberships")
+    .select("classes(grade_level)")
+    .eq("user_id", user.id)
+    .limit(1)
+    .maybeSingle();
+
+  const kelasRow = kelasData as
+    | { classes?: { grade_level?: number } | null }
+    | null
+    | undefined;
+  const jenjangDasbor = normalizeGrade(
+    kelasRow?.classes?.grade_level,
+    JENJANG_CONTOH
+  );
+  // ============================================================
+  // MATA PELAJARAN YANG DITAMPILKAN
+  // ============================================================
+  //
+  // Seluruh mata pelajaran yang dapat dimainkan, bukan hanya empat yang
+  // pertama. Sebelumnya daftarnya dipotong `slice(0, 4)`, sehingga pemain
+  // tidak pernah tahu bahwa mata pelajaran lain tersedia — dan itu bukan
+  // pembatasan yang disengaja, melainkan sisa dari saat bank soalnya baru
+  // berisi empat mata pelajaran.
+  //
+  // Jenjangnya diambil dari kelas pemain, bukan dipatok ke kelas 7, supaya
+  // yang tampil benar-benar sesuai jenjangnya.
+  const subjects = getPlayableSubjects(jenjangDasbor);
 
   return (
     <main className="min-h-screen">
@@ -47,31 +108,139 @@ export default async function DashboardPage() {
 
       <div className="mx-auto max-w-6xl px-5 py-8 md:py-12">
         {/* ---------- SAMBUTAN ---------- */}
-        <section className="relative overflow-hidden rounded-[var(--radius-panel)] bg-brand-950 px-7 py-9 text-white shadow-[0_20px_50px_-12px_rgb(12_38_33/0.45)] md:px-10 md:py-11">
+        <section className="bg-atlas-glow relative overflow-hidden rounded-[var(--radius-panel)] border border-[#d9ad55]/20 bg-gradient-to-br from-[#0d2c23] via-[#164334] to-[#25513d] px-7 py-9 text-white shadow-[0_20px_50px_-12px_rgb(12_38_33/0.32)] md:px-10 md:py-11">
+          <ArchipelagoMapBackdrop />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border-[32px] border-white/4"
+            className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border-[32px] border-amber-200/6"
           />
 
           <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div>
-              <p className="eyebrow text-brand-300">Selamat datang kembali</p>
+              <p className="eyebrow text-amber-200">RUANG PETUALANG</p>
               <h1 className="mt-2 text-3xl font-extrabold tracking-tight md:text-4xl">
                 {displayName}
               </h1>
-              <p className="mt-2 text-sm text-brand-100/80">
+              <p className="mt-2 text-sm text-[#e7eee5]/80">
                 {user.email ?? "Akun terverifikasi"}
               </p>
             </div>
 
-            <form action={signOutAction}>
-              <button
-                type="submit"
-                className="rounded-xl border border-white/20 px-5 py-2.5 text-xs font-bold text-white/90 transition hover:border-white/40 hover:bg-white/6"
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                href="/profile"
+                className="rounded-xl border border-amber-200/30 bg-amber-100/10 px-5 py-2.5 text-xs font-bold text-amber-100 transition hover:bg-amber-100/20"
               >
-                Keluar
-              </button>
-            </form>
+                Atur profil
+              </Link>
+              <form action={signOutAction}>
+                <button
+                  type="submit"
+                  className="rounded-xl border border-white/20 px-5 py-2.5 text-xs font-bold text-white/90 transition hover:border-white/40 hover:bg-white/6"
+                >
+                  Keluar
+                </button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- PROGRES PETUALANG ---------- */}
+        <section className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="card-premium surface-card p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="eyebrow text-sand-500">Level</p>
+                <p className="font-display mt-2 text-3xl font-extrabold text-brand-950">
+                  {String(playerLevel).padStart(2, "0")}
+                </p>
+              </div>
+              <HudBadgeIcon tone="emerald">
+                <LevelShieldIcon />
+              </HudBadgeIcon>
+            </div>
+            <div
+              className="relative mt-4 flex h-5 items-center justify-between"
+              role="progressbar"
+              aria-label={`Perjalanan menuju level ${playerLevel + 1}`}
+              aria-valuemin={0}
+              aria-valuemax={250}
+              aria-valuenow={xpInCurrentLevel}
+            >
+              <span className="absolute left-0 right-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-brand-900/10" />
+              <span
+                className="absolute left-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-gradient-to-r from-brand-600 to-accent-500"
+                style={{ width: `${xpProgressPercent}%` }}
+              />
+              {Array.from({ length: 5 }, (_, index) => {
+                const reached = index * 25 <= xpProgressPercent;
+                return (
+                  <span
+                    key={index}
+                    aria-hidden="true"
+                    className={`relative z-10 h-2.5 w-2.5 rounded-full border-2 transition-colors ${
+                      reached
+                        ? "border-accent-300 bg-accent-400 shadow-[0_0_0_3px_rgb(217_173_85/0.14)]"
+                        : "border-sand-300 bg-surface"
+                    }`}
+                  />
+                );
+              })}
+            </div>
+            <p className="mt-1 text-[11px] font-medium text-sand-500">
+              {xpInCurrentLevel} / 250 XP · {250 - xpInCurrentLevel} XP menuju Level {playerLevel + 1}
+            </p>
+          </div>
+
+          <div className="card-premium surface-card p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="eyebrow text-sand-500">Total XP</p>
+                <p className="font-display mt-2 text-3xl font-extrabold text-brand-950">
+                  {playerXp.toLocaleString("id-ID")}
+                </p>
+              </div>
+              <HudBadgeIcon tone="amber">
+                <XpSparkIcon />
+              </HudBadgeIcon>
+            </div>
+            <p className="mt-3 text-[11px] font-medium text-sand-500">
+              Kumpulkan XP dari setiap misi
+            </p>
+          </div>
+
+          <div className="card-premium surface-card p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="eyebrow text-sand-500">Koin Petualang</p>
+                <p className="font-display mt-2 text-3xl font-extrabold text-brand-950">
+                  {playerCoins.toLocaleString("id-ID")}
+                </p>
+              </div>
+              <HudBadgeIcon tone="orange">
+                <CoinTokenIcon />
+              </HudBadgeIcon>
+            </div>
+            <p className="mt-3 text-[11px] font-medium text-sand-500">
+              Hadiah ketuntasan &amp; duel
+            </p>
+          </div>
+
+          <div className="card-premium surface-card p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="eyebrow text-sand-500">Streak Harian</p>
+                <p className="font-display mt-2 text-3xl font-extrabold text-brand-950">
+                  {playerStreak} Hari
+                </p>
+              </div>
+              <HudBadgeIcon tone="amber">
+                <XpSparkIcon />
+              </HudBadgeIcon>
+            </div>
+            <p className="mt-3 text-[11px] font-medium text-sand-500">
+              Jaga konsistensi belajarmu
+            </p>
           </div>
         </section>
 
@@ -166,21 +335,25 @@ export default async function DashboardPage() {
             Mata Pelajaran Tersedia
           </h2>
           <p className="mt-2 text-sm text-sand-600">
-            Dipetakan ke fase capaian pembelajaran sesuai jenjangmu.
+            Dipetakan ke fase capaian pembelajaran kelas {jenjangDasbor}.
+            Hanya mata pelajaran yang sudah berisi soal yang ditampilkan.
           </p>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             {subjects.map((subject) => (
               <Link
                 key={subject.id}
-                href="/play"
+                href={`/play?kelas=${jenjangDasbor}&mapel=${subject.id}`}
                 className="surface-card surface-interactive block p-5"
               >
-                <h3 className="font-extrabold text-brand-950">
-                  {subject.name}
-                </h3>
+                <div className="flex items-center gap-3">
+                  <SubjectMark subjectId={subject.id} />
+                  <h3 className="font-extrabold text-brand-950">
+                    {subject.name}
+                  </h3>
+                </div>
                 <p className="mt-2 text-xs leading-6 text-sand-600">
-                  {subject.phases.length} fase capaian pembelajaran
+                  {subject.questionCount} soal siap dikerjakan
                 </p>
                 <span className="mt-3 inline-block text-xs font-extrabold text-brand-700">
                   Latihan →

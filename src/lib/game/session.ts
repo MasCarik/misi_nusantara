@@ -75,7 +75,27 @@ export function buildSession(
 
   const random = createSeededRandom(seed);
 
-  let pool = availableQuestions.filter((q) => q.options.length > 0);
+  // ============================================================
+  // SOAL ISIAN SINGKAT TIDAK BOLEH DIBUANG DI SINI
+  // ============================================================
+  //
+  // Baris ini dahulu berbunyi `filter((q) => q.options.length > 0)`. Maksudnya
+  // masuk akal — soal tanpa pilihan tidak dapat ditampilkan oleh layar yang
+  // mengharapkan pilihan. Tetapi akibatnya SELURUH soal isian singkat terbuang
+  // tanpa jejak: soal isian memang tidak punya pilihan (`options: []`), dan
+  // itulah yang membuatnya tidak dapat ditebak.
+  //
+  // Jenis soal yang paling kuat mengukur penguasaan justru yang paling dahulu
+  // hilang, dan tidak ada satu pun pesan kesalahan yang muncul — sesinya
+  // tampak berjalan normal.
+  //
+  // Yang benar adalah menyaring berdasarkan TIPE, bukan berdasarkan ada
+  // tidaknya pilihan. Soal pilihan ganda dan benar/salah memang HARUS punya
+  // pilihan — soal seperti itu yang tidak punya pilihan berarti rusak dan
+  // harus dibuang. Soal isian justru sebaliknya.
+  let pool = availableQuestions.filter((q) =>
+    q.type === "short_answer" ? true : q.options.length > 0
+  );
 
   if (options?.grade !== undefined) {
     const grade = options.grade;
@@ -99,11 +119,33 @@ export function buildSession(
 
   // Utamakan soal pada tingkat kesulitan target, tetapi tetap izinkan soal
   // lain sebagai cadangan agar sesi tidak kosong pada bank soal kecil.
+  //
+  // Pengacakan dilakukan pada SELURUH kolam lebih dahulu, baru diambil
+  // sejumlah yang dibutuhkan.
+  //
+  // Versi sebelumnya mengacak `preferred` lalu menempelkan `rest` di
+  // belakangnya, dengan anggapan `preferred` selalu lebih kecil daripada
+  // questionCount. Anggapan itu tidak berlaku pada bank soal besar: dengan
+  // 985 soal, `preferred` berisi ratusan soal sehingga pengambilan sejumlah
+  // questionCount SELALU jatuh di dalam `preferred`, dan `rest` tidak pernah
+  // terpakai. Akibatnya sesi tidak pernah memuat campuran tingkat kesulitan —
+  // padahal itu yang dibutuhkan untuk mengukur capaian secara bertingkat.
   const preferred = pool.filter((q) => q.difficulty === targetDifficulty);
   const rest = pool.filter((q) => q.difficulty !== targetDifficulty);
 
-  const ordered = [...shuffle(preferred, random), ...shuffle(rest, random)];
-  const questions = ordered.slice(0, config.questionCount);
+  // Perbandingan 3:1 — soal pada tingkat target tetap mendominasi, tetapi
+  // tingkat lain tetap hadir.
+  const kuotaTarget = Math.max(1, Math.ceil(config.questionCount * 0.75));
+
+  const dipilihTarget = shuffle(preferred, random).slice(0, kuotaTarget);
+  const dipilihLain = shuffle(rest, random).slice(
+    0,
+    Math.max(0, config.questionCount - dipilihTarget.length)
+  );
+
+  // Diacak ulang agar soal tingkat target tidak selalu muncul lebih dahulu —
+  // urutan yang dapat ditebak akan terasa membosankan.
+  const questions = shuffle([...dipilihTarget, ...dipilihLain], random);
 
   return {
     config: { ...config, questionCount: questions.length },

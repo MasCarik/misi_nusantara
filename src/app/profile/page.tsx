@@ -1,0 +1,64 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { AppHeader } from "@/components/layout/AppHeader";
+import { ProfileForm } from "@/components/profile/ProfileForm";
+import { requireAuth } from "@/lib/auth/session";
+import { createClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = {
+  title: "Profil Petualang",
+};
+
+export default async function ProfilePage() {
+  const user = await requireAuth("/profile");
+  const supabase = await createClient();
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("display_name, avatar_url")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  const metadataName =
+    typeof user.user_metadata?.display_name === "string"
+      ? user.user_metadata.display_name
+      : null;
+  const displayName =
+    profile?.display_name ?? metadataName ?? user.email?.split("@")[0] ?? "Petualang";
+
+  return (
+    <main className="min-h-screen">
+      <AppHeader showNav={false} />
+
+      <div className="mx-auto max-w-4xl px-5 py-8 md:py-12">
+        <Link
+          href="/dashboard"
+          className="inline-flex items-center gap-2 text-xs font-bold text-brand-700 transition hover:text-brand-900 dark:text-emerald-200 dark:hover:text-accent-200"
+        >
+          <span aria-hidden="true">←</span>
+          Dasbor petualang
+        </Link>
+
+        <section className="bg-atlas-glow relative mt-5 overflow-hidden rounded-[var(--radius-panel)] border border-[#d9ad55]/20 px-7 py-8 text-white shadow-xl shadow-emerald-950/15 md:px-10 md:py-10">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-16 h-48 w-48 rounded-full border-[24px] border-amber-200/6" />
+          <div className="relative">
+            <p className="eyebrow text-amber-200">Ruang pribadi</p>
+            <h1 className="mt-2 text-3xl font-extrabold tracking-tight md:text-4xl">
+              Profil Petualang
+            </h1>
+            <p className="mt-2 max-w-xl text-sm leading-7 text-[#e7eee5]/85">
+              Atur nama dan foto yang menemanimu menjelajahi Misi Nusantara.
+            </p>
+          </div>
+        </section>
+
+        <div className="mt-6">
+          <ProfileForm
+            displayName={displayName}
+            email={user.email ?? ""}
+            avatarUrl={profile?.avatar_url ?? null}
+          />
+        </div>
+      </div>
+    </main>
+  );
+}

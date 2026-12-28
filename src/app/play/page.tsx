@@ -1,12 +1,21 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { GameClient } from "@/components/game/GameClient";
+import {
+  ArchipelagoMapBackdrop,
+  LevelShieldIcon,
+} from "@/components/ui/GameOrnaments";
 import { getAuthUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
+import { isKnownSubjectId, normalizeGrade } from "@/lib/curriculum/framework";
+import { getPlayableSubjects } from "@/lib/game/subject-options.server";
 
 export const metadata: Metadata = {
   title: "Bermain",
 };
+
+/** Jenjang contoh untuk tamu. Kelas 7 dipilih karena berada di tengah 4–9. */
+const JENJANG_CONTOH = 7;
 
 /**
  * Halaman bermain.
@@ -14,10 +23,29 @@ export const metadata: Metadata = {
  * Terbuka untuk tamu agar alur permainan dapat dicoba sebelum sistem
  * onboarding selesai. Jenjang kelas diambil dari keanggotaan kelas yang nyata
  * bila pengguna sudah masuk; tamu memakai kelas 7 sebagai contoh.
+ *
+ * ============================================================
+ * MENGAPA JENJANG DAN MAPEL DIBACA DI SINI
+ * ============================================================
+ *
+ * Keduanya datang lewat alamat halaman — misalnya `/play?kelas=8&mapel=ipa` —
+ * karena itulah cara pemain berpindah dari dasbor ke latihan yang dituju.
+ * Nilainya dinormalkan di sini SEBELUM dipakai, sehingga alamat yang aneh
+ * tidak pernah sampai ke pemilihan soal.
+ *
+ * Daftar mata pelajaran disusun di server dan dikirim ke klien. Klien tidak
+ * boleh menyusunnya sendiri, karena penyusunannya membaca bank soal beserta
+ * kuncinya.
  */
-export default async function PlayPage() {
+export default async function PlayPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const user = await getAuthUser();
-  let grade = 7;
+  const params = await searchParams;
+
+  let grade = JENJANG_CONTOH;
   let gradeSource: "kelas" | "contoh" = "contoh";
 
   if (user) {
@@ -36,25 +64,70 @@ export default async function PlayPage() {
     const memberGrade = classRow?.classes?.grade_level;
 
     if (typeof memberGrade === "number") {
-      grade = memberGrade;
+      grade = normalizeGrade(memberGrade, JENJANG_CONTOH);
       gradeSource = "kelas";
     }
   }
+
+  // Jenjang dari alamat halaman menang atas jenjang kelas, karena pemain
+  // memang memilihnya sendiri. Nilai yang tidak sah kembali ke jenjang kelas.
+  grade = normalizeGrade(params.kelas, grade);
+
+  const subjects = getPlayableSubjects(grade);
+
+  // Mapel dari alamat halaman hanya dipakai bila memang dapat dimainkan pada
+  // jenjang ini. Bila tidak, pemain memilih sendiri di halaman bermain.
+  const mapelDiminta =
+    typeof params.mapel === "string" && isKnownSubjectId(params.mapel)
+      ? params.mapel
+      : undefined;
+  const initialSubjectId = subjects.some((s) => s.id === mapelDiminta)
+    ? mapelDiminta
+    : undefined;
 
   return (
     <main className="min-h-screen">
       {/* Varian fokus: navigasi disembunyikan agar bermain tanpa gangguan. */}
       <AppHeader variant="focus" />
 
-      <div className="mx-auto max-w-4xl px-5 py-8 md:py-12">
-        {gradeSource === "contoh" ? (
-          <p className="mb-6 rounded-2xl border border-brand-900/8 bg-brand-50 px-4 py-3 text-xs font-semibold leading-6 text-brand-800">
-            Kamu belum terhubung ke kelas, jadi materi ditampilkan untuk kelas{" "}
-            {grade} sebagai contoh. Hubungi gurumu untuk mendapatkan kode kelas.
-          </p>
-        ) : null}
+      <div className="mx-auto max-w-4xl px-5 py-7 md:py-10">
+        <section className="bg-atlas-glow relative mb-6 overflow-hidden rounded-3xl border border-[#d9ad55]/20 bg-gradient-to-br from-[#0d2c23] via-[#164334] to-[#25513d] p-6 text-white shadow-xl shadow-emerald-950/15">
+          <ArchipelagoMapBackdrop />
+          <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-amber-200/25 bg-amber-100/10 px-3 py-1 text-[11px] font-bold tracking-[0.14em] text-amber-100">
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-300" />
+                RUANG EKSPEDISI &bull; KELAS {grade}
+              </div>
+              <h1 className="font-display mt-2.5 text-2xl font-extrabold tracking-tight md:text-3xl">
+                Peta Misi Petualang
+              </h1>
+              <p className="mt-1 text-xs text-[#e7eee5] md:text-sm">
+                Bebas pilih jenjang kelas 4–9, mode, dan mata pelajaran untuk
+                memulai ekspedisi belajarmu.
+              </p>
+            </div>
+            <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/8 px-4 py-2.5">
+              <span className="text-amber-300">
+                <LevelShieldIcon />
+              </span>
+              <div className="text-xs">
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-amber-100/75">
+                  Status
+                </p>
+                <p className="font-extrabold text-white">
+                  {gradeSource === "kelas" ? "Siswa Terdaftar" : "Akses Terbuka"}
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
 
-        <GameClient initialGrade={grade} />
+        <GameClient
+          initialGrade={grade}
+          subjects={subjects}
+          initialSubjectId={initialSubjectId}
+        />
       </div>
     </main>
   );

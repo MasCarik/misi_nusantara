@@ -10,8 +10,13 @@ import {
   isAnswerCorrect,
   scoreSession,
 } from "@/lib/game/scoring";
-import { SEED_QUESTIONS } from "@/lib/game/content";
-import { ANSWER_KEYS } from "@/lib/game/answer-keys.server";
+import {
+  BUILT_IN_QUESTIONS,
+  findAnswerKey,
+  findBuiltInQuestion,
+  selectQuestionPool,
+} from "@/lib/game/question-pool.server";
+import { SEMUA_KUNCI_BANK } from "@/lib/game/bank/answer-keys.server";
 import {
   awardSessionXp,
   completeSession,
@@ -20,7 +25,8 @@ import {
   gradeAnswer,
   recordAttempt,
 } from "@/lib/game/repository";
-import { getSubjectsForGrade } from "@/lib/curriculum/framework";
+import { isKnownSubjectId, normalizeGrade } from "@/lib/curriculum/framework";
+import { getPlayableSubjects } from "@/lib/game/subject-options.server";
 import type { GameModeId, Question, SubmittedAnswer } from "@/lib/game/types";
 
 /**
@@ -104,7 +110,7 @@ function toPlayable(question: Question): PlayableQuestion {
  * contoh agar alur dapat dicoba sebelum onboarding selesai.
  */
 async function resolveGrade(userId: string | null): Promise<number> {
-  if (!userId) return 7;
+  if (!userId) return JENJANG_CONTOH;
 
   const supabase = await createClient();
   const { data } = await supabase
@@ -120,8 +126,16 @@ async function resolveGrade(userId: string | null): Promise<number> {
     | undefined;
   const memberGrade = classRow?.classes?.grade_level;
 
-  return typeof memberGrade === "number" ? memberGrade : 7;
+  // Jenjang dari basis data pun dinormalkan. Satu baris yang salah isi tidak
+  // boleh membuat sesi diambil dari jenjang yang tidak dikenal.
+  return normalizeGrade(memberGrade, JENJANG_CONTOH);
 }
+
+/**
+ * Jenjang contoh untuk tamu dan untuk pengguna yang belum terhubung ke kelas.
+ * Kelas 7 dipilih karena berada di tengah rentang 4–9.
+ */
+const JENJANG_CONTOH = 7;
 
 /** Seed tetap: sesi dapat direproduksi, sehingga guru bisa memutar ulang. */
 const SESSION_SEED = 20261223;
@@ -183,19 +197,57 @@ function orderAnswersBySession(
  */
 export async function startSessionAction(
   mode: GameModeId,
-  subjectId?: string
+  subjectId?: string,
+  requestedGrade?: number
 ): Promise<SessionPayload> {
   const user = await getAuthUser();
-  const grade = await resolveGrade(user?.id ?? null);
+  const jenjangKelas = await resolveGrade(user?.id ?? null);
 
-  // Hanya mata pelajaran yang sah untuk jenjang ini yang boleh dipilih.
-  const allowed = getSubjectsForGrade(grade).map((s) => s.id);
+  // ============================================================
+  // JENJANG YANG DIMINTA PEMILIH KELAS
+  // ============================================================
+  //
+  // Pemain bebas memilih jenjang mana pun dari 4 sampai 9, termasuk jenjang
+  // di atas jenjangnya. Membuka seluruh pilihan adalah keputusan produk yang
+  // disengaja: aplikasi ini dipakai lintas jenjang, dan seorang kakak yang
+  // mendampingi adiknya, atau guru yang menyiapkan bahan, perlu dapat melihat
+  // soal di luar jenjangnya sendiri.
+  //
+  // Membukanya TIDAK melemahkan apa pun, karena yang dilindungi bukan soalnya
+  // melainkan KUNCI JAWABANNYA. Kunci hidup di `answer-keys.server.ts`, tidak
+  // pernah dikirim ke browser, dan setiap jawaban tetap dinilai di server.
+  // Membuka pilihan jenjang hanya membuka materi latihan, bukan jawabannya.
+  //
+  // Nilai yang tidak sah tetap ditolak dan dikembalikan ke jenjang pemain —
+  // jadi masukan yang aneh tidak dapat menyimpangkan sesi.
+  const grade = normalizeGrade(requestedGrade, jenjangKelas);
+
+  // ============================================================
+  // MATA PELAJARAN YANG DIMINTA
+  // ============================================================
+  //
+  // Hanya mata pelajaran yang PUNYA SOAL untuk jenjang ini yang diterima.
+  //
+  // Sebelumnya penyaringnya hanya memeriksa keabsahan menurut kurikulum.
+  // Akibatnya mata pelajaran yang sah tetapi belum berisi soal — misalnya
+  // Bahasa Daerah sebelum banknya dibangun — tetap diterima, lalu pemilihan
+  // soal turun ke aturan cadangan dan menyajikan soal dari mata pelajaran
+  // LAIN. Pemain memilih Bahasa Indonesia dan mendapat soal matematika, tanpa
+  // ada tanda apa pun bahwa permintaannya tidak terpenuhi.
+  //
+  // Nilai yang tidak sah dikembalikan menjadi `undefined`, dan `undefined`
+  // berarti "seluruh mata pelajaran untuk jenjang ini" — bukan "tidak ada".
+  const bolehDimainkan = getPlayableSubjects(grade).map((s) => s.id);
   const resolvedSubject =
-    subjectId && allowed.includes(subjectId as never) ? subjectId : undefined;
+    isKnownSubjectId(subjectId) && bolehDimainkan.includes(subjectId)
+      ? subjectId
+      : undefined;
 
   const dbQuestions = await fetchQuestionsForGrade(grade, resolvedSubject);
-  const pool: readonly Question[] =
-    dbQuestions.length > 0 ? dbQuestions : SEED_QUESTIONS;
+  const pool = selectQuestionPool(dbQuestions, {
+    grade,
+    subjectId: resolvedSubject,
+  });
 
   const { config, questions } = buildSession(mode, pool, SESSION_SEED, {
     grade,
@@ -213,6 +265,10 @@ export async function startSessionAction(
         questionCount: config.questionCount,
         timeLimitSeconds: config.timeLimitSeconds,
         immediateFeedback: config.immediateFeedback,
+        // Mapel ikut disimpan. Tanpa ini, sesi tersimpan tidak dapat
+        // dibangun ulang dengan benar, dan penilaiannya akan menyaring
+        // jawaban terhadap soal dari mapel yang berbeda.
+        subjectId: resolvedSubject ?? null,
       },
     });
   }
@@ -251,7 +307,9 @@ export async function checkAnswerAction(
   const dbQuestions = await fetchQuestionsForGrade(grade);
   const useDatabaseGrading = dbQuestions.length > 0;
 
-  const question = SEED_QUESTIONS.find((q) => q.id === questionId);
+  // Soal dicari dari SELURUH sumber, bukan hanya soal lama. Tanpa ini, soal
+  // dari bank baru tidak akan dikenali dan selalu dinilai salah.
+  const question = findBuiltInQuestion(questionId);
 
   if (!question) {
     return {
@@ -261,13 +319,12 @@ export async function checkAnswerAction(
     };
   }
 
+  // `findAnswerKey` mencari dari SELURUH sumber kunci — kunci lama maupun
+  // seluruh bank mata pelajaran. Memakai daftar kunci lama di sini membuat
+  // soal dari bank baru selalu dinilai salah.
   const isCorrect = useDatabaseGrading
     ? await gradeAnswer(questionId, response)
-    : isAnswerCorrect(
-        question,
-        ANSWER_KEYS.find((k) => k.questionId === questionId),
-        response
-      );
+    : isAnswerCorrect(question, findAnswerKey(questionId), response);
 
   // Poin dihitung SERVER dan dikirim untuk ditampilkan. Klien tidak pernah
   // menghitung sendiri: angka di layar harus sama dengan angka yang dicatat.
@@ -295,21 +352,49 @@ export async function checkAnswerAction(
 export async function submitSessionAction(
   mode: GameModeId,
   sessionId: string | null,
-  answers: readonly { questionId: string; response: string; elapsedMs: number }[]
+  answers: readonly { questionId: string; response: string; elapsedMs: number }[],
+  subjectId?: string,
+  requestedGrade?: number
 ): Promise<ScorePayload> {
   const user = await getAuthUser();
-  const grade = await resolveGrade(user?.id ?? null);
+  const grade = normalizeGrade(
+    requestedGrade,
+    await resolveGrade(user?.id ?? null)
+  );
 
-  const dbQuestions = await fetchQuestionsForGrade(grade);
-  const pool: readonly Question[] =
-    dbQuestions.length > 0 ? dbQuestions : SEED_QUESTIONS;
+  // ============================================================
+  // MAPEL HARUS IKUT SAAT MENILAI — JANGAN DIABAIKAN
+  // ============================================================
+  //
+  // Penilaian membangun ULANG daftar soal sesi untuk menentukan urutan
+  // jawaban, dan pembangunan itu menyaring menurut mapel. Sebelumnya mapel
+  // tidak diteruskan ke sini, sehingga sesi dibangun dari SELURUH mapel —
+  // sementara yang disajikan hanya satu mapel.
+  //
+  // Akibatnya tidak ada satu pun soal yang cocok, seluruh jawaban tersaring
+  // habis, dan layar hasil menampilkan "0 dari 0 soal benar". Permainan
+  // tampak selesai, tetapi hasilnya kosong — persis seperti tidak ada yang
+  // tercatat.
+  //
+  // Mapel dari klien tidak dapat dipakai untuk curang: nilai mapel hanya
+  // menyaring soal mana yang BOLEH masuk hitungan. Mapel yang salah membuat
+  // jawaban justru TERBUANG, bukan bertambah benar. Salah tebak hanya
+  // merugikan diri sendiri, dan kuncinya tetap hanya ada di server.
+  const mapelSah =
+    isKnownSubjectId(subjectId) &&
+    getPlayableSubjects(grade).some((s) => s.id === subjectId)
+      ? subjectId
+      : undefined;
+
+  const dbQuestions = await fetchQuestionsForGrade(grade, mapelSah);
+  const pool = selectQuestionPool(dbQuestions, { grade, subjectId: mapelSah });
 
   // Urutan jawaban ditentukan SERVER, bukan klien. Lihat orderAnswersBySession.
   const submitted = orderAnswersBySession(
     mode,
     pool,
     grade,
-    undefined,
+    mapelSah,
     answers
   );
 
@@ -334,14 +419,27 @@ export async function submitSessionAction(
     }
   }
 
-  const result = scoreSession(SEED_QUESTIONS, ANSWER_KEYS, submitted, mode);
+  // Penilaian lokal memakai SELURUH kunci bawaan, termasuk kunci bank soal.
+  // Tanpa ini, soal dari bank baru akan selalu dinilai salah pada jalur
+  // tanpa database.
+  // Kunci yang dipakai adalah SELURUH kunci bank, bukan hanya kunci lama dan
+  // matematika. Daftar sebelumnya ketinggalan seluruh bank mata pelajaran
+  // lain, sehingga soal Bahasa Inggris, IPA, IPS, Bahasa Daerah, Seni Budaya,
+  // dan PJOK selalu dinilai SALAH pada jalur tanpa database — anak menjawab
+  // benar tetapi dihitung salah, tanpa cara apa pun untuk menyadarinya.
+  const result = scoreSession(
+    BUILT_IN_QUESTIONS,
+    Object.values(SEMUA_KUNCI_BANK),
+    submitted,
+    mode
+  );
 
   // Untuk jalur database, pakai hasil dari RPC — bukan hasil bank lokal.
   const answersWithGrading = result.answers.map((a) => {
     if (!useDatabaseGrading) return a;
 
     const isCorrect = graded.get(a.questionId) ?? false;
-    const question = SEED_QUESTIONS.find((q) => q.id === a.questionId);
+    const question = findBuiltInQuestion(a.questionId);
     const points = isCorrect && question
       ? basePointsForDifficulty(question.difficulty)
       : 0;
@@ -362,7 +460,7 @@ export async function submitSessionAction(
   if (user && sessionId) {
     // Catat setiap jawaban. attempts bersifat append-only.
     for (const [index, answer] of submitted.entries()) {
-      const question = SEED_QUESTIONS.find((q) => q.id === answer.questionId);
+      const question = findBuiltInQuestion(answer.questionId);
       if (!question) continue;
 
       const isCorrect = graded.get(answer.questionId) ?? false;

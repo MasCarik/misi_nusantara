@@ -25,7 +25,14 @@ import {
 import { comboMultiplier, formatMultiplier } from "@/lib/game/scoring";
 import { GameHud } from "@/components/game/GameHud";
 import { QuestionTimer } from "@/components/game/QuestionTimer";
+import { SubjectMark } from "@/components/brand/SubjectMark";
 import type { GameModeId } from "@/lib/game/types";
+import {
+  JENJANG_MAKSIMUM,
+  JENJANG_MINIMUM,
+} from "@/lib/curriculum/framework";
+import { TrophyCrestIcon } from "@/components/ui/GameOrnaments";
+import type { SubjectOption } from "@/lib/game/types";
 
 const MODES: {
   id: GameModeId;
@@ -77,8 +84,37 @@ interface Answer {
   elapsedMs: number;
 }
 
-export function GameClient({ initialGrade }: { initialGrade: number }) {
+/**
+ * Rentang jenjang yang dapat dipilih pemain.
+ *
+ * Seluruh jenjang 4–9 ditawarkan, termasuk yang di atas jenjang pemain.
+ * Membukanya tidak melemahkan apa pun: yang dilindungi bukan soalnya,
+ * melainkan KUNCI JAWABANNYA — dan kunci tidak pernah dikirim ke browser,
+ * karena setiap jawaban dinilai di server.
+ */
+export function GameClient({
+  initialGrade,
+  subjects,
+  initialSubjectId,
+}: {
+  initialGrade: number;
+  /** Mata pelajaran yang benar-benar dapat dimainkan pada jenjang awal. */
+  subjects: readonly SubjectOption[];
+  /** Mapel yang diminta lewat alamat halaman, bila memang dapat dimainkan. */
+  initialSubjectId?: string;
+}) {
   const [phase, setPhase] = useState<Phase>("choose");
+  const [grade, setGrade] = useState(initialGrade);
+  /**
+   * Mata pelajaran yang dipilih pemain.
+   *
+   * `undefined` berarti "semua mata pelajaran untuk jenjang ini" — bukan
+   * "tidak ada". Server memperlakukan keduanya secara berbeda, sehingga
+   * membedakannya di sini penting.
+   */
+  const [subjectId, setSubjectId] = useState<string | undefined>(
+    initialSubjectId
+  );
   const [session, setSession] = useState<SessionPayload | null>(null);
   const [current, setCurrent] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
@@ -106,11 +142,12 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
   const startedAtRef = useRef<number>(0);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
-  const begin = useCallback((mode: GameModeId) => {
+  const begin = useCallback(
+    (mode: GameModeId) => {
     setError(null);
     startTransition(async () => {
       try {
-        const payload = await startSessionAction(mode);
+        const payload = await startSessionAction(mode, subjectId, grade);
         if (payload.questions.length === 0) {
           setError("Belum ada soal untuk jenjangmu. Coba lagi nanti ya.");
           return;
@@ -133,7 +170,12 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
         setError("Gagal memulai misi. Silakan coba lagi.");
       }
     });
-  }, []);
+    },
+    // `subjectId` WAJIB ada di sini. Tanpa itu, callback memegang nilai mapel
+    // dari render pertama, sehingga memilih mapel lalu langsung menekan mode
+    // akan memulai sesi dengan mapel yang lama.
+    [grade, subjectId]
+  );
 
   // Pindahkan fokus ke judul soal saat soal berganti — penting untuk pengguna
   // pembaca layar agar tahu soal baru sudah tampil.
@@ -213,7 +255,7 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
 
     startTransition(async () => {
       try {
-        const scored = await submitSessionAction(session.mode, session.sessionId, next);
+        const scored = await submitSessionAction(session.mode, session.sessionId, next, subjectId, grade);
         setResult(scored);
         setPhase("result");
       } catch {
@@ -244,7 +286,9 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
         const scored = await submitSessionAction(
           session.mode,
           session.sessionId,
-          answers
+          answers,
+          subjectId,
+          grade
         );
         setResult(scored);
         setPhase("result");
@@ -284,9 +328,117 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
             Pilih Misimu
           </h1>
           <p className="mt-4 text-sm leading-7 text-sand-600">
-            Materi disesuaikan dengan jenjang kelas {initialGrade}. Setiap
-            jawaban dinilai di server, jadi hasilmu selalu jujur.
+            Materi disesuaikan dengan jenjang kelas {grade}. Setiap jawaban
+            dinilai di server, jadi hasilmu selalu jujur.
           </p>
+        </div>
+
+        {/* ============================================================
+            PEMILIH MATA PELAJARAN.
+            Hanya mata pelajaran yang BENAR-BENAR punya soal pada jenjang ini
+            yang ditampilkan. Menampilkan yang belum berisi soal membuat
+            pemain masuk ke permainan yang soalnya dari mata pelajaran lain —
+            dan itu tampak seperti aplikasi rusak, padahal bahannya saja yang
+            belum siap.
+
+            Daftarnya disusun di server, karena penyusunannya membaca bank
+            soal beserta kuncinya.
+            ============================================================ */}
+        {subjects.length > 1 ? (
+          <div className="mt-7">
+            <p className="text-2xs font-extrabold uppercase tracking-wider text-sand-600">
+              Mata pelajaran
+            </p>
+            <div
+              role="radiogroup"
+              aria-label="Pilih mata pelajaran"
+              className="mt-3 flex flex-wrap gap-2"
+            >
+              {subjects.map((option) => {
+                const dipilih = option.id === subjectId;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={dipilih}
+                    disabled={isPending}
+                    onClick={() =>
+                      setSubjectId(dipilih ? undefined : option.id)
+                    }
+                    className={`min-h-11 rounded-full border px-4 py-2.5 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 ${
+                      dipilih
+                        ? "border-brand-900 bg-brand-900 text-white shadow-[0_3px_10px_rgb(12_38_33/0.16)]"
+                        : "border-brand-900/12 bg-white/80 text-brand-900 hover:border-brand-600/40 hover:bg-white dark:border-emerald-100/15 dark:bg-[#102f25] dark:text-[#f4f0e2] dark:hover:border-accent-300/40 dark:hover:bg-[#184332]"
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <SubjectMark subjectId={option.id} compact />
+                      {option.name}
+                    </span>
+                    <span
+                      className={`ml-2 text-2xs font-bold ${
+                        dipilih ? "text-brand-100" : "text-sand-500"
+                      }`}
+                    >
+                      {option.questionCount} soal
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-3 text-xs font-semibold leading-6 text-brand-700">
+              {subjectId
+                ? "Latihan akan memakai mata pelajaran ini saja. Ketuk sekali lagi untuk membatalkan."
+                : "Semua mata pelajaran digabung. Pilih satu bila ingin fokus."}
+            </p>
+          </div>
+        ) : null}
+
+        {/* PEMILIH JENJANG.
+            Pemain bebas memilih jenjang mana pun yang SAMA ATAU LEBIH RENDAH
+            daripada jenjangnya, supaya dapat mengulang dasar yang belum kuat.
+            Jenjang di atasnya sengaja tidak ditawarkan, dan server menegakkan
+            aturan yang sama. */}
+        <div className="mt-7">
+          <p className="text-2xs font-extrabold uppercase tracking-wider text-sand-600">
+            Mulai dari jenjang
+          </p>
+          <div
+            role="radiogroup"
+            aria-label="Pilih jenjang kelas"
+            className="mt-3 flex flex-wrap gap-2"
+          >
+            {Array.from(
+              { length: JENJANG_MAKSIMUM - JENJANG_MINIMUM + 1 },
+              (_, i) => JENJANG_MINIMUM + i
+            ).map((option) => {
+              const dipilih = option === grade;
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  role="radio"
+                  aria-checked={dipilih}
+                  disabled={isPending}
+                  onClick={() => setGrade(option)}
+                    className={`min-h-11 rounded-full border px-4 py-2.5 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 ${
+                    dipilih
+                        ? "border-brand-900 bg-brand-900 text-white shadow-[0_3px_10px_rgb(12_38_33/0.16)]"
+                        : "border-brand-900/12 bg-white/80 text-brand-900 hover:border-brand-600/40 hover:bg-white dark:border-emerald-100/15 dark:bg-[#102f25] dark:text-[#f4f0e2] dark:hover:border-accent-300/40 dark:hover:bg-[#184332]"
+                  }`}
+                >
+                  Kelas {option}
+                </button>
+              );
+            })}
+          </div>
+          {grade !== initialGrade ? (
+            <p className="mt-3 text-xs font-semibold leading-6 text-brand-700">
+              Kamu mengulang materi kelas {grade}. Ini pilihan yang bagus —
+              dasar yang kuat membuat jenjang berikutnya jauh lebih mudah.
+            </p>
+          ) : null}
         </div>
 
         {isEphemeral ? (
@@ -312,7 +464,7 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
               type="button"
               disabled={isPending}
               onClick={() => begin(mode.id)}
-              className="surface-card surface-interactive group p-6 text-left disabled:cursor-not-allowed disabled:opacity-60"
+              className="surface-card surface-interactive group p-6 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <div className="flex items-start justify-between">
                 <span
@@ -616,7 +768,7 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
 
     return (
       <div className="mx-auto max-w-2xl">
-        <div className="relative overflow-hidden rounded-[var(--radius-panel)] bg-brand-950 px-7 py-10 text-center text-white shadow-[0_24px_60px_-12px_rgb(12_38_33/0.5)] md:px-10">
+        <div className="mission-celebration relative overflow-hidden rounded-[var(--radius-panel)] border border-accent-300/20 bg-gradient-to-br from-brand-950 via-[#124737] to-brand-950 px-7 py-10 text-center text-white shadow-[0_24px_60px_-12px_rgb(12_38_33/0.42)] md:px-10">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full border-[36px] border-white/4"
@@ -626,7 +778,10 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
             className="pointer-events-none absolute -bottom-28 -left-24 h-64 w-64 rounded-full border-[30px] border-white/3"
           />
 
-          <div className="relative">
+          <div className="relative z-10">
+            <div className="mx-auto mb-3 flex h-12 w-12 animate-burst items-center justify-center rounded-2xl border border-accent-300/35 bg-accent-300/10 text-accent-200 shadow-[0_0_24px_rgb(217_173_85/0.18)]">
+              <TrophyCrestIcon />
+            </div>
             <p className="eyebrow text-accent-300">Misi Selesai</p>
 
             {/* Cincin skor. Angka besar saja terasa datar; cincin yang terisi
@@ -699,7 +854,11 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
 
             <dl className="mt-8 grid grid-cols-3 gap-3">
               <ResultStat label="Poin" value={String(result.totalPoints)} />
-              <ResultStat label="XP" value={String(result.xpAwarded)} />
+              <ResultStat
+                label="XP diperoleh"
+                value={`+${result.xpAwarded.toLocaleString("id-ID")}`}
+                highlight
+              />
               <ResultStat
                 label={result.totalXp === null ? "Maks" : "Total XP"}
                 value={String(
@@ -814,13 +973,27 @@ export function GameClient({ initialGrade }: { initialGrade: number }) {
   return null;
 }
 
-function ResultStat({ label, value }: { label: string; value: string }) {
+function ResultStat({
+  label,
+  value,
+  highlight = false,
+}: {
+  label: string;
+  value: string;
+  highlight?: boolean;
+}) {
   return (
     <div className="rounded-2xl bg-white/8 px-3 py-4 backdrop-blur-sm">
       <dt className="text-2xs font-bold uppercase tracking-[0.14em] text-brand-300">
         {label}
       </dt>
-      <dd className="mt-1 text-xl font-extrabold tabular-nums">{value}</dd>
+      <dd
+        className={`mt-1 text-xl font-extrabold tabular-nums ${
+          highlight ? "animate-burst text-accent-200" : ""
+        }`}
+      >
+        {value}
+      </dd>
     </div>
   );
 }

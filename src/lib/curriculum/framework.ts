@@ -357,6 +357,63 @@ export function isSubjectValidForGrade(
  * Dipakai untuk menyusun pilihan di antarmuka guru, sehingga kombinasi yang
  * tidak sah tidak pernah dapat dipilih.
  */
+/** Jenjang kelas yang dilayani aplikasi ini. */
+export const JENJANG_MINIMUM = 4;
+export const JENJANG_MAKSIMUM = 9;
+
+/**
+ * Menormalkan jenjang yang datang dari luar — pilihan pemain, parameter URL,
+ * atau baris basis data — menjadi jenjang yang sah.
+ *
+ * ============================================================
+ * MENGAPA HARUS SATU TEMPAT
+ * ============================================================
+ *
+ * Logika ini sebelumnya disalin di tiga tempat: pemilih kelas di antarmuka,
+ * server action, dan halaman bermain. Salinan yang berbeda membuat jenjang
+ * yang dipilih di satu tempat tidak diakui di tempat lain — dan gejalanya
+ * membingungkan, karena tampilannya menunjukkan satu jenjang sementara soalnya
+ * diambil dari jenjang yang lain.
+ *
+ * Nilai yang tidak sah dikembalikan ke `fallback`, bukan ditolak dengan galat.
+ * Pemain yang mengetik alamat aneh tetap dapat bermain, dan tidak ada masukan
+ * luar yang dapat menyimpangkan sesi.
+ */
+export function normalizeGrade(value: unknown, fallback: number): number {
+  const angka =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && value.trim() !== ""
+        ? Number(value)
+        : Number.NaN;
+
+  if (
+    Number.isInteger(angka) &&
+    angka >= JENJANG_MINIMUM &&
+    angka <= JENJANG_MAKSIMUM
+  ) {
+    return angka;
+  }
+
+  return Number.isInteger(fallback) &&
+    fallback >= JENJANG_MINIMUM &&
+    fallback <= JENJANG_MAKSIMUM
+    ? fallback
+    : 7;
+}
+
+/**
+ * Memeriksa apakah sebuah nilai adalah id mata pelajaran yang dikenal.
+ *
+ * Dipakai menyaring masukan dari luar sebelum dipakai, sehingga nilai yang
+ * tidak dikenal tidak pernah sampai ke pemilihan soal.
+ */
+export function isKnownSubjectId(value: unknown): value is SubjectId {
+  return (
+    typeof value === "string" && SUBJECTS.some((subject) => subject.id === value)
+  );
+}
+
 export function getSubjectsForGrade(grade: number): readonly Subject[] {
   return SUBJECTS.filter((subject) => isSubjectValidForGrade(subject.id, grade));
 }

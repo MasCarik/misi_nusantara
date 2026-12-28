@@ -16,9 +16,10 @@ const nextConfig: NextConfig = {
     // Turbopack runs webpack loaders (below: @tailwindcss/turbopack) in a child
     // process pool that connects over a loopback TCP socket. On Windows those
     // sockets can be refused with `EACCES`, which fails `next build` at
-    // ./src/app/globals.css. Worker threads avoid the socket entirely.
+    // ./src/app/globals.css. Force worker threads to avoid that socket even
+    // on Node.js versions where Next.js normally falls back to child processes.
     // See node_modules/next/dist/docs/app/api-reference/config/next-config-js/turbopackPluginRuntimeStrategy.md
-    turbopackPluginRuntimeStrategy: "workerThreads",
+    turbopackPluginRuntimeStrategy: "forceWorkerThreads",
   },
   turbopack: {
     rules: {
