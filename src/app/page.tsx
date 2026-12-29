@@ -175,7 +175,7 @@ export default function Home() {
                   href="/play"
                   className="btn-tactile-gold inline-flex items-center gap-2 rounded-xl bg-[#d8fa72] px-6 py-3.5 text-sm font-extrabold tracking-wide text-[#102b36] hover:bg-[#e9ff9c]"
                 >
-                  AYO, MULAI MISI!
+                  COBA GRATIS TANPA AKUN
                   <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M5 12h14M13 5l7 7-7 7" />
                   </svg>
@@ -187,6 +187,9 @@ export default function Home() {
                   Lihat peta misi
                 </Link>
               </div>
+              <p className="mt-3 text-xs font-semibold text-white/75">
+                Gratis untuk dicoba · progres tamu tersimpan di perangkatmu
+              </p>
             </div>
 
             <div className="flex min-h-64 items-center justify-center py-3 md:min-h-0 md:py-0">
