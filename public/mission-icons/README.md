@@ -1,12 +1,10 @@
 # Vektor landmark pos misi
 
-Aset SVG ini menjadi watermark budaya pada empat kartu pos di beranda. Pos 1 dan 2 memakai ilustrasi vektor khusus dengan detail arsitektur dan ikonografi yang digambar ulang untuk ukuran kartu. Pos 3 memakai ikon Tongkonan dan pos 4 memakai ikon Talawang yang diolah dengan motif aso serta garis anyaman. Warna mengikuti palet tiap kartu.
+Empat watermark budaya pada kartu pos menggunakan SVG khusus dengan warna yang diselaraskan ke palet kartu.
 
-- Pos 1 — referensi siluet Rumah Gadang: https://pixabay.com/vectors/house-indonesia-traditional-house-1295208/
-- Pos 1 — referensi arsitektur dan ukiran: https://en.wikipedia.org/wiki/Rumah_Gadang
-- Pos 2 — referensi bentuk gunungan dan pohon hayat: https://muspera.kehutanan.go.id/museum/artefak/226
-- Pos 2 — referensi detail gunungan gapuran dan satwa: https://collection.internationalfolkart.org/objects/25167/gunugan-gapuran
-- Pos 3 — ikon Tongkonan: https://iconkeep.com/icon/toraja-tongkonan-house
-- Pos 4 — dasar perisai bermotif: https://iconkeep.com/icon/tribal-shield
+- Pos 1 — Rumah Gadang: beberapa gonjong, sirap, anjuang, ukiran fasad, dan rumah panggung. Referensi: https://pixabay.com/vectors/house-indonesia-traditional-house-1295208/ dan https://en.wikipedia.org/wiki/Rumah_Gadang
+- Pos 2 — Gunungan wayang: pohon hayat, burung, satwa penjaga, dan gapura. Referensi: https://muspera.kehutanan.go.id/museum/artefak/226 dan https://collection.internationalfolkart.org/objects/25167/gunugan-gapuran
+- Pos 3 — Tongkonan: atap longa berlapis, pa'tedong, panel pasura, kolong, dan tiang tanduk. Referensi: https://iconkeep.com/icon/toraja-tongkonan-house, https://www.swisscontact.org/_Resources/Persistent/c/3/6/7/c3674e252b56968c10cf2cc3454c6437c918e8f8/Toraja_-_Guide_Book_w.pdf, dan https://www.badanbahasa.kemendikdasmen.go.id/resource/doc/files/67._Isi_dan_Sampul_Tongkonan.pdf
+- Pos 4 — Talawang Dayak: badan memanjang, anyaman rotan, dan motif aso. Referensi: https://iconkeep.com/icon/tribal-shield dan https://art.nelson-atkins.org/objects/76937/shield
 
-Iconkeep states its icons are free for personal and commercial use. Pos 1 and 2 are custom SVG artwork informed by the references above.
+Iconkeep states its icons are free for personal and commercial use. The local artwork has been substantially expanded and recolored for the mission cards.

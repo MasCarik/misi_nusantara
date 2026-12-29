@@ -1,10 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="#c84764" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M24 2.5C18.8 6.2 13.2 8.5 7.5 9.7v16.1c0 9.7 5.4 15.8 16.5 19.7 11.1-3.9 16.5-10 16.5-19.7V9.7C34.8 8.5 29.2 6.2 24 2.5Z" fill="#c84764" fill-opacity=".08" stroke-width="1.8"/>
-  <path d="M24 5.9c-4.8 3.1-9.2 4.9-13.5 5.9v13.8c0 7.8 4.2 13.1 13.5 16.7 9.3-3.6 13.5-8.9 13.5-16.7V11.8C33.2 10.8 28.8 9 24 5.9Z" stroke-width=".9"/>
-  <path d="m13 16 6 5-6 5m22-10-6 5 6 5M15 31l5-4m13 4-5-4M17 12l4 4m10-4-4 4" stroke-width="1"/>
-  <path d="M24 14c-2.7 2.3-5.3 3.3-8 3.5l3.3 4.2-2.1 3.1L24 32l6.8-7.2-2.1-3.1 3.3-4.2c-2.7-.2-5.3-1.2-8-3.5Z" fill="#c84764" fill-opacity=".12" stroke-width="1.35"/>
-  <path d="m24 17 3.7 3.2-1.5 2.3 1.8 2.3-4 4.1-4-4.1 1.8-2.3-1.5-2.3L24 17Z" stroke-width="1.05"/>
-  <circle cx="22" cy="22.6" r=".8" fill="#c84764" stroke="none"/>
-  <circle cx="26" cy="22.6" r=".8" fill="#c84764" stroke="none"/>
-  <path d="M22 25.4c1.3 1.2 2.7 1.2 4 0M24 17v11M11 27.5l4 3.1-2.4 2.6m24.4-5.7-4 3.1 2.4 2.6M24 34l-4 3 4 2.4 4-2.4-4-3Z" stroke-width="1.1"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" fill="none" stroke="#c84764" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="talawangWood" x1="80" y1="7" x2="80" y2="153" gradientUnits="userSpaceOnUse"><stop stop-color="#c84764" stop-opacity=".25"/><stop offset="1" stop-color="#c84764" stop-opacity=".07"/></linearGradient>
+    <pattern id="talawangWeave" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 0 12 12M12 0 0 12" stroke="#c84764" stroke-opacity=".3" stroke-width=".8"/></pattern>
+  </defs>
+  <!-- Papan Talawang panjang dengan ujung meruncing dan tiga garis rotan. -->
+  <path d="M80 6c-15 11-31 17-51 22v43c0 33 16 59 51 82 35-23 51-49 51-82V28C111 23 95 17 80 6Z" fill="url(#talawangWood)" stroke-width="2.5"/>
+  <path d="M80 13c-13 9-27 14-44 18v39c0 28 14 51 44 72 30-21 44-44 44-72V31C107 27 93 22 80 13Z" stroke-width="1.45"/>
+  <path d="M80 20c-11 7-23 12-36 15v34c0 24 11 44 36 63 25-19 36-39 36-63V35C103 32 91 27 80 20Z" stroke-width=".9" stroke-dasharray="2 3"/>
+  <path d="M42 42v27c0 20 10 38 29 53m47-80v27c0 20-10 38-29 53" fill="url(#talawangWeave)" stroke-width=".8"/>
+  <!-- Ikatan rotan silang dan simpul tepi. -->
+  <path d="m43 43 74 61M117 43 43 104M49 35l62 77M111 35 49 112M80 24v105" stroke-width="1.05"/>
+  <path d="m43 43 6-5 6 8-6 5-6-8Zm74 0-6-5-6 8 6 5 6-8ZM43 104l6-5 6 8-6 5-6-8Zm74 0-6-5-6 8 6 5 6-8Z" fill="#c84764" fill-opacity=".22" stroke-width="1.1"/>
+  <!-- Motif aso berpasangan dan wajah penjaga pada pusat perisai. -->
+  <path d="M80 38c-9 8-18 11-28 10l8 10-5 8 10 8-8 9 23 23 23-23-8-9 10-8-5-8 8-10c-10 1-19-2-28-10Z" fill="#c84764" fill-opacity=".13" stroke-width="1.8"/>
+  <path d="M80 46c-7 6-13 8-20 8l6 7-4 6 8 7-6 7 16 16 16-16-6-7 8-7-4-6 6-7c-7 0-13-2-20-8Z" stroke-width="1.25"/>
+  <path d="M80 50v42m-13-32 13 8 13-8M67 69l13-7 13 7m-24 9 11-7 11 7m-22 7 11-7 11 7" stroke-width="1.35"/>
+  <path d="M68 62c-8-3-14-2-20 3 5 5 11 7 18 5m28-8c8-3 14-2 20 3-5 5-11 7-18 5" fill="#c84764" fill-opacity=".1" stroke-width="1.4"/>
+  <path d="m64 64 5 4m27-4-5 4M73 78h14m-10 6h6" stroke-width="1.2"/>
+  <circle cx="73" cy="67" r="1.4" fill="#c84764" stroke="none"/><circle cx="87" cy="67" r="1.4" fill="#c84764" stroke="none"/>
+  <!-- Ukiran pucuk, matahari, dan pita geometris pada ujung bawah. -->
+  <path d="m80 15 5 8-5 8-5-8 5-8Zm-25 9 4 6-4 6-4-6 4-6Zm50 0 4 6-4 6-4-6 4-6Z" fill="#c84764" fill-opacity=".23" stroke-width="1.1"/>
+  <path d="m80 108-20 12 20 13 20-13-20-12Zm0 6 10 6-10 7-10-7 10-6Zm-17 12 17 11 17-11m-29-4-8 7 8 7m24-14 8 7-8 7" stroke-width="1.5"/>
+  <path d="M69 140h22m-16 5h10M58 31l4 4m40-4-4 4" stroke-width="1.2"/>
 </svg>
