@@ -55,21 +55,21 @@ const SOFT = 0.38;
 export function CompassRose({ size = 24, ...props }: IconProps) {
   return (
     <Icon size={size} {...props}>
-      {/* Cincin peta dan garis mata angin */}
-      <circle cx="12" cy="12" r="10" fill="none" stroke={FILL} strokeOpacity="0.32" strokeWidth="0.7" strokeDasharray="1.2 2" />
-      <circle cx="12" cy="12" r="7.4" fill="none" stroke={FILL} strokeOpacity="0.3" strokeWidth="0.7" />
+      {/* Cincin peta berlapis dengan titik arah dan garis lintang */}
+      <circle cx="12" cy="12" r="10" fill="none" stroke={FILL} strokeOpacity="0.42" strokeWidth="0.75" strokeDasharray="1.2 1.8" />
+      <circle cx="12" cy="12" r="7.65" fill="none" stroke="#f5e9bf" strokeOpacity="0.4" strokeWidth="0.75" />
       <path
         d="M4.2 4.2 9.8 9.8M19.8 4.2 14.2 9.8M19.8 19.8 14.2 14.2M4.2 19.8 9.8 14.2"
         fill="none"
         stroke={FILL}
-        strokeOpacity={SOFT}
-        strokeWidth="0.7"
+        strokeOpacity="0.48"
+        strokeWidth="0.8"
       />
-      {/* Penjuru utama */}
-      <path d="M12 1.2 14 9.8 22.8 12 14 14.1 12 22.8 9.9 14.1 1.2 12 9.9 9.8Z" fill={FILL} />
-      {/* Inti kompas */}
-      <circle cx="12" cy="12" r="2.8" fill="none" stroke={FILL} strokeWidth="1.1" />
-      <circle cx="12" cy="12" r="1.55" fill={FILL} />
+      {/* Mawar kompas empat mata dengan bidang dalam berkontras */}
+      <path d="M12 2.05 13.76 10.24 21.95 12 13.76 13.76 12 21.95 10.24 13.76 2.05 12 10.24 10.24Z" fill={FILL} />
+      <path d="m12 4.9 1.05 6.05 6.05 1.05-6.05 1.05L12 19.1l-1.05-6.05L4.9 12l6.05-1.05L12 4.9Z" fill="#173d35" />
+      <circle cx="12" cy="12" r="2.55" fill="#173d35" stroke="#fff1bd" strokeWidth="0.65" />
+      <circle cx="12" cy="12" r="1.18" fill={FILL} />
     </Icon>
   );
 }

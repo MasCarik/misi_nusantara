@@ -16,31 +16,32 @@ export function Logo({
   showWordmark?: boolean;
 }) {
   const box = {
-    sm: "h-9 w-9 rounded-xl",
-    md: "h-10 w-10 rounded-[0.9rem]",
-    lg: "h-14 w-14 rounded-[1.15rem]",
+    sm: "h-10 w-10 rounded-[0.9rem]",
+    md: "h-12 w-12 rounded-[1rem]",
+    lg: "h-16 w-16 rounded-[1.25rem]",
   }[size];
 
-  const glyph = { sm: 20, md: 22, lg: 32 }[size];
+  const glyph = { sm: 23, md: 27, lg: 36 }[size];
 
   const title = { sm: "text-sm", md: "text-[0.95rem]", lg: "text-lg" }[size];
 
   return (
     <span className="flex items-center gap-3">
       <span
-        className={`flex ${box} shrink-0 items-center justify-center border border-[#d8fa72]/40 bg-gradient-to-br from-[#163f4c] via-[#12313e] to-[#0b222d] text-[#d8fa72] shadow-[0_4px_14px_rgb(12_38_33/0.16)]`}
+        className={`relative flex ${box} shrink-0 items-center justify-center overflow-hidden border border-[#ecc267]/55 bg-[radial-gradient(circle_at_32%_22%,#27644f_0%,#123c31_50%,#08251f_100%)] text-[#ecc267] shadow-[0_6px_18px_rgb(12_38_33/0.24),inset_0_1px_0_rgb(255_255_255/0.18)]`}
       >
+        <span aria-hidden="true" className="pointer-events-none absolute inset-[3px] rounded-[inherit] border border-white/10" />
         <CompassRose size={glyph} />
       </span>
 
       {showWordmark ? (
         <span className="leading-none">
           <span
-            className={`block ${title} font-extrabold tracking-tight text-brand-950`}
+            className={`block ${title} font-black tracking-[-0.045em] text-brand-950`}
           >
             MISI NUSANTARA
           </span>
-          <span className="eyebrow mt-0.5 block text-brand-700">
+          <span className="eyebrow mt-1 block text-brand-700">
             Akademi Petualang
           </span>
         </span>

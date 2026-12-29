@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
+    "generate:brand-icons": "node scripts/generate-brand-icons.mjs",
     "generate:expedition-bank": "vite-node --config vitest.config.mts scripts/generate-expedition-bank-migration.ts"
   },
   "dependencies": {
