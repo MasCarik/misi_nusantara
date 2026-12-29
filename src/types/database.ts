@@ -1,6 +1,7 @@
 export type OrganizationStatus = "active" | "pending" | "suspended";
 export type OrganizationRole = "owner" | "admin" | "teacher" | "student";
 export type MembershipStatus = "active" | "invited" | "suspended";
+export type ConsentStatus = "pending" | "granted" | "revoked";
 export type ClassMemberRole = "teacher" | "student";
 
 export interface Database {
@@ -11,6 +12,12 @@ export interface Database {
           id: string;
           display_name: string;
           avatar_url: string | null;
+          /**
+           * Tahun lahir, hanya tahun. Null berarti tidak diketahui — dan
+           * ketidaktahuan diperlakukan sebagai "perlu persetujuan wali", bukan
+           * sebagai "boleh diproses". Lihat requiresGuardianConsent().
+           */
+          birth_year: number | null;
           created_at: string;
           updated_at: string;
         };
@@ -18,12 +25,42 @@ export interface Database {
           id: string;
           display_name: string;
           avatar_url?: string | null;
+          birth_year?: number | null;
           created_at?: string;
           updated_at?: string;
         };
         Update: {
           display_name?: string;
           avatar_url?: string | null;
+          birth_year?: number | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      guardian_consents: {
+        Row: {
+          user_id: string;
+          status: ConsentStatus;
+          guardian_email: string | null;
+          granted_at: string | null;
+          revoked_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          user_id: string;
+          status?: ConsentStatus;
+          guardian_email?: string | null;
+          granted_at?: string | null;
+          revoked_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          status?: ConsentStatus;
+          guardian_email?: string | null;
+          granted_at?: string | null;
+          revoked_at?: string | null;
           updated_at?: string;
         };
         Relationships: [];
@@ -34,7 +71,8 @@ export interface Database {
           name: string;
           slug: string;
           status: OrganizationStatus;
-          created_by: string;
+          /** Null bila akun pembuat dihapus. Lihat migrasi account_deletion_fk. */
+          created_by: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -43,7 +81,7 @@ export interface Database {
           name: string;
           slug: string;
           status?: OrganizationStatus;
-          created_by: string;
+          created_by?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -101,7 +139,8 @@ export interface Database {
           grade_level: number;
           academic_year: string;
           class_code: string;
-          created_by: string;
+          /** Null bila akun pembuat dihapus. Lihat migrasi account_deletion_fk. */
+          created_by: string | null;
           is_active: boolean;
           created_at: string;
           updated_at: string;
@@ -113,7 +152,7 @@ export interface Database {
           grade_level: number;
           academic_year: string;
           class_code: string;
-          created_by: string;
+          created_by?: string | null;
           is_active?: boolean;
           created_at?: string;
           updated_at?: string;
@@ -571,6 +610,60 @@ export interface Database {
       has_org_role_staff: {
         Args: Record<string, never>;
         Returns: boolean;
+      };
+      /**
+       * Bergabung ke kelas dengan kode dari guru. Mengembalikan jsonb berisi
+       * `status` ('joined' atau 'already_joined'), `className`, dan
+       * `organizationName`. Lihat migrasi 20261229120000_join_class_by_code.sql.
+       */
+      join_class_by_code: {
+        Args: { submitted_code: string };
+        Returns: {
+          status: string;
+          className: string;
+          organizationName: string;
+        };
+      };
+      /**
+       * Menghapus akun pemanggil beserta seluruh datanya. Tidak menerima
+       * parameter apa pun — targetnya selalu `auth.uid()`, sehingga tidak ada
+       * cara meminta penghapusan akun orang lain.
+       * Lihat migrasi 20261229160000_delete_my_account.sql.
+       */
+      delete_my_account: {
+        Args: Record<string, never>;
+        Returns: undefined;
+      };
+      /**
+       * Mencatat persetujuan wali. Batasnya: hanya dapat dipanggil pemilik akun
+       * yang terautentikasi, jadi ia belum membuktikan wali sungguh menyetujui
+       * — verifikasi email belum tersedia.
+       * Lihat migrasi 20261229130000_guardian_consent_and_birth_year.sql.
+       */
+      grant_guardian_consent: {
+        Args: { target_user: string; guardian_contact: string };
+        Returns: {
+          user_id: string;
+          status: ConsentStatus;
+          guardian_email: string | null;
+          granted_at: string | null;
+          revoked_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+      };
+      /** Menarik persetujuan wali yang sudah dicatat. */
+      revoke_guardian_consent: {
+        Args: Record<string, never>;
+        Returns: {
+          user_id: string;
+          status: ConsentStatus;
+          guardian_email: string | null;
+          granted_at: string | null;
+          revoked_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
       };
     };
     Enums: Record<string, never>;

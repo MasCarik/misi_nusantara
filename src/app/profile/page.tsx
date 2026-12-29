@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { ProfileForm } from "@/components/profile/ProfileForm";
+import { PrivacyPanel } from "@/components/profile/PrivacyPanel";
 import { requireAuth } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { SUBJECTS } from "@/lib/curriculum/framework";
 import { readProfilePreferences } from "@/lib/profile/preferences";
+import { decideConsent, fetchConsentRecord } from "@/lib/privacy/consent.server";
 
 export const metadata: Metadata = {
   title: "Profil Petualang",
@@ -16,7 +18,7 @@ export default async function ProfilePage() {
   const supabase = await createClient();
   const { data: profile } = await supabase
     .from("profiles")
-    .select("display_name, avatar_url")
+    .select("display_name, avatar_url, birth_year")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -27,6 +29,14 @@ export default async function ProfilePage() {
   const displayName =
     profile?.display_name ?? metadataName ?? user.email?.split("@")[0] ?? "Petualang";
   const preferences = readProfilePreferences(user.user_metadata);
+
+  // Keputusan consent dan catatannya dibaca terpisah: keputusan menentukan
+  // apakah pemrosesan boleh berjalan, sedangkan catatannya ditampilkan agar
+  // pengguna melihat status dan email wali yang tercatat.
+  const [decision, consentRecord] = await Promise.all([
+    decideConsent(user.id),
+    fetchConsentRecord(user.id),
+  ]);
 
   return (
     <main className="min-h-screen">
@@ -64,6 +74,16 @@ export default async function ProfilePage() {
             favoriteSubject={preferences.favoriteSubject}
             learningGoal={preferences.learningGoal}
             subjectOptions={SUBJECTS.map(({ id, name }) => ({ id, name }))}
+            birthYear={profile?.birth_year ?? null}
+          />
+        </div>
+
+        <div className="mt-6">
+          <PrivacyPanel
+            consentStatus={consentRecord?.status ?? null}
+            guardianEmail={consentRecord?.guardianEmail ?? null}
+            requiresConsent={decision.requiresConsent}
+            processingAllowed={decision.allowed}
           />
         </div>
       </div>

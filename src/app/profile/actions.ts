@@ -9,6 +9,7 @@ import {
   JENJANG_MINIMUM,
 } from "@/lib/curriculum/framework";
 import { isLearningGoal } from "@/lib/profile/preferences";
+import { currentYear } from "@/lib/privacy/consent.server";
 
 export interface ProfileActionState {
   error: string | null;
@@ -73,6 +74,7 @@ export async function updateProfileAction(
   const rawFavoriteSubject = String(formData.get("favorite_subject") ?? "");
   const favoriteSubject = rawFavoriteSubject || null;
   const rawLearningGoal = String(formData.get("learning_goal") ?? "");
+  const rawBirthYear = String(formData.get("birth_year") ?? "").trim();
 
   if (displayName.length < 2 || displayName.length > 100) {
     return {
@@ -93,6 +95,40 @@ export async function updateProfileAction(
   }
   if (!isLearningGoal(rawLearningGoal)) {
     return { error: "Pilih tujuan belajar yang tersedia.", message: null };
+  }
+
+  // ============================================================
+  // HAK KOREKSI — TAHUN LAHIR DAPAT DIPERBAIKI
+  // ============================================================
+  //
+  // Tahun lahir menentukan apakah akun ini memerlukan persetujuan wali, jadi
+  // ia justru data yang paling mungkin salah dan paling perlu dapat diperbaiki
+  // — misalnya anak yang salah mengetik tahunnya saat mendaftar dan mendapati
+  // dirinya terblokir.
+  //
+  // Mengosongkan kolom diperbolehkan dan berarti "tidak diketahui", yang
+  // diperlakukan fail-closed sebagai "perlu persetujuan". Itu lebih aman
+  // daripada memaksa anak memasukkan angka yang tidak ia ketahui.
+  let birthYear: number | null = null;
+  if (rawBirthYear !== "") {
+    if (!/^[0-9]{4}$/.test(rawBirthYear)) {
+      return {
+        error: "Tahun lahir harus 4 angka, misalnya 2012.",
+        message: null,
+      };
+    }
+
+    const parsed = Number(rawBirthYear);
+    const year = currentYear();
+
+    if (parsed < 1900 || parsed > year) {
+      return {
+        error: `Tahun lahir harus antara 1900 dan ${year}.`,
+        message: null,
+      };
+    }
+
+    birthYear = parsed;
   }
 
   let avatarUrl: string | null = null;
@@ -126,7 +162,11 @@ export async function updateProfileAction(
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
-    .update({ display_name: displayName, avatar_url: avatarUrl })
+    .update({
+      display_name: displayName,
+      avatar_url: avatarUrl,
+      birth_year: birthYear,
+    })
     .eq("id", user.id)
     .select("id")
     .maybeSingle();
