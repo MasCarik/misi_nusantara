@@ -2,17 +2,22 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import {
+  saveUploadedAvatarAction,
   updateProfileAction,
   type ProfileActionState,
 } from "@/app/profile/actions";
 import { LEARNING_GOALS, type LearningGoal } from "@/lib/profile/preferences";
 import type { SubjectId } from "@/lib/curriculum/framework";
+import { createClient as createBrowserClient } from "@/lib/supabase/client";
 
 const INITIAL_STATE: ProfileActionState = { error: null, message: null };
+const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
+const AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 
 export function ProfileForm({
+  profileId,
   displayName,
   email,
   avatarUrl,
@@ -21,6 +26,7 @@ export function ProfileForm({
   learningGoal,
   subjectOptions,
 }: {
+  profileId: string;
   displayName: string;
   email: string;
   avatarUrl: string | null;
@@ -33,6 +39,13 @@ export function ProfileForm({
     updateProfileAction,
     INITIAL_STATE
   );
+  const [avatarValue, setAvatarValue] = useState(avatarUrl ?? "");
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [selectedAvatar, setSelectedAvatar] = useState<File | null>(null);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+  const [avatarMessage, setAvatarMessage] = useState<string | null>(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const previewObjectUrl = useRef<string | null>(null);
   const initials = displayName
     .trim()
     .split(/\s+/)
@@ -53,6 +66,91 @@ export function ProfileForm({
       }
     } catch {
       safeAvatarUrl = null;
+    }
+  }
+  const visibleAvatar = avatarPreview ?? safeAvatarUrl;
+
+  useEffect(
+    () => () => {
+      if (previewObjectUrl.current) URL.revokeObjectURL(previewObjectUrl.current);
+    },
+    []
+  );
+
+  function chooseAvatar(file: File | null) {
+    setAvatarError(null);
+    setAvatarMessage(null);
+    if (previewObjectUrl.current) {
+      URL.revokeObjectURL(previewObjectUrl.current);
+      previewObjectUrl.current = null;
+    }
+    setAvatarPreview(null);
+    if (!file) {
+      setSelectedAvatar(null);
+      setAvatarPreview(null);
+      return;
+    }
+    if (!(AVATAR_TYPES as readonly string[]).includes(file.type)) {
+      setSelectedAvatar(null);
+      setAvatarError("Pilih foto JPG, PNG, atau WebP.");
+      return;
+    }
+    if (file.size > MAX_AVATAR_BYTES) {
+      setSelectedAvatar(null);
+      setAvatarError("Ukuran foto maksimal 5 MB.");
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(file);
+    previewObjectUrl.current = objectUrl;
+    setSelectedAvatar(file);
+    setAvatarPreview(objectUrl);
+  }
+
+  async function uploadAvatar() {
+    if (!selectedAvatar || uploadingAvatar || pending) return;
+    setUploadingAvatar(true);
+    setAvatarError(null);
+    setAvatarMessage(null);
+
+    try {
+      const supabase = createBrowserClient();
+      const objectPath = `${profileId}/avatar`;
+      const { error: uploadError } = await supabase.storage
+        .from("avatars")
+        .upload(objectPath, selectedAvatar, {
+          cacheControl: "0",
+          contentType: selectedAvatar.type,
+          upsert: true,
+        });
+
+      if (uploadError) {
+        setAvatarError(
+          uploadError.message.toLowerCase().includes("bucket")
+            ? "Penyimpanan foto belum disiapkan. Coba lagi nanti."
+            : "Foto belum berhasil diunggah. Periksa koneksi lalu coba lagi."
+        );
+        return;
+      }
+
+      const saved = await saveUploadedAvatarAction(objectPath);
+      if (saved.error || !saved.avatarUrl) {
+        setAvatarError(saved.error ?? "Foto belum berhasil dipasang ke profil.");
+        return;
+      }
+
+      setAvatarValue(saved.avatarUrl);
+      setAvatarPreview(saved.avatarUrl);
+      setSelectedAvatar(null);
+      if (previewObjectUrl.current) {
+        URL.revokeObjectURL(previewObjectUrl.current);
+        previewObjectUrl.current = null;
+      }
+      setAvatarMessage("Foto profil berhasil diperbarui.");
+    } catch {
+      setAvatarError("Foto belum berhasil diunggah. Periksa koneksi lalu coba lagi.");
+    } finally {
+      setUploadingAvatar(false);
     }
   }
 
@@ -78,9 +176,9 @@ export function ProfileForm({
       <section className="surface-card p-6 md:p-8" aria-labelledby="identitas">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
           <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-[1.6rem] border border-accent-300/60 bg-gradient-to-br from-brand-700 to-brand-950 text-2xl font-extrabold text-accent-200 shadow-sm">
-            {safeAvatarUrl ? (
+            {visibleAvatar ? (
               <Image
-                src={safeAvatarUrl}
+                src={visibleAvatar}
                 alt={`Foto profil ${displayName}`}
                 width={80}
                 height={80}
@@ -129,23 +227,56 @@ export function ProfileForm({
 
           <div>
             <label
-              htmlFor="avatar_url"
+              htmlFor="avatar_file"
               className="mb-2 block text-xs font-extrabold text-brand-900"
             >
-              Tautan foto profil <span className="font-medium text-sand-500">(opsional)</span>
+              Unggah foto profil
+            </label>
+            <input
+              id="avatar_file"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(event) => chooseAvatar(event.currentTarget.files?.[0] ?? null)}
+              className="block w-full cursor-pointer rounded-xl border border-brand-900/15 bg-sand-50 px-3 py-2.5 text-xs font-semibold text-brand-950 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-brand-900 file:px-3 file:py-2 file:text-xs file:font-bold file:text-white hover:file:bg-brand-800 dark:focus:bg-[#102f25]"
+            />
+            <p className="mt-1.5 text-[11px] leading-5 text-sand-500">
+              JPG, PNG, atau WebP · maksimal 5 MB. Foto langsung tampil setelah berhasil diunggah.
+            </p>
+            {selectedAvatar ? (
+              <button
+                type="button"
+                onClick={uploadAvatar}
+                disabled={uploadingAvatar || pending}
+                className="btn-tactile-emerald mt-3 inline-flex min-h-10 items-center justify-center rounded-xl bg-brand-900 px-4 py-2 text-xs font-extrabold text-white transition hover:bg-brand-800 disabled:cursor-wait disabled:opacity-60"
+              >
+                {uploadingAvatar ? "Mengunggah foto…" : "Gunakan foto ini"}
+              </button>
+            ) : null}
+            {avatarError ? (
+              <p role="alert" className="mt-2 text-xs font-semibold text-warn-700">{avatarError}</p>
+            ) : null}
+            {avatarMessage ? (
+              <p role="status" className="mt-2 text-xs font-semibold text-success-700">{avatarMessage}</p>
+            ) : null}
+            <label
+              htmlFor="avatar_url"
+              className="mb-2 mt-5 block text-xs font-bold text-brand-900"
+            >
+              Atau gunakan tautan foto HTTPS
             </label>
             <input
               id="avatar_url"
               name="avatar_url"
               type="url"
               maxLength={500}
-              defaultValue={avatarUrl ?? ""}
+              value={avatarValue}
+              onChange={(event) => {
+                setAvatarValue(event.currentTarget.value);
+                setAvatarPreview(null);
+              }}
               placeholder="https://contoh.com/foto.jpg"
               className="w-full rounded-xl border border-brand-900/15 bg-sand-50 px-4 py-3 text-sm font-medium text-brand-950 outline-none transition placeholder:text-sand-500 focus:border-brand-600 focus:bg-white focus:ring-4 focus:ring-brand-600/10 dark:focus:bg-[#102f25]"
             />
-            <p className="mt-1.5 text-[11px] leading-5 text-sand-500">
-              Gunakan tautan gambar HTTPS. Kosongkan untuk memakai inisial nama.
-            </p>
           </div>
         </div>
       </section>

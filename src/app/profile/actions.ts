@@ -15,6 +15,52 @@ export interface ProfileActionState {
   message: string | null;
 }
 
+export interface AvatarActionState {
+  error: string | null;
+  avatarUrl: string | null;
+}
+
+export async function saveUploadedAvatarAction(
+  objectPath: string
+): Promise<AvatarActionState> {
+  const user = await requireAuth("/profile");
+  const expectedPath = `${user.id}/avatar`;
+  if (objectPath !== expectedPath) {
+    return { error: "Lokasi foto profil tidak valid.", avatarUrl: null };
+  }
+
+  const supabase = await createClient();
+  const { data: files, error: listError } = await supabase.storage
+    .from("avatars")
+    .list(user.id, { search: "avatar", limit: 100 });
+  if (listError || !files?.some((file) => file.name === "avatar")) {
+    return {
+      error: "Foto belum ditemukan di penyimpanan. Coba unggah sekali lagi.",
+      avatarUrl: null,
+    };
+  }
+
+  const { data } = supabase.storage.from("avatars").getPublicUrl(expectedPath);
+  const avatarUrl = data.publicUrl;
+  const { data: profile, error } = await supabase
+    .from("profiles")
+    .update({ avatar_url: avatarUrl })
+    .eq("id", user.id)
+    .select("id")
+    .maybeSingle();
+
+  if (error || !profile) {
+    return {
+      error: "Foto berhasil diunggah, tetapi belum terpasang ke profil. Coba lagi.",
+      avatarUrl: null,
+    };
+  }
+
+  revalidatePath("/profile");
+  revalidatePath("/dashboard");
+  return { error: null, avatarUrl };
+}
+
 export async function updateProfileAction(
   _previousState: ProfileActionState,
   formData: FormData

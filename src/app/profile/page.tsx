@@ -56,6 +56,7 @@ export default async function ProfilePage() {
 
         <div className="mt-6">
           <ProfileForm
+            profileId={user.id}
             displayName={displayName}
             email={user.email ?? ""}
             avatarUrl={profile?.avatar_url ?? null}
