@@ -88,6 +88,21 @@ describe("Server Actions: tidak memercayai klien", () => {
     expect(source).not.toMatch(/acceptedAnswers:\s*\w/);
   });
 
+  it("umpan balik langsung tidak menerima teks pilihan dari klien atau membocorkan kunci", () => {
+    const source = read(ACTIONS);
+    const checkStart = source.indexOf(
+      "export async function checkAnswerAction("
+    );
+    const checkAction = source.slice(
+      checkStart,
+      source.indexOf("export async function submitSessionAction(", checkStart)
+    );
+
+    expect(checkAction).not.toContain("responseText");
+    expect(checkAction).not.toContain("findCorrectAnswerText");
+    expect(checkAction).toContain("correctAnswer: null");
+  });
+
   it("menyatakan bahwa klien tidak boleh menerima kunci", () => {
     const source = read(ACTIONS);
     expect(source).toMatch(/Klien TIDAK PERNAH menerima kunci jawaban/i);

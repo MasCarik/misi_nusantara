@@ -425,6 +425,7 @@ export interface Database {
           user_id: string;
           xp: number;
           level: number;
+          coins: number;
           streak_days: number;
           last_active_on: string | null;
           created_at: string;
@@ -434,6 +435,7 @@ export interface Database {
           user_id: string;
           xp?: number;
           level?: number;
+          coins?: number;
           streak_days?: number;
           last_active_on?: string | null;
           created_at?: string;
@@ -442,6 +444,7 @@ export interface Database {
         Update: {
           xp?: number;
           level?: number;
+          coins?: number;
           streak_days?: number;
           last_active_on?: string | null;
           updated_at?: string;
@@ -476,7 +479,22 @@ export interface Database {
         Returns: boolean;
       };
       grade_answer: {
-        Args: { target_question: string; submitted_response: string };
+        Args: {
+          target_question: string;
+          submitted_response: string;
+          target_session: string;
+        };
+        Returns: boolean;
+      };
+      record_session_attempts: {
+        Args: {
+          target_session: string;
+          submitted_attempts: unknown;
+        };
+        Returns: number;
+      };
+      complete_session: {
+        Args: { target_session: string };
         Returns: boolean;
       };
       award_session_xp: {

@@ -7,7 +7,7 @@ import {
   basePointsForDifficulty,
   buildFeedback,
   comboMultiplier,
-  isAnswerTextCorrect,
+  isAnswerCorrect,
   scoreSession,
 } from "@/lib/game/scoring";
 import {
@@ -305,8 +305,7 @@ export async function checkAnswerAction(
   questionId: string,
   response: string,
   comboCount = 0,
-  sessionId: string | null = null,
-  responseText = response
+  sessionId: string | null = null
 ): Promise<{
   isCorrect: boolean;
   feedback: string;
@@ -328,21 +327,10 @@ export async function checkAnswerAction(
     };
   }
 
-  // `findAnswerKey` mencari dari SELURUH sumber kunci — kunci lama maupun
-  // seluruh bank mata pelajaran. Memakai daftar kunci lama di sini membuat
-  // soal dari bank baru selalu dinilai salah.
-  // Cocokkan teks opsi yang benar-benar dipilih dengan bank lokal terlebih
-  // dahulu. ID opsi dapat berubah urutan antara bank lokal dan salinan DB.
-  // Soal DB yang tidak cocok dengan bank lokal tetap dinilai lewat RPC.
-  const localTextMatches = question && isAnswerTextCorrect(
-    question,
-    findAnswerKey(questionId),
-    responseText
-  );
-  const isCorrect = localTextMatches
-    ? true
-    : sessionId
-      ? await gradeAnswer(questionId, response)
+  const isCorrect = sessionId
+    ? await gradeAnswer(questionId, response, sessionId)
+    : question
+      ? isAnswerCorrect(question, findAnswerKey(questionId), response)
       : false;
 
   // Poin dihitung SERVER dan dikirim untuk ditampilkan. Klien tidak pernah
@@ -362,8 +350,8 @@ export async function checkAnswerAction(
         ? "Tepat sekali! Jawabanmu benar."
         : "Belum tepat. Coba ingat kembali materi yang dipelajari.",
     awardedPoints,
-      explanation: findBuiltInExplanation(questionId)?.explanation ?? null,
-    correctAnswer: findCorrectAnswerText(questionId),
+    explanation: null,
+    correctAnswer: null,
   };
 }
 
@@ -438,20 +426,13 @@ export async function submitSessionAction(
   if (useDatabaseGrading) {
     const gradingResults = await Promise.all(
       submitted.map(async (answer) => {
-        const localQuestion = findBuiltInQuestion(answer.questionId);
-        const displayedQuestion = pool.find((item) => item.id === answer.questionId);
-        const displayedText = displayedQuestion?.options.find(
-          (option) => option.id === answer.response
-        )?.text;
         return {
           questionId: answer.questionId,
-          isCorrect: localQuestion && displayedText !== undefined
-            ? isAnswerTextCorrect(
-                localQuestion,
-                findAnswerKey(answer.questionId),
-                displayedText
-              )
-            : await gradeAnswer(answer.questionId, answer.response),
+          isCorrect: await gradeAnswer(
+            answer.questionId,
+            answer.response,
+            sessionId ?? undefined
+          ),
         };
       })
     );
@@ -518,9 +499,12 @@ export async function submitSessionAction(
         elapsedMs: answer.elapsedMs,
       }];
     });
-    await recordAttempts(attempts);
-
-    await completeSession(sessionId);
+    if (!(await recordAttempts(attempts))) {
+      throw new Error("Jawaban sesi gagal disimpan.");
+    }
+    if (!(await completeSession(sessionId))) {
+      throw new Error("Sesi gagal diselesaikan.");
+    }
     // XP dihitung di database dari attempts yang baru dicatat — bukan dari
     // angka yang dikirim klien.
     totalXp = await awardSessionXp(sessionId);

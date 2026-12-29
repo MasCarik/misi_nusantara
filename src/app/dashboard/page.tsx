@@ -54,7 +54,7 @@ export default async function DashboardPage() {
         .eq("user_id", user.id)
         .eq("status", "active"),
       supabase
-        .from("player_stats")
+        .from("player_profiles")
         .select("xp, level, coins, streak_days")
         .eq("user_id", user.id)
         .maybeSingle(),

@@ -81,17 +81,22 @@ export async function fetchQuestionsForGrade(
  */
 export async function gradeAnswer(
   questionId: string,
-  response: string
+  response: string,
+  sessionId?: string
 ): Promise<boolean> {
+  if (!sessionId) {
+    throw new Error("Sesi diperlukan untuk menilai jawaban.");
+  }
   const supabase = await createClient();
 
   const { data, error } = await supabase.rpc("grade_answer", {
     target_question: questionId,
     submitted_response: response,
+    target_session: sessionId,
   });
 
   if (error) {
-    return false;
+    throw error;
   }
 
   return data === true;
@@ -186,25 +191,19 @@ export async function recordAttempts(
   }[]
 ): Promise<boolean> {
   if (inputs.length === 0) return true;
+  const sessionId = inputs[0]?.sessionId;
+  if (!sessionId) return false;
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return false;
-
-  const { error } = await supabase.from("attempts").insert(
-    inputs.map((input) => ({
-      session_id: input.sessionId,
-      user_id: user.id,
-      question_id: input.questionId,
-      item_index: input.itemIndex,
+  const { error } = await supabase.rpc("record_session_attempts", {
+    target_session: sessionId,
+    submitted_attempts: inputs.map((input, index) => ({
+      questionId: input.questionId,
+      itemIndex: index,
       response: input.response,
-      is_correct: input.isCorrect,
-      awarded_points: input.awardedPoints,
-      elapsed_ms: Math.max(0, Math.round(input.elapsedMs)),
-    }))
-  );
+      elapsedMs: Math.max(0, Math.round(input.elapsedMs)),
+    })),
+  });
 
   return !error;
 }
@@ -212,13 +211,11 @@ export async function recordAttempts(
 /** Menandai sesi selesai. Skor tetap tidak dapat diubah dari sini. */
 export async function completeSession(sessionId: string): Promise<boolean> {
   const supabase = await createClient();
-
-  const { error } = await supabase
-    .from("game_sessions")
-    .update({ status: "completed", completed_at: new Date().toISOString() })
-    .eq("id", sessionId);
-
-  return !error;
+  const { data, error } = await supabase.rpc("complete_session", {
+    target_session: sessionId,
+  });
+  if (error) return false;
+  return data === true;
 }
 
 /**
@@ -236,10 +233,14 @@ export async function awardSessionXp(sessionId: string): Promise<number> {
   });
 
   if (error) {
-    return 0;
+    throw error;
   }
 
-  return typeof data === "number" ? data : 0;
+  if (typeof data !== "number") {
+    throw new Error("RPC pemberian XP mengembalikan respons yang tidak valid.");
+  }
+
+  return data;
 }
 
 /** Ringkasan progres pemain. XP di sini adalah cache dari ledger. */
