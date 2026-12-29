@@ -56,7 +56,11 @@ export async function fetchQuestionsForGrade(
 
   const { data, error } = await query;
 
-  if (error || !data) {
+  if (error) {
+    console.error("Gagal mengambil soal dari database:", error);
+    return [];
+  }
+  if (!data) {
     return [];
   }
 
