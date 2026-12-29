@@ -25,12 +25,11 @@ const missions = [
     cultureIcon: <RumahGadangIcon className="h-44 w-44" />,
     title: "Misi Kilat",
     badge: "Cepat & ringan",
-    description:
-      "Pemanasan singkat untuk membangun ritme belajar dan menjaga semangat.",
+    description: "Lima soal ringan tanpa timer. Pas buat mulai petualangan!",
     surface: "bg-amber-50 border-amber-200/80 text-amber-700",
     accent: "text-amber-700",
     ring: "hover:border-amber-300",
-    cta: "Mulai Misi",
+    cta: "Mainkan 5 soal",
     icon: (
       <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
@@ -43,8 +42,7 @@ const missions = [
     cultureIcon: <GununganWayangIcon className="h-44 w-44" />,
     title: "Latihan Acak",
     badge: "Adaptif",
-    description:
-      "Asah ketajaman berpikir dengan soal pilihan acak lintas bab dan tingkat kesulitan.",
+    description: "Soalnya berubah-ubah, jadi tiap latihan terasa berbeda.",
     surface: "bg-emerald-50 border-emerald-200/80 text-emerald-700",
     accent: "text-emerald-700",
     ring: "hover:border-emerald-300",
@@ -62,8 +60,7 @@ const missions = [
     cultureIcon: <TongkonanIcon className="h-44 w-44" />,
     title: "Ujian Akademi",
     badge: "Terstruktur",
-    description:
-      "Uji kesiapan menghadapi penilaian sekolah melalui simulasi ujian berwaktu.",
+    description: "Tantang dirimu dengan 20 soal dan lihat hasil di akhir.",
     surface: "bg-sky-50 border-sky-200/80 text-sky-700",
     accent: "text-sky-700",
     ring: "hover:border-sky-300",
@@ -80,8 +77,7 @@ const missions = [
     cultureIcon: <TamengDayakIcon className="h-44 w-44" />,
     title: "Arena Duel",
     badge: "Kompetitif",
-    description:
-      "Uji strategi, kecepatan, dan ketepatanmu dalam tantangan akademik.",
+    description: "Pecahkan soal secepat dan setepat mungkin sebelum waktu habis.",
     surface: "bg-rose-50 border-rose-200/80 text-rose-700",
     accent: "text-rose-700",
     ring: "hover:border-rose-300",
@@ -144,31 +140,31 @@ export default function Home() {
               </div>
 
               <h1 className="font-display max-w-2xl text-4xl font-extrabold leading-[1.08] tracking-tight md:text-6xl">
-                <span className="hero-platinum-title">Baca petanya.</span>
+                <span className="hero-platinum-title">Belajar jadi petualangan.</span>
                 <br />
-                <span className="text-[#d8fa72]">Temukan duniamu.</span>
+                <span className="text-[#d8fa72]">Mulai dari satu misi!</span>
               </h1>
 
               <p className="mt-5 max-w-xl text-sm leading-7 text-[#e7eee5] md:text-base">
-                Satu peta untuk banyak cara belajar. Pilih wilayah, tentukan
-                tantangan, lalu lihat kemampuanmu tumbuh dari misi ke misi.
+                Jawab 5 soal, kumpulkan poin, lalu jelajahi ilmu dan cerita dari
+                seluruh Nusantara. Pilih kelasmu dan mulai kapan saja.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-4">
-                <a
-                  href="#misi"
+                <Link
+                  href="/play"
                   className="btn-tactile-gold inline-flex items-center gap-2 rounded-xl bg-[#d8fa72] px-6 py-3.5 text-sm font-extrabold tracking-wide text-[#102b36] hover:bg-[#e9ff9c]"
                 >
-                  JELAJAHI PETA MISI
+                  AYO, MULAI MISI!
                   <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M5 12h14M13 5l7 7-7 7" />
                   </svg>
-                </a>
+                </Link>
                 <Link
-                  href="/login"
+                  href="#misi"
                   className="inline-flex items-center rounded-xl border border-white/20 bg-white/8 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-white/15"
                 >
-                  Masuk ke Akun
+                  Lihat peta misi
                 </Link>
               </div>
             </div>
@@ -226,11 +222,11 @@ export default function Home() {
                 PETA PETUALANGAN
               </p>
               <h2 className="font-display mt-2 text-3xl font-extrabold tracking-tight text-emerald-950 md:text-4xl">
-                Pilih Arena Tantanganmu
+                Pilih Cara Bertualang
               </h2>
               <p className="mt-2 max-w-xl text-sm text-slate-600">
-                Empat jalur dengan tempo dan tujuan berbeda. Pilih perjalanan
-                yang cocok untukmu hari ini.
+                Mau pemanasan, latihan santai, atau uji kecepatan? Pilih yang
+                paling seru buatmu.
               </p>
             </div>
             <span className="rounded-full border border-emerald-200 bg-emerald-50 px-4 py-1.5 text-xs font-extrabold tracking-wide text-emerald-800">

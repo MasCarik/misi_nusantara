@@ -45,7 +45,7 @@ const MODES: {
   {
     id: "quick_mission",
     title: "Misi Kilat",
-    description: "Pemanasan singkat untuk mengasah ingatan.",
+    description: "Pemanasan 5 soal tanpa diburu waktu.",
     Icon: IconFlash,
     tone: "bg-accent-100 text-accent-700",
     meta: "5 soal · tanpa batas waktu",
@@ -53,7 +53,7 @@ const MODES: {
   {
     id: "random_practice",
     title: "Latihan Acak",
-    description: "Kesulitan menyesuaikan kemampuanmu secara otomatis.",
+    description: "Soalnya berubah-ubah dan menyesuaikan kemampuanmu.",
     Icon: IconPath,
     tone: "bg-brand-100 text-brand-700",
     meta: "10 soal · adaptif",
@@ -61,7 +61,7 @@ const MODES: {
   {
     id: "academy_exam",
     title: "Ujian Akademi",
-    description: "Umpan balik diberikan setelah seluruh soal selesai.",
+    description: "20 soal untuk menguji fokus dan kesiapanmu.",
     Icon: IconTemple,
     tone: "bg-sky-100 text-sky-700",
     meta: "20 soal · 120 detik/soal",
@@ -69,7 +69,7 @@ const MODES: {
   {
     id: "duel_arena",
     title: "Arena Duel",
-    description: "Adu ketepatan di bawah tekanan waktu.",
+    description: "Berpacu dengan waktu dan kumpulkan poin setinggi mungkin.",
     Icon: IconDuel,
     tone: "bg-rose-100 text-rose-700",
     meta: "10 soal · 30 detik/soal",
@@ -339,14 +339,56 @@ export function GameClient({
     return (
       <div>
         <div className="max-w-2xl">
-          <p className="eyebrow text-brand-700">Rute Belajar</p>
+          <p className="eyebrow text-brand-700">PETA MISIMU</p>
           <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-brand-950 md:text-5xl">
-            Tentukan jalurmu
+            Siap berpetualang?
           </h1>
           <p className="mt-4 text-sm leading-7 text-sand-600">
-            Materi disesuaikan dengan jenjang kelas {grade}. Setiap jawaban
-            dinilai di server, jadi hasilmu selalu jujur.
+            Pilih kelasmu, tentukan pelajaran, lalu mulai misi pertamamu.
           </p>
+        </div>
+
+        {/* Kelas tetap terbuka untuk seluruh jenjang yang didukung. */}
+        <div className="mt-7">
+          <p className="text-2xs font-extrabold uppercase tracking-wider text-sand-600">
+            Pilih kelasmu
+          </p>
+          <div
+            role="radiogroup"
+            aria-label="Pilih jenjang kelas"
+            className="mt-3 flex flex-wrap gap-2"
+          >
+            {Array.from(
+              { length: JENJANG_MAKSIMUM - JENJANG_MINIMUM + 1 },
+              (_, i) => JENJANG_MINIMUM + i
+            ).map((option) => {
+              const dipilih = option === grade;
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  role="radio"
+                  aria-checked={dipilih}
+                  disabled={isPending}
+                  onClick={() => {
+                    setGrade(option);
+                    setSubjectId(undefined);
+                    document.cookie = `misi-nusantara-grade=${option}; Path=/; Max-Age=31536000; SameSite=Lax`;
+                    window.dispatchEvent(
+                      new CustomEvent("mission-grade-change", { detail: option })
+                    );
+                  }}
+                    className={`min-h-11 rounded-full border px-4 py-2.5 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 ${
+                    dipilih
+                        ? "border-brand-900 bg-brand-900 text-white shadow-[0_3px_10px_rgb(12_38_33/0.16)]"
+                        : "border-brand-900/12 bg-white/80 text-brand-900 hover:border-brand-600/40 hover:bg-white dark:border-emerald-100/15 dark:bg-[#102f25] dark:text-[#f4f0e2] dark:hover:border-accent-300/40 dark:hover:bg-[#184332]"
+                  }`}
+                >
+                  Kelas {option}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* ============================================================
@@ -363,7 +405,7 @@ export function GameClient({
         {subjects.length > 1 ? (
           <div className="mt-7">
             <p className="text-2xs font-extrabold uppercase tracking-wider text-sand-600">
-              Mata pelajaran
+              Mau belajar apa?
             </p>
             <div
               role="radiogroup"
@@ -405,63 +447,48 @@ export function GameClient({
             </div>
             <p className="mt-3 text-xs font-semibold leading-6 text-brand-700">
               {subjectId
-                ? "Latihan akan memakai mata pelajaran ini saja. Ketuk sekali lagi untuk membatalkan."
-                : "Semua mata pelajaran digabung. Pilih satu bila ingin fokus."}
+                ? "Kamu memilih pelajaran ini. Ketuk lagi kalau mau belajar semuanya."
+                : "Pilih satu pelajaran atau mainkan soal dari semua pelajaran."}
             </p>
           </div>
         ) : null}
 
-        {/* PEMILIH JENJANG.
-            Pemain bebas memilih jenjang mana pun yang SAMA ATAU LEBIH RENDAH
-            daripada jenjangnya, supaya dapat mengulang dasar yang belum kuat.
-            Jenjang di atasnya sengaja tidak ditawarkan, dan server menegakkan
-            aturan yang sama. */}
-        <div className="mt-7">
-          <p className="text-2xs font-extrabold uppercase tracking-wider text-sand-600">
-            Mulai dari jenjang
-          </p>
-          <div
-            role="radiogroup"
-            aria-label="Pilih jenjang kelas"
-            className="mt-3 flex flex-wrap gap-2"
-          >
-            {Array.from(
-              { length: JENJANG_MAKSIMUM - JENJANG_MINIMUM + 1 },
-              (_, i) => JENJANG_MINIMUM + i
-            ).map((option) => {
-              const dipilih = option === grade;
-              return (
-                <button
-                  key={option}
-                  type="button"
-                  role="radio"
-                  aria-checked={dipilih}
-                  disabled={isPending}
-                  onClick={() => {
-                    setGrade(option);
-                    setSubjectId(undefined);
-                    document.cookie = `misi-nusantara-grade=${option}; Path=/; Max-Age=31536000; SameSite=Lax`;
-                    window.dispatchEvent(
-                      new CustomEvent("mission-grade-change", { detail: option })
-                    );
-                  }}
-                    className={`min-h-11 rounded-full border px-4 py-2.5 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 ${
-                    dipilih
-                        ? "border-brand-900 bg-brand-900 text-white shadow-[0_3px_10px_rgb(12_38_33/0.16)]"
-                        : "border-brand-900/12 bg-white/80 text-brand-900 hover:border-brand-600/40 hover:bg-white dark:border-emerald-100/15 dark:bg-[#102f25] dark:text-[#f4f0e2] dark:hover:border-accent-300/40 dark:hover:bg-[#184332]"
-                  }`}
-                >
-                  Kelas {option}
-                </button>
-              );
-            })}
+        <section className="relative mt-8 overflow-hidden rounded-[1.75rem] border border-[#d8fa72]/35 bg-gradient-to-br from-[#123642] via-[#17495a] to-[#216373] p-6 text-white shadow-[0_18px_46px_rgba(16,43,54,0.2)] md:p-8">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-16 h-52 w-52 rounded-full border-[22px] border-white/[0.06]" />
+          <div className="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-4">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#d8fa72] text-[#102b36] shadow-lg shadow-black/10">
+                <IconFlash size={27} />
+              </span>
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#d8fa72]">
+                  Misi paling gampang buat mulai
+                </p>
+                <h2 className="font-display mt-1 text-2xl font-extrabold tracking-tight md:text-3xl">
+                  Misi Kilat
+                </h2>
+                <p className="mt-2 max-w-xl text-sm leading-6 text-white/80">
+                  Jawab 5 soal tanpa timer, kumpulkan poin, dan lihat hasilmu.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              disabled={isPending}
+              onClick={() => begin("quick_mission")}
+              className="btn-tactile-gold inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#d8fa72] px-5 py-3 text-sm font-black text-[#102b36] transition hover:bg-[#e9ff9c] disabled:cursor-wait disabled:opacity-70"
+            >
+              {isPending ? "Menyiapkan misi…" : "Ayo mulai!"}
+              {isPending ? null : <IconArrowRight size={17} />}
+            </button>
           </div>
-          {grade !== initialGrade ? (
-            <p className="mt-3 text-xs font-semibold leading-6 text-brand-700">
-              Kamu mengulang materi kelas {grade}. Ini pilihan yang bagus —
-              dasar yang kuat membuat jenjang berikutnya jauh lebih mudah.
-            </p>
-          ) : null}
+        </section>
+
+        <div className="mt-9">
+          <p className="eyebrow text-brand-700">PILIHAN TANTANGAN LAIN</p>
+          <h2 className="font-display mt-2 text-2xl font-extrabold tracking-tight text-brand-950 md:text-3xl">
+            Mau coba yang berbeda?
+          </h2>
         </div>
 
         {isEphemeral ? (
@@ -481,7 +508,7 @@ export function GameClient({
         ) : null}
 
         <div className="mt-8 grid gap-5 sm:grid-cols-2">
-          {MODES.map((mode) => (
+          {MODES.filter((mode) => mode.id !== "quick_mission").map((mode) => (
             <button
               key={mode.id}
               type="button"
