@@ -176,7 +176,8 @@ export function ExpeditionJourney() {
 
   return (
     <section
-      className="relative min-w-0 overflow-hidden rounded-[1.5rem] border border-white/15 bg-[#0e3440]/80 p-4 text-white shadow-inner md:p-5"
+      id="jalur-ekspedisi"
+      className="relative mt-7 min-w-0 overflow-hidden rounded-[1.75rem] border border-white/15 bg-[#0e3440]/85 p-5 text-white shadow-xl shadow-slate-950/15 md:mt-9 md:rounded-[2rem] md:p-7"
       aria-labelledby="expedition-journey-title"
     >
       <div
@@ -208,7 +209,7 @@ export function ExpeditionJourney() {
         </div>
       </div>
 
-      <div className="relative mt-4 aspect-[1200/440] min-h-36 overflow-hidden rounded-[1.25rem] border border-white/10 bg-[#123d49] md:mt-5 md:min-h-0">
+      <div className="relative mt-4 aspect-[1200/380] min-h-40 overflow-hidden rounded-[1.25rem] border border-white/10 bg-[#123d49] md:mt-5 md:min-h-0">
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-center bg-no-repeat opacity-75"
@@ -295,12 +296,12 @@ export function ExpeditionJourney() {
         </p>
       ) : null}
       <p className="relative z-10 mt-2 text-[11px] leading-5 text-white/60">
-        Pos adalah pilihan representatif, bukan daftar seluruh kabupaten/kota;
-        garis peta hanya ilustrasi perjalanan antarpulau.
+        24 pos pilihan mewakili perjalanan antarpulau dari Sabang hingga Merauke.
       </p>
 
-      {nextStop ? (
-        <div className="relative z-10 mt-5 flex flex-col gap-4 rounded-2xl border border-[#d8fa72]/25 bg-white/[0.06] p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="relative z-10 mt-5 grid gap-4 lg:grid-cols-[minmax(240px,0.85fr)_minmax(0,1.15fr)]">
+        {nextStop ? (
+        <div className="flex min-h-full flex-col justify-between gap-4 rounded-2xl border border-[#d8fa72]/25 bg-white/[0.06] p-4 sm:flex-row sm:items-center lg:flex-col lg:items-stretch">
           <div>
             <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#d8fa72]">
               Pos berikutnya · {nextStop.chapterName}
@@ -314,13 +315,13 @@ export function ExpeditionJourney() {
           </div>
           <Link
             href={`/play?ekspedisi=${nextStop.id}`}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-[#d8fa72] px-4 py-2.5 text-xs font-black text-[#102b36] transition hover:bg-[#e9ff9c]"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-[#d8fa72] px-4 py-2.5 text-xs font-black text-[#102b36] transition hover:bg-[#e9ff9c] lg:self-start"
           >
             Mulai misi pos
           </Link>
         </div>
       ) : (
-        <div className="relative z-10 mt-5 rounded-2xl border border-[#d8fa72]/25 bg-white/[0.06] p-4">
+        <div className="rounded-2xl border border-[#d8fa72]/25 bg-white/[0.06] p-4">
           <p className="text-sm font-extrabold text-[#d8fa72]">
             Ekspedisi selesai!
           </p>
@@ -330,13 +331,13 @@ export function ExpeditionJourney() {
         </div>
       )}
 
-      <div className="relative z-10 mt-4 space-y-2">
+      <div className="grid content-start gap-2 sm:grid-cols-2">
         {EXPEDITION_CHAPTERS.map((chapter) => (
           <details
             key={chapter.id}
-            className="rounded-xl border border-white/10 bg-white/[0.035]"
+            className="rounded-xl border border-white/10 bg-white/[0.035] open:bg-white/[0.06]"
           >
-            <summary className="cursor-pointer px-4 py-3 text-xs font-extrabold text-white marker:text-[#d8fa72]">
+            <summary className="cursor-pointer px-3.5 py-3 text-xs font-extrabold text-white marker:text-[#d8fa72]">
               Bab {chapter.order} · {chapter.name}
               <span className="ml-2 font-semibold text-white/55">
                 ({chapter.stops.length} pos)
@@ -371,6 +372,7 @@ export function ExpeditionJourney() {
             </ol>
           </details>
         ))}
+      </div>
       </div>
 
       <div
