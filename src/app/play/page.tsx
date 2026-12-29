@@ -2,13 +2,19 @@
 import { AppHeader } from "@/components/layout/AppHeader";
 import { cookies } from "next/headers";
 import { GameClient } from "@/components/game/GameClient";
+import { ActiveGradeBadge } from "@/components/game/ActiveGradeBadge";
 import {
   ArchipelagoMapBackdrop,
   LevelShieldIcon,
 } from "@/components/ui/GameOrnaments";
 import { getAuthUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
-import { isKnownSubjectId, normalizeGrade } from "@/lib/curriculum/framework";
+import {
+  isKnownSubjectId,
+  JENJANG_MAKSIMUM,
+  JENJANG_MINIMUM,
+  normalizeGrade,
+} from "@/lib/curriculum/framework";
 import { getPlayableSubjects } from "@/lib/game/subject-options.server";
 
 export const metadata: Metadata = {
@@ -79,7 +85,13 @@ export default async function PlayPage({
   );
   grade = normalizeGrade(params.kelas, savedGrade);
 
-  const subjects = getPlayableSubjects(grade);
+  const subjectsByGrade = Object.fromEntries(
+    Array.from(
+      { length: JENJANG_MAKSIMUM - JENJANG_MINIMUM + 1 },
+      (_, index) => JENJANG_MINIMUM + index
+    ).map((option) => [option, getPlayableSubjects(option)])
+  );
+  const subjects = subjectsByGrade[grade] ?? [];
 
   // Mapel dari alamat halaman hanya dipakai bila memang dapat dimainkan pada
   // jenjang ini. Bila tidak, pemain memilih sendiri di halaman bermain.
@@ -103,7 +115,7 @@ export default async function PlayPage({
             <div>
               <div className="inline-flex items-center gap-2 rounded-full border border-amber-200/25 bg-amber-100/10 px-3 py-1 text-[11px] font-bold tracking-[0.14em] text-amber-100">
                 <span className="h-1.5 w-1.5 rounded-full bg-amber-300" />
-                PETA AKTIF &bull; KELAS {grade}
+                <ActiveGradeBadge initialGrade={grade} />
               </div>
               <h1 className="font-display mt-2.5 text-2xl font-extrabold tracking-tight md:text-3xl">
                 Rancang Perjalananmu
@@ -131,7 +143,7 @@ export default async function PlayPage({
 
         <GameClient
           initialGrade={grade}
-          subjects={subjects}
+          subjectsByGrade={subjectsByGrade}
           initialSubjectId={initialSubjectId}
         />
       </div>

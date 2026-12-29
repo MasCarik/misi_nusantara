@@ -94,17 +94,18 @@ interface Answer {
  */
 export function GameClient({
   initialGrade,
-  subjects,
+  subjectsByGrade,
   initialSubjectId,
 }: {
   initialGrade: number;
-  /** Mata pelajaran yang benar-benar dapat dimainkan pada jenjang awal. */
-  subjects: readonly SubjectOption[];
+  /** Mata pelajaran yang benar-benar tersedia pada setiap jenjang. */
+  subjectsByGrade: Readonly<Record<number, readonly SubjectOption[]>>;
   /** Mapel yang diminta lewat alamat halaman, bila memang dapat dimainkan. */
   initialSubjectId?: string;
 }) {
   const [phase, setPhase] = useState<Phase>("choose");
   const [grade, setGrade] = useState(initialGrade);
+  const subjects = subjectsByGrade[grade] ?? [];
   /**
    * Mata pelajaran yang dipilih pemain.
    *
@@ -438,7 +439,11 @@ export function GameClient({
                   disabled={isPending}
                   onClick={() => {
                     setGrade(option);
+                    setSubjectId(undefined);
                     document.cookie = `misi-nusantara-grade=${option}; Path=/; Max-Age=31536000; SameSite=Lax`;
+                    window.dispatchEvent(
+                      new CustomEvent("mission-grade-change", { detail: option })
+                    );
                   }}
                     className={`min-h-11 rounded-full border px-4 py-2.5 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 ${
                     dipilih
