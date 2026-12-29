@@ -97,14 +97,14 @@ export default async function PlayPage({
             <div>
               <div className="inline-flex items-center gap-2 rounded-full border border-amber-200/25 bg-amber-100/10 px-3 py-1 text-[11px] font-bold tracking-[0.14em] text-amber-100">
                 <span className="h-1.5 w-1.5 rounded-full bg-amber-300" />
-                RUANG EKSPEDISI &bull; KELAS {grade}
+                PETA AKTIF &bull; KELAS {grade}
               </div>
               <h1 className="font-display mt-2.5 text-2xl font-extrabold tracking-tight md:text-3xl">
-                Peta Misi Petualang
+                Rancang Perjalananmu
               </h1>
               <p className="mt-1 text-xs text-[#e7eee5] md:text-sm">
-                Bebas pilih jenjang kelas 4–9, mode, dan mata pelajaran untuk
-                memulai ekspedisi belajarmu.
+                Pilih jenjang, mata pelajaran, dan jalur tantangan yang ingin
+                kamu tempuh. Semua kelas 4–9 tersedia.
               </p>
             </div>
             <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/8 px-4 py-2.5">

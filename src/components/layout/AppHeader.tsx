@@ -27,13 +27,13 @@ export function AppHeader({
     <header
       className={
         isFloat
-          ? "sticky top-0 z-30 border-b border-slate-300/45 bg-[#fbf9f3]/88 shadow-[0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-2xl"
+          ? "sticky top-0 z-30 border-b border-slate-300/45 bg-background/88 shadow-[0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-2xl"
           : isFocus
             ? "sticky top-0 z-30 border-b border-slate-300/40 bg-surface/95 shadow-[0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-2xl"
             : "sticky top-0 z-30 border-b border-slate-300/40 bg-surface/90 shadow-[0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-2xl"
       }
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3.5">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3">
         <Link
           href="/"
           className="group rounded-xl transition-opacity hover:opacity-85"
@@ -48,11 +48,12 @@ export function AppHeader({
         {showNav && !isFocus ? (
           <nav
             aria-label="Navigasi utama"
-            className="hidden items-center gap-1 rounded-full border border-brand-900/8 bg-white/70 p-1 text-sm font-semibold text-sand-700 shadow-sm md:flex"
+            className="primary-navigation hidden items-center gap-1 rounded-2xl border border-brand-900/10 bg-white/75 p-1 text-xs font-bold text-sand-700 shadow-sm md:flex"
           >
             <NavLink href="/">Beranda</NavLink>
             <NavLink href="/play">Peta Misi</NavLink>
             <NavLink href="/dashboard">Dasbor</NavLink>
+            <NavLink href="/profile">Profil</NavLink>
           </nav>
         ) : null}
 
@@ -72,9 +73,9 @@ export function AppHeader({
           ) : (
             <Link
               href="/play"
-              className="shrink-0 rounded-xl border border-white/10 bg-gradient-to-b from-brand-800 to-brand-950 px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_5px_14px_rgb(12_38_33/0.2),inset_0_1px_0_rgb(255_255_255/0.14)] transition hover:-translate-y-0.5 hover:from-brand-700 hover:to-brand-900 hover:shadow-[0_8px_20px_rgb(12_38_33/0.22)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+              className="shrink-0 rounded-xl border border-white/10 bg-gradient-to-b from-brand-800 to-brand-950 px-4 py-2.5 text-[11px] font-extrabold tracking-wide text-white shadow-[0_5px_14px_rgb(12_38_33/0.2),inset_0_1px_0_rgb(255_255_255/0.14)] transition hover:-translate-y-0.5 hover:from-brand-700 hover:to-brand-900 hover:shadow-[0_8px_20px_rgb(12_38_33/0.22)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
             >
-              JELAJAHI MISI
+              BUKA PETA
             </Link>
           )}
         </div>
@@ -87,6 +88,7 @@ export function AppHeader({
           <MobileNavLink href="/">Beranda</MobileNavLink>
           <MobileNavLink href="/play">Peta Misi</MobileNavLink>
           <MobileNavLink href="/dashboard">Dasbor</MobileNavLink>
+          <MobileNavLink href="/profile">Profil</MobileNavLink>
         </nav>
       ) : null}
     </header>
@@ -103,7 +105,7 @@ function NavLink({
   return (
     <Link
       href={href}
-      className="rounded-full px-4 py-2 transition hover:bg-brand-50 hover:text-brand-900"
+      className="rounded-xl px-3.5 py-2.5 transition hover:bg-brand-50 hover:text-brand-900"
     >
       {children}
     </Link>

@@ -338,9 +338,9 @@ export function GameClient({
     return (
       <div>
         <div className="max-w-2xl">
-          <p className="eyebrow text-brand-700">Peta Petualangan</p>
+          <p className="eyebrow text-brand-700">Rute Belajar</p>
           <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-brand-950 md:text-5xl">
-            Pilih Misimu
+            Tentukan jalurmu
           </h1>
           <p className="mt-4 text-sm leading-7 text-sand-600">
             Materi disesuaikan dengan jenjang kelas {grade}. Setiap jawaban

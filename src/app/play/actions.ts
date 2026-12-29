@@ -7,7 +7,6 @@ import {
   basePointsForDifficulty,
   buildFeedback,
   comboMultiplier,
-  isAnswerCorrect,
   isAnswerTextCorrect,
   scoreSession,
 } from "@/lib/game/scoring";

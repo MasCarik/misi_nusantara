@@ -136,7 +136,7 @@ export default function Home() {
               <div className="mb-5 flex flex-wrap items-center gap-2.5">
                 <span className="inline-flex items-center gap-2 rounded-full border border-slate-100/25 bg-gradient-to-r from-white/10 to-white/5 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.14em] text-slate-100 shadow-[inset_0_1px_0_rgb(255_255_255/0.13)]">
                   <span className="h-1.5 w-1.5 rounded-full bg-slate-200 shadow-[0_0_10px_rgb(226_232_240/0.85)]" />
-                  ATLAS BELAJAR NUSANTARA
+                  JURNAL EKSPEDISI · EDISI NUSANTARA
                 </span>
                 <span className="inline-flex items-center rounded-full border border-white/15 bg-white/8 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-white/85">
                   KELAS 4–9
@@ -144,23 +144,22 @@ export default function Home() {
               </div>
 
               <h1 className="font-display max-w-2xl text-4xl font-extrabold leading-[1.08] tracking-tight md:text-6xl">
-                <span className="hero-platinum-title">Jelajahi Ilmu.</span>
+                <span className="hero-platinum-title">Baca petanya.</span>
                 <br />
-                <span className="text-amber-300">Taklukkan Tantangan!</span>
+                <span className="text-[#d8fa72]">Temukan duniamu.</span>
               </h1>
 
               <p className="mt-5 max-w-xl text-sm leading-7 text-[#e7eee5] md:text-base">
-                Ubah belajar menjadi petualangan seru di kepulauan pengetahuan.
-                Selesaikan misi harian, naikkan level, dan bertanding sehat
-                bersama teman sekolahmu.
+                Satu peta untuk banyak cara belajar. Pilih wilayah, tentukan
+                tantangan, lalu lihat kemampuanmu tumbuh dari misi ke misi.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <a
                   href="#misi"
-                  className="btn-tactile-gold inline-flex items-center gap-2 rounded-xl bg-[#e5bd69] px-6 py-3.5 text-sm font-extrabold tracking-wide text-[#14271e] hover:bg-[#f0d28a]"
+                  className="btn-tactile-gold inline-flex items-center gap-2 rounded-xl bg-[#d8fa72] px-6 py-3.5 text-sm font-extrabold tracking-wide text-[#102b36] hover:bg-[#e9ff9c]"
                 >
-                  MULAI PETUALANGAN
+                  JELAJAHI PETA MISI
                   <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M5 12h14M13 5l7 7-7 7" />
                   </svg>
@@ -230,8 +229,8 @@ export default function Home() {
                 Pilih Arena Tantanganmu
               </h2>
               <p className="mt-2 max-w-xl text-sm text-slate-600">
-                Empat mode permainan edukasi yang dirancang untuk melatih
-                kecepatan, ketelitian, dan kerja sama.
+                Empat jalur dengan tempo dan tujuan berbeda. Pilih perjalanan
+                yang cocok untukmu hari ini.
               </p>
             </div>
             <span className="rounded-full border border-emerald-200 bg-emerald-50 px-4 py-1.5 text-xs font-extrabold tracking-wide text-emerald-800">
@@ -239,7 +238,7 @@ export default function Home() {
             </span>
           </div>
 
-          <div className="relative overflow-hidden rounded-[2rem] border border-[#6e795e]/15 bg-[#f0ecdf] p-5 shadow-inner dark:border-emerald-300/10 dark:bg-[#0b231c]/75 md:p-7">
+          <div className="relative overflow-hidden rounded-[1.5rem] border border-brand-900/12 bg-[#e5e9e4] p-5 shadow-inner dark:border-brand-200/10 dark:bg-[#10232b] md:p-7">
             <AdventureMapCanvas />
             <div className="relative z-10 grid gap-5 sm:grid-cols-2">
             {missions.map((mission) => (

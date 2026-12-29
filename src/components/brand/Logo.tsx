@@ -28,7 +28,7 @@ export function Logo({
   return (
     <span className="flex items-center gap-3">
       <span
-        className={`flex ${box} shrink-0 items-center justify-center border border-accent-300/30 bg-gradient-to-b from-[#2b735b] via-[#14513f] to-[#09382c] text-[#f5ce70] shadow-[0_4px_14px_rgb(12_38_33/0.16)]`}
+        className={`flex ${box} shrink-0 items-center justify-center border border-[#d8fa72]/40 bg-gradient-to-br from-[#163f4c] via-[#12313e] to-[#0b222d] text-[#d8fa72] shadow-[0_4px_14px_rgb(12_38_33/0.16)]`}
       >
         <CompassRose size={glyph} />
       </span>

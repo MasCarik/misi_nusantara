@@ -104,7 +104,7 @@ export default async function DashboardPage() {
 
   return (
     <main className="min-h-screen">
-      <AppHeader showNav={false} />
+      <AppHeader />
 
       <div className="mx-auto max-w-6xl px-5 py-8 md:py-12">
         {/* ---------- SAMBUTAN ---------- */}
@@ -117,7 +117,7 @@ export default async function DashboardPage() {
 
           <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div>
-              <p className="eyebrow text-amber-200">RUANG PETUALANG</p>
+              <p className="eyebrow text-amber-200">CATATAN PERJALANAN</p>
               <h1 className="mt-2 text-3xl font-extrabold tracking-tight md:text-4xl">
                 {displayName}
               </h1>

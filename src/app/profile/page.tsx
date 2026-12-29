@@ -27,7 +27,7 @@ export default async function ProfilePage() {
 
   return (
     <main className="min-h-screen">
-      <AppHeader showNav={false} />
+      <AppHeader />
 
       <div className="mx-auto max-w-4xl px-5 py-8 md:py-12">
         <Link
@@ -41,7 +41,7 @@ export default async function ProfilePage() {
         <section className="bg-atlas-glow relative mt-5 overflow-hidden rounded-[var(--radius-panel)] border border-[#d9ad55]/20 px-7 py-8 text-white shadow-xl shadow-emerald-950/15 md:px-10 md:py-10">
           <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-16 h-48 w-48 rounded-full border-[24px] border-amber-200/6" />
           <div className="relative">
-            <p className="eyebrow text-amber-200">Ruang pribadi</p>
+            <p className="eyebrow text-amber-200">JURNAL PRIBADI</p>
             <h1 className="mt-2 text-3xl font-extrabold tracking-tight md:text-4xl">
               Profil Petualang
             </h1>
