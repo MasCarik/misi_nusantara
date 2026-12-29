@@ -3,6 +3,14 @@
 
 begin;
 
+insert into public.subjects (id, name, phases, is_integrated_sd) values
+  ('ipas', 'Ilmu Pengetahuan Alam dan Sosial (IPAS)', array['B', 'C']::text[], true),
+  ('ips', 'Ilmu Pengetahuan Sosial (IPS)', array['D', 'E', 'F']::text[], false)
+on conflict (id) do update
+  set name = excluded.name,
+      phases = excluded.phases,
+      is_integrated_sd = excluded.is_integrated_sd;
+
 insert into public.topics (subject_id, name, description, grade_level) values
   ('ipas', 'Ekspedisi Nusantara - Kelas 4', 'Geografi, sejarah, lingkungan, dan budaya pada perjalanan Sabang-Merauke.', 4),
   ('ipas', 'Ekspedisi Nusantara - Kelas 5', 'Geografi, sejarah, lingkungan, dan budaya pada perjalanan Sabang-Merauke.', 5),

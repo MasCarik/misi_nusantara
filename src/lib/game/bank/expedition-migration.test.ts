@@ -6,7 +6,7 @@ import { EXPEDITION_BANK_ENTRIES } from "./expedition.server";
 const MIGRATION = readFileSync(
   join(
     process.cwd(),
-    "supabase/migrations/202612290003_expedition_question_bank.sql"
+    "supabase/migrations/20261229081512_expedition_question_bank.sql"
   ),
   "utf8"
 );
@@ -16,6 +16,18 @@ function rowIds(section: string, pattern: RegExp): string[] {
 }
 
 describe("seed bank ekspedisi", () => {
+  it("menyediakan mata pelajaran yang dibutuhkan sebelum topik ekspedisi", () => {
+    expect(MIGRATION.indexOf("insert into public.subjects")).toBeLessThan(
+      MIGRATION.indexOf("insert into public.topics")
+    );
+    expect(MIGRATION).toContain(
+      "('ipas', 'Ilmu Pengetahuan Alam dan Sosial (IPAS)'"
+    );
+    expect(MIGRATION).toContain(
+      "('ips', 'Ilmu Pengetahuan Sosial (IPS)'"
+    );
+  });
+
   it("menyimpan tepat bank soal dan kunci yang dipakai fallback lokal", () => {
     const questionSection = MIGRATION.split("insert into public.questions")[1]
       ?.split("on conflict")[0];

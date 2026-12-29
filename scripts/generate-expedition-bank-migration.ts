@@ -9,10 +9,15 @@ const migrationPath = join(
   process.cwd(),
   "supabase",
   "migrations",
-  "202612290003_expedition_question_bank.sql"
+  "20261229081512_expedition_question_bank.sql"
 );
 const sql = (value: string) => `'${value.replace(/'/g, "''")}'`;
 const json = (value: unknown) => `${sql(JSON.stringify(value))}::jsonb`;
+
+const subjects = [
+  "  ('ipas', 'Ilmu Pengetahuan Alam dan Sosial (IPAS)', array['B', 'C']::text[], true)",
+  "  ('ips', 'Ilmu Pengetahuan Sosial (IPS)', array['D', 'E', 'F']::text[], false)",
+].join(",\n");
 
 const topics = EXPEDITION_OBJECTIVES.map((objective) => {
   const topicName = `Ekspedisi Nusantara - Kelas ${objective.grade}`;
@@ -43,6 +48,13 @@ const migration = `-- Dedicated, location-specific expedition bank.
 -- Generated from src/lib/game/bank/expedition.server.ts.
 
 begin;
+
+insert into public.subjects (id, name, phases, is_integrated_sd) values
+${subjects}
+on conflict (id) do update
+  set name = excluded.name,
+      phases = excluded.phases,
+      is_integrated_sd = excluded.is_integrated_sd;
 
 insert into public.topics (subject_id, name, description, grade_level) values
 ${topics}

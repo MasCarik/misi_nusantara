@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 const MIGRATION = readFileSync(
   join(
     process.cwd(),
-    "supabase/migrations/202612290002_place_based_expedition.sql"
+    "supabase/migrations/20261229080234_place_based_expedition.sql"
   ),
   "utf8"
 );
