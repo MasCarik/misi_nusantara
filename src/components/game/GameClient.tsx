@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  useTransition,
+} from "react";
 import Link from "next/link";
 import {
   startSessionAction,
@@ -35,6 +42,12 @@ import { TrophyCrestIcon } from "@/components/ui/GameOrnaments";
 import type { SubjectOption } from "@/lib/game/types";
 import { publishMissionCompleted } from "@/lib/expedition/progress";
 import { getSubjectTagline } from "@/lib/game/subject-taglines";
+import {
+  getGuestStatsServerSnapshot,
+  getGuestStatsSnapshot,
+  recordGuestSession,
+  subscribeToGuestStats,
+} from "@/lib/game/guest-stats";
 import {
   EXPEDITION_STOPS,
   type ExpeditionStop,
@@ -98,6 +111,33 @@ interface Answer {
  * melainkan KUNCI JAWABANNYA — dan kunci tidak pernah dikirim ke browser,
  * karena setiap jawaban dinilai di server.
  */
+/**
+ * Mencatat sesi tamu ke perangkat.
+ *
+ * Sesi tamu dikenali dari `sessionId` yang null: tanpa sesi tersimpan, server
+ * tidak punya tempat menyimpan apa pun untuk anak ini, sehingga seluruh
+ * progresnya harus hidup di perangkat.
+ *
+ * Tanpa pencatatan ini, XP tamu HILANG begitu misi selesai — anak mengerjakan
+ * misi dengan sungguh-sungguh lalu tidak melihat satu pun kemajuannya. Itu
+ * mematikan justru motivasi mandiri yang ingin ditumbuhkan.
+ *
+ * Sesi akun tidak dicatat di sini: XP-nya sudah dihitung server.
+ */
+function recordGuestSessionIfGuest(
+  scored: ScorePayload,
+  sessionId: string | null
+): void {
+  if (sessionId !== null) return;
+
+  recordGuestSession({
+    totalPoints: scored.totalPoints,
+    accuracy: scored.accuracy,
+    correctCount: scored.correctCount,
+    answeredCount: scored.answers.length,
+  });
+}
+
 export function GameClient({
   initialGrade,
   subjectsByGrade,
@@ -149,6 +189,19 @@ export function GameClient({
   const [isOutOfLives, setIsOutOfLives] = useState(false);
   /** Poin berjalan, akumulasi dari server — bukan hitungan klien. */
   const [runningPoints, setRunningPoints] = useState(0);
+  /**
+   * Statistik tamu di perangkat ini.
+   *
+   * Dibaca lewat `useSyncExternalStore`, mengikuti pola ThemeToggle. Server
+   * mengembalikan nilai kosong dan klien membacanya dari localStorage, jadi
+   * HTML pertama dan render klien tetap cocok. Setelah itu setiap perubahan
+   * (mis. sesi baru selesai) langsung memperbarui tampilan.
+   */
+  const guestStats = useSyncExternalStore(
+    subscribeToGuestStats,
+    getGuestStatsSnapshot,
+    getGuestStatsServerSnapshot
+  );
 
   const startedAtRef = useRef<number>(0);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -292,6 +345,7 @@ export function GameClient({
         );
         publishMissionCompleted(session.sessionId, expeditionStop?.id);
         setResult(scored);
+        recordGuestSessionIfGuest(scored, session.sessionId);
         setPhase("result");
       } catch {
         setError("Gagal menilai jawaban. Silakan coba lagi.");
@@ -328,6 +382,7 @@ export function GameClient({
         );
         publishMissionCompleted(session.sessionId, expeditionStop?.id);
         setResult(scored);
+        recordGuestSessionIfGuest(scored, session.sessionId);
         setPhase("result");
       } catch {
         setError("Gagal menilai jawaban. Silakan coba lagi.");
@@ -989,13 +1044,26 @@ export function GameClient({
                 value={`+${result.xpAwarded.toLocaleString("id-ID")}`}
                 highlight
               />
+              {/* Untuk akun, total XP datang dari server. Untuk tamu, totalnya
+                  dihitung dari progres perangkat — bukan lagi "Maks", yang
+                  tidak memberi tahu anak apa pun tentang kemajuannya. */}
               <ResultStat
-                label={result.totalXp === null ? "Maks" : "Total XP"}
+                label="Total XP"
                 value={String(
-                  result.totalXp === null ? result.maxPoints : result.totalXp
+                  (result.totalXp ?? guestStats.xp).toLocaleString("id-ID")
                 )}
               />
             </dl>
+
+            {result.totalXp === null ? (
+              <p className="mt-4 text-xs font-semibold leading-6 text-accent-100/80">
+                Progresmu tersimpan di perangkat ini · Level {guestStats.level} ·
+                {" "}{guestStats.missionsCompleted} misi selesai
+                {guestStats.streakDays > 1
+                  ? ` · ${guestStats.streakDays} hari beruntun`
+                  : ""}
+              </p>
+            ) : null}
 
             {/* Rantai terpanjang dirayakan hanya bila bermakna (≥3).
                 Memamerkan rantai 1 atau 2 membuat perayaan kehilangan arti. */}
