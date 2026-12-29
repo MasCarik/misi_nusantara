@@ -19,7 +19,7 @@ import {
 } from "@/lib/expedition/itinerary";
 
 const ROUTE_PATH =
-  "M47.7 31.2C82 75 142 125 194.7 151.8C245 190 280 260 323 301.7C380 330 453 350 524.5 350.9C565 345 595 298 625.2 277.1C690 253 762 245 836.2 245.7C930 240 1030 218 1136 218.9C1135 265 1131 310 1128.8 353.1";
+  "M137 54C153 78 174 116 194.7 151.8C245 190 280 260 323 301.7C380 330 453 350 524.5 350.9C565 345 595 298 625.2 277.1C690 253 762 245 836.2 245.7C930 240 1030 218 1136 218.9C1135 265 1131 310 1128.8 353.1";
 
 interface RoutePoint {
   x: number;
@@ -34,7 +34,7 @@ export function ExpeditionJourney() {
   const isAuthenticatedRef = useRef(false);
   const routeRef = useRef<SVGPathElement>(null);
   const seenSignals = useRef(new Set<string>());
-  const [travelerPosition, setTravelerPosition] = useState({ x: 4, y: 7 });
+  const [travelerPosition, setTravelerPosition] = useState({ x: 11.4, y: 12.3 });
   const [stopPositions, setStopPositions] = useState<RoutePoint[]>([]);
   const orderedCompletedStops =
     normalizeCompletedExpeditionStops(completedStopIds);
@@ -209,7 +209,7 @@ export function ExpeditionJourney() {
         </div>
       </div>
 
-      <div className="relative mt-4 aspect-[1200/380] min-h-40 overflow-hidden rounded-[1.25rem] border border-white/10 bg-[#123d49] md:mt-5 md:min-h-0">
+      <div className="relative mt-4 aspect-[1200/440] min-h-40 overflow-hidden rounded-[1.25rem] border border-white/10 bg-[#123d49] md:mt-5 md:min-h-0">
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-center bg-no-repeat opacity-75"
@@ -259,7 +259,7 @@ export function ExpeditionJourney() {
           <circle cx="1128.8" cy="353.1" r="6" fill="#d8fa72" />
         </svg>
 
-        <span className="pointer-events-none absolute left-[11%] top-3 z-10 text-[9px] font-extrabold tracking-[0.16em] text-white md:text-[10px]">
+        <span className="pointer-events-none absolute left-[11.5%] top-3 z-10 text-[9px] font-extrabold tracking-[0.16em] text-white md:text-[10px]">
           SABANG
         </span>
         <span className="pointer-events-none absolute bottom-3 right-3 z-10 text-[9px] font-extrabold tracking-[0.16em] text-white md:text-[10px]">
