@@ -10,10 +10,12 @@ import {
   AdventureMapCanvas,
   CoinTokenIcon,
   ExplorerMedallion,
+  GununganWayangIcon,
   HudBadgeIcon,
   ArchipelagoMapBackdrop,
   LevelShieldIcon,
   NusantaraCornerOrnament,
+  RumahGadangIcon,
   TrophyCrestIcon,
   XpSparkIcon,
 } from "@/components/ui/GameOrnaments";
@@ -22,16 +24,7 @@ const missions = [
   {
     number: "01",
     region: "Pos 01 · Lembah Kilat",
-    cultureIcon: (
-      <Image
-        src="/mission-icons/gadang-house.svg"
-        alt=""
-        aria-hidden="true"
-        width={176}
-        height={176}
-        className="h-44 w-44 object-contain"
-      />
-    ),
+    cultureIcon: <RumahGadangIcon className="h-44 w-44" />,
     title: "Misi Kilat",
     badge: "Cepat & ringan",
     description: "Lima soal ringan tanpa timer. Pas buat mulai petualangan!",
@@ -48,16 +41,7 @@ const missions = [
   {
     number: "02",
     region: "Pos 02 · Rimba Acak",
-    cultureIcon: (
-      <Image
-        src="/mission-icons/wayang-puppet.svg"
-        alt=""
-        aria-hidden="true"
-        width={176}
-        height={176}
-        className="h-44 w-44 object-contain"
-      />
-    ),
+    cultureIcon: <GununganWayangIcon className="h-44 w-44" />,
     title: "Latihan Acak",
     badge: "Adaptif",
     description: "Soalnya berubah-ubah, jadi tiap latihan terasa berbeda.",
@@ -285,7 +269,7 @@ export default function Home() {
                 {/* Landmark budaya Nusantara sebagai latar khas tiap pos */}
                 <div
                   aria-hidden="true"
-                  className={`pointer-events-none absolute -bottom-5 -right-4 opacity-[0.22] transition duration-300 group-hover:scale-105 group-hover:opacity-[0.32] dark:opacity-[0.26] dark:group-hover:opacity-[0.36] ${mission.accent}`}
+                  className={`pointer-events-none absolute -bottom-5 -right-4 opacity-[0.30] transition duration-300 group-hover:scale-105 group-hover:opacity-[0.40] dark:opacity-[0.34] dark:group-hover:opacity-[0.44] ${mission.accent}`}
                 >
                   {mission.cultureIcon}
                 </div>

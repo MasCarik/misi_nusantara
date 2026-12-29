@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+﻿import type { ReactNode } from "react";
 
 /**
  * Ornamen sudut bergaya geometris Nusantara (terinspirasi motif kawung)
@@ -404,69 +404,91 @@ export function FemaleExplorerStudentIcon({
   );
 }
 
-/** Ikon detail Rumah Gadang (Minangkabau / Sumatra). */
+/** Ikon detail Rumah Gadang — multi-gonjong, anjuang, ukiran, dan tangga. */
 export function RumahGadangIcon({ className = "h-8 w-8" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 128 128" fill="none" className={className} aria-hidden="true">
+    <svg viewBox="0 0 160 160" fill="none" className={className} aria-hidden="true">
       <defs>
-        <linearGradient id="gadangRoof" x1="64" y1="12" x2="64" y2="67" gradientUnits="userSpaceOnUse">
-          <stop stopColor="currentColor" stopOpacity=".34" />
-          <stop offset="1" stopColor="currentColor" stopOpacity=".1" />
+        <linearGradient id="gadangRoof" x1="80" y1="12" x2="80" y2="72" gradientUnits="userSpaceOnUse">
+          <stop stopColor="currentColor" stopOpacity=".42" />
+          <stop offset="1" stopColor="currentColor" stopOpacity=".12" />
         </linearGradient>
-        <pattern id="gadangWall" width="10" height="10" patternUnits="userSpaceOnUse">
-          <path d="M0 5 5 0l5 5-5 5L0 5Z" fill="currentColor" fillOpacity=".1" />
+        <pattern id="gadangCarving" width="16" height="12" patternUnits="userSpaceOnUse">
+          <path d="M1 6c3-5 7-5 9 0s6 5 8 0M5 11c2-3 5-3 6 0M8 1v2" stroke="currentColor" strokeOpacity=".32" strokeWidth=".8" fill="none" />
         </pattern>
       </defs>
       <g stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-        {/* Sepasang gonjong dan bubungan utama dengan susunan sirap */}
-        <path d="M5 47c13-1 23-11 29-31 3-10 4-16 5-17 5 25 12 40 25 47 13-7 20-22 25-47 1 1 2 7 5 17 6 20 16 30 29 31l-8 17c-16 1-29-5-39-15L64 57 52 49C42 59 29 65 13 64L5 47Z" fill="url(#gadangRoof)" strokeWidth="2.4" />
-        <path d="M11 49c13-2 22-11 28-27M16 54c13-1 21-6 28-15M117 49c-13-2-22-11-28-27M112 54c-13-1-21-6-28-15M42 37c5 9 12 15 22 20 10-5 17-11 22-20" strokeWidth="1.35" />
-        <path d="m25 57 8-3m62 0 8 3M54 49l10 7 10-7" strokeWidth="1.2" />
-        <path d="M18 68q46 12 92 0v36H18V68Z" fill="currentColor" fillOpacity=".12" strokeWidth="2.2" />
-        <path d="M20 72q44 10 88 0" strokeWidth="2" />
-        <path d="M24 76v27m80-27v27M35 78v25m58-25v25M47 80v23m34-23v23" strokeWidth="1.4" />
-        {/* Papan ukir pucuak rabuang, jendela, dan pintu rumah gadang */}
-        <path d="M27 81h13v13H27zM88 81h13v13H88z" fill="currentColor" fillOpacity=".08" strokeWidth="1.3" />
-        <path d="m33.5 83 4.5 4.5-4.5 4.5-4.5-4.5 4.5-4.5Zm61 0 4.5 4.5-4.5 4.5-4.5-4.5 4.5-4.5Z" strokeWidth="1.2" />
-        <path d="M53 104V88c0-6 5-10 11-10s11 4 11 10v16" fill="currentColor" fillOpacity=".18" strokeWidth="2" />
-        <path d="M57 103V89c0-4 3-7 7-7s7 3 7 7v14M64 84v19m-8-8h16" strokeWidth="1.2" />
-        <path d="M13 106h102m-94 5h86M30 104v8m68-8v8M42 104v8m44-8v8M58 104v8m12-8v8" strokeWidth="2" />
-        <path d="M53 65h22l-3 5H56l-3-5Zm5 5h12v4H58z" fill="currentColor" fillOpacity=".18" strokeWidth="1.2" />
-        <circle cx="64" cy="13" r="2.7" fill="currentColor" />
+        <path d="M12 129h136M20 134h120" strokeOpacity=".45" strokeWidth="1.5" />
+        {/* Bubungan berlapis dengan lima gonjong yang melengkung ke langit. */}
+        <path d="M8 65c10-3 17-10 22-24l5-17 5 15c5 15 12 23 22 25 7-7 11-17 14-31l4-20 5 20c4 15 9 25 17 31 10-5 15-14 19-29l4-16 5 18c4 13 10 21 19 24l-7 14c-10 1-19-3-27-10-8 9-17 12-27 8-9 9-18 10-28 4-10 8-20 8-29 1-8 6-17 8-26 5L8 65Z" fill="url(#gadangRoof)" strokeWidth="2.6" />
+        <path d="M13 65c10-2 17-9 22-22m-17 28c11 0 19-5 26-13m91-13c5 13 12 20 22 22m-30 2c-8 8-17 12-27 10M34 49c8 11 18 18 30 21m62-20c-7 10-16 17-28 21" strokeWidth="1.35" />
+        {/* Susunan sirap pada bidang atap. */}
+        <path d="M24 61c8-4 12-10 15-17m-8 22c7-2 12-6 17-11m-3 14c6-2 11-5 16-9m13-27c4 12 9 21 17 28m-12-40c4 13 10 23 18 31m11 5c7-4 12-10 15-18m-8 22c7-3 12-7 17-13" strokeWidth="1" strokeOpacity=".8" />
+        <path d="M20 76q60 13 120 0v38H20V76Z" fill="currentColor" fillOpacity=".12" strokeWidth="2.3" />
+        <path d="M23 82q57 12 114 0v24H23V82Z" fill="url(#gadangCarving)" strokeWidth=".8" />
+        <path d="M21 78q59 13 118 0M23 107q57 8 114 0" strokeWidth="1.5" />
+        {/* Anjuang pada kedua ujung dan panel ukiran fasad. */}
+        <path d="M14 86h12v18H14zm120 0h12v18h-12z" fill="currentColor" fillOpacity=".16" strokeWidth="1.5" />
+        <path d="M29 85h17v17H29zm88 0h17v17h-17z" fill="currentColor" fillOpacity=".08" strokeWidth="1.25" />
+        <path d="m37.5 87 6 6.5-6 6.5-6-6.5 6-6.5Zm85 0 6 6.5-6 6.5-6-6.5 6-6.5Z" strokeWidth="1.15" />
+        <path d="M52 104V91c0-8 6-13 12-13s12 5 12 13v13" fill="currentColor" fillOpacity=".2" strokeWidth="2" />
+        <path d="M57 104V92c0-5 3-8 7-8s7 3 7 8v12m-7-18v18m-6-8h12" strokeWidth="1.2" />
+        <circle cx="64" cy="91" r="1.1" fill="currentColor" stroke="none" />
+        <circle cx="74" cy="91" r="1.1" fill="currentColor" stroke="none" />
+        <circle cx="86" cy="91" r="1.1" fill="currentColor" stroke="none" />
+        <circle cx="96" cy="91" r="1.1" fill="currentColor" stroke="none" />
+        {/* Kolong rumah panggung, balok pengikat, dan tangga tengah. */}
+        <path d="M20 114h120m-112 5h104M29 114v13m16-13v13m16-13v13m38-13v13m16-13v13m16-13v13" strokeWidth="2" />
+        <path d="M66 115h28l4 5H62l4-5Zm-4 5h36l4 5H58l4-5Zm-4 5h44l4 5H54l4-5Z" fill="currentColor" fillOpacity=".17" strokeWidth="1.5" />
+        <path d="M39 70v7m21-4v8m40-8v8m21-11v7m-82 43v12m12-12v12m58-12v12m12-12v12" strokeWidth="1.5" />
+        {/* Pucuk rebung di puncak dan sulur di pangkal fasad. */}
+        <path d="m30 32 5-8 5 8m-8-2 3-5 3 5m39-37 5-9 5 9m-8-3 3-5 3 5m34 31 5-8 5 8m-8-3 3-5 3 5" strokeWidth="1" />
+        <path d="M27 109c5-5 9-5 13 0s8 5 12 0m56 0c5-5 9-5 13 0s8 5 12 0" strokeWidth="1.1" />
       </g>
     </svg>
   );
 }
-
-/** Ikon detail Gunungan Wayang (Jawa). */
+/** Ikon detail Gunungan Wayang — kayon, pohon hayat, fauna, dan gapura. */
 export function GununganWayangIcon({ className = "h-8 w-8" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 128 128" fill="none" className={className} aria-hidden="true">
+    <svg viewBox="0 0 160 160" fill="none" className={className} aria-hidden="true">
       <defs>
-        <linearGradient id="gununganBody" x1="64" y1="8" x2="64" y2="119" gradientUnits="userSpaceOnUse">
-          <stop stopColor="currentColor" stopOpacity=".3" />
+        <linearGradient id="gununganBody" x1="80" y1="8" x2="80" y2="151" gradientUnits="userSpaceOnUse">
+          <stop stopColor="currentColor" stopOpacity=".35" />
           <stop offset="1" stopColor="currentColor" stopOpacity=".08" />
         </linearGradient>
       </defs>
       <g stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-        {/* Kayon berlapis: pucuk, sayap sulur, dan bingkai ukiran */}
-        <path d="M64 6c-5 15-12 22-24 33C25 53 17 68 19 83c2 15 14 28 31 39h28c17-11 29-24 31-39 2-15-6-30-21-44C76 28 69 21 64 6Z" fill="url(#gununganBody)" strokeWidth="2.4" />
-        <path d="M64 15c-6 15-14 22-25 33-12 12-18 24-16 35 2 13 14 25 28 34m13-102c6 15 14 22 25 33 12 12 18 24 16 35-2 13-14 25-28 34" strokeWidth="1.1" />
-        <path d="M64 13v12m-4-6 4-5 4 5M31 82c8-3 13-9 15-17 7 3 12 8 14 14m37 3c-8-3-13-9-15-17-7 3-12 8-14 14" strokeWidth="1.5" />
-        <circle cx="64" cy="31" r="8" fill="currentColor" fillOpacity=".12" strokeWidth="1.5" />
-        <circle cx="64" cy="31" r="3" fill="currentColor" strokeWidth="1" />
-        {/* Pohon hayat dengan ranting bertingkat dan daun kawung */}
-        <path d="M64 42v54m0-39c-8 0-15-5-20-13m20 13c8 0 15-5 20-13M64 68c-11 0-20-6-27-16m27 16c11 0 20-6 27-16M64 84c-13 0-24-7-32-17m32 17c13 0 24-7 32-17M64 91c-7 5-13 10-17 17m17-17c7 5 13 10 17 17" strokeWidth="1.9" />
-        <path d="m43 43 5 5-5 5-5-5 5-5Zm42 0 5 5-5 5-5-5 5-5ZM36 59l5 5-5 5-5-5 5-5Zm56 0 5 5-5 5-5-5 5-5ZM33 77l5 4-5 4-5-4 5-4Zm62 0 5 4-5 4-5-4 5-4Z" fill="currentColor" fillOpacity=".19" strokeWidth="1.1" />
-        <path d="M52 102c3-8 7-12 12-15 5 3 9 7 12 15M57 106h14m-23 7h32m-39 6h46" strokeWidth="1.6" />
-        {/* Gapura kecil, api, dan sulur di kaki kayon */}
-        <path d="M48 103v-7c0-8 7-13 16-13s16 5 16 13v7m-25 0v-8m18 8v-8M42 107h44" strokeWidth="1.7" />
-        <path d="M56 63c2-4 5-6 8-8 3 2 6 4 8 8m-19 13c3-4 7-7 11-9 4 2 8 5 11 9" strokeWidth="1.1" />
+        {/* Siluet kayon dengan pucuk api, bahu melebar, dan kaki berundak. */}
+        <path d="M80 7c-6 17-15 28-29 40C31 65 20 84 23 105c3 20 21 36 47 47h20c26-11 44-27 47-47 3-21-8-40-28-58C95 35 86 24 80 7Z" fill="url(#gununganBody)" strokeWidth="2.5" />
+        <path d="M80 15c-7 16-16 25-29 37-17 16-25 32-22 50 3 17 19 31 42 41m18-128c7 16 16 25 29 37 17 16 25 32 22 50-3 17-19 31-42 41" strokeWidth="1.2" />
+        <path d="M80 20c-5 11-12 20-24 30-15 13-21 27-19 41 2 15 17 27 36 37m14-108c5 11 12 20 24 30 15 13 21 27 19 41-2 15-17 27-36 37" strokeWidth=".8" strokeDasharray="2 3" />
+        {/* Cakra/pusaka di pucuk dan sulur penjaga. */}
+        <circle cx="80" cy="34" r="10" fill="currentColor" fillOpacity=".12" strokeWidth="1.6" />
+        <circle cx="80" cy="34" r="4" fill="currentColor" strokeWidth="1.2" />
+        <path d="M80 19v5m-3-2 3-4 3 4M70 34h-5m25 0h5m-13-13v4" strokeWidth="1.1" />
+        <path d="M51 48c6-2 11 0 15 5-5 0-8 3-10 7m53-12c-6-2-11 0-15 5 5 0 8 3 10 7" strokeWidth="1.4" />
+        {/* Pohon hayat / kalpataru, cabang bertingkat, daun, dan bunga. */}
+        <path d="M80 48v66m0-49c-10 0-19-5-26-15m26 15c10 0 19-5 26-15M80 77c-14 0-25-7-34-19m34 19c14 0 25-7 34-19M80 93c-16 0-30-8-40-21m40 21c16 0 30-8 40-21M80 108c-10 7-18 15-22 24m22-24c10 7 18 15 22 24" strokeWidth="2" />
+        <path d="m53 49 5 5-5 5-5-5 5-5Zm54 0 5 5-5 5-5-5 5-5ZM43 64l5 5-5 5-5-5 5-5Zm74 0 5 5-5 5-5-5 5-5ZM39 83l5 4-5 4-5-4 5-4Zm82 0 5 4-5 4-5-4 5-4Z" fill="currentColor" fillOpacity=".2" strokeWidth="1" />
+        {/* Sepasang burung di dahan atas. */}
+        <path d="M45 58c5-6 11-7 17-2l-5 1 4 5-8-2-5 4-1-5-6-1Zm70 0c-5-6-11-7-17-2l5 1-4 5 8-2 5 4 1-5 6-1Z" fill="currentColor" fillOpacity=".2" strokeWidth="1.2" />
+        <circle cx="53" cy="58" r=".9" fill="currentColor" stroke="none" />
+        <circle cx="107" cy="58" r=".9" fill="currentColor" stroke="none" />
+        {/* Sepasang satwa penjaga menghadap pohon hayat. */}
+        <path d="M35 91c4-5 10-7 16-5l6 4 8-1 5 5-4 4-7-1-3 7h-4l1-7-5-2-3 7h-4l1-8-5-3-4 1 2-5Zm90 0c-4-5-10-7-16-5l-6 4-8-1-5 5 4 4 7-1 3 7h4l-1-7 5-2 3 7h4l-1-8 5-3 4 1-2-5Z" fill="currentColor" fillOpacity=".16" strokeWidth="1.4" />
+        <path d="M41 89l3 2m75-2-3 2M52 87l2-4m52 4-2-4M47 99l-2 5m70-5 2 5" strokeWidth="1" />
+        <circle cx="59" cy="92" r=".9" fill="currentColor" stroke="none" />
+        <circle cx="101" cy="92" r=".9" fill="currentColor" stroke="none" />
+        {/* Gapura, nyala, air, dan akar pohon pada kaki gunungan. */}
+        <path d="M52 130v-11c0-9 11-15 28-15s28 6 28 15v11m-46 0v-10c0-5 7-9 18-9s18 4 18 9v10M59 130h42m-53 5h64m-52 6h40" strokeWidth="1.7" />
+        <path d="M74 130v-10c0-4 2-7 6-7s6 3 6 7v10m-6-15v15M56 117l-5-4m53 4 5-4M61 144c5-4 10-4 15 0s10 4 15 0 10-4 15 0" strokeWidth="1.1" />
+        <path d="M80 98c-4-5-5-9 0-14 5 5 4 9 0 14Z" fill="currentColor" fillOpacity=".3" strokeWidth="1" />
+        <path d="M80 132v10m-5-5 5-5 5 5" strokeWidth="1.2" />
       </g>
     </svg>
   );
 }
-
 /** Ikon detail Tongkonan (Toraja / Sulawesi). */
 export function TongkonanIcon({ className = "h-8 w-8" }: { className?: string }) {
   return (
