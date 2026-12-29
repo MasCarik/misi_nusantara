@@ -378,7 +378,7 @@ export function GameClient({
                       new CustomEvent("mission-grade-change", { detail: option })
                     );
                   }}
-                    className={`min-h-11 rounded-full border px-4 py-2.5 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 ${
+                    className={`choice-capsule min-h-11 rounded-full border px-4 py-2.5 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 ${
                     dipilih
                         ? "border-brand-900 bg-brand-900 text-white shadow-[0_3px_10px_rgb(12_38_33/0.16)]"
                         : "border-brand-900/12 bg-white/80 text-brand-900 hover:border-brand-600/40 hover:bg-white dark:border-emerald-100/15 dark:bg-[#102f25] dark:text-[#f4f0e2] dark:hover:border-accent-300/40 dark:hover:bg-[#184332]"
@@ -424,7 +424,7 @@ export function GameClient({
                     onClick={() =>
                       setSubjectId(dipilih ? undefined : option.id)
                     }
-                    className={`min-h-11 rounded-full border px-4 py-2.5 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 ${
+                    className={`choice-capsule min-h-11 rounded-full border px-4 py-2.5 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 ${
                       dipilih
                         ? "border-brand-900 bg-brand-900 text-white shadow-[0_3px_10px_rgb(12_38_33/0.16)]"
                         : "border-brand-900/12 bg-white/80 text-brand-900 hover:border-brand-600/40 hover:bg-white dark:border-emerald-100/15 dark:bg-[#102f25] dark:text-[#f4f0e2] dark:hover:border-accent-300/40 dark:hover:bg-[#184332]"
