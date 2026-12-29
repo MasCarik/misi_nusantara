@@ -436,7 +436,10 @@ export function GameClient({
                   role="radio"
                   aria-checked={dipilih}
                   disabled={isPending}
-                  onClick={() => setGrade(option)}
+                  onClick={() => {
+                    setGrade(option);
+                    document.cookie = `misi-nusantara-grade=${option}; Path=/; Max-Age=31536000; SameSite=Lax`;
+                  }}
                     className={`min-h-11 rounded-full border px-4 py-2.5 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 ${
                     dipilih
                         ? "border-brand-900 bg-brand-900 text-white shadow-[0_3px_10px_rgb(12_38_33/0.16)]"

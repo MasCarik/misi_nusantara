@@ -1,5 +1,6 @@
 ﻿import type { Metadata } from "next";
 import { AppHeader } from "@/components/layout/AppHeader";
+import { cookies } from "next/headers";
 import { GameClient } from "@/components/game/GameClient";
 import {
   ArchipelagoMapBackdrop,
@@ -44,6 +45,7 @@ export default async function PlayPage({
 }) {
   const user = await getAuthUser();
   const params = await searchParams;
+  const cookieStore = await cookies();
 
   let grade = JENJANG_CONTOH;
   let gradeSource: "kelas" | "contoh" = "contoh";
@@ -71,7 +73,11 @@ export default async function PlayPage({
 
   // Jenjang dari alamat halaman menang atas jenjang kelas, karena pemain
   // memang memilihnya sendiri. Nilai yang tidak sah kembali ke jenjang kelas.
-  grade = normalizeGrade(params.kelas, grade);
+  const savedGrade = normalizeGrade(
+    cookieStore.get("misi-nusantara-grade")?.value,
+    grade
+  );
+  grade = normalizeGrade(params.kelas, savedGrade);
 
   const subjects = getPlayableSubjects(grade);
 
