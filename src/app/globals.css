@@ -98,6 +98,8 @@ html {
 body {
   min-height: 100vh;
   margin: 0;
+  position: relative;
+  isolation: isolate;
   background-color: var(--background);
   background-image:
     radial-gradient(var(--dot-color) 1px, transparent 1px),
@@ -107,6 +109,26 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans), "Plus Jakarta Sans", system-ui, sans-serif;
   transition: background-color 200ms ease, color 200ms ease;
+}
+
+/* Motif tenun dan kawung abstrak sebagai tekstur latar bersama semua halaman. */
+body::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  background-image: url("/patterns/tenun-nusantara.svg");
+  background-position: 12px 20px;
+  background-size: 240px 240px;
+  opacity: 0.15;
+  mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 72%) 60%, transparent 100%);
+}
+
+.dark body::before,
+[data-theme="dark"] body::before {
+  opacity: 0.2;
+  filter: brightness(2.1) saturate(0.7);
 }
 
 h1,
