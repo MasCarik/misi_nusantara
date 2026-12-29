@@ -364,6 +364,60 @@ export interface Database {
           },
         ];
       };
+      expedition_stops: {
+        Row: {
+          stop_id: string;
+          sequence_number: number;
+        };
+        Insert: {
+          stop_id: string;
+          sequence_number: number;
+        };
+        Update: {
+          sequence_number?: number;
+        };
+        Relationships: [];
+      };
+      expedition_progress: {
+        Row: {
+          user_id: string;
+          stop_id: string;
+          session_id: string;
+          completed_at: string;
+        };
+        Insert: {
+          user_id: string;
+          stop_id: string;
+          session_id: string;
+          completed_at?: string;
+        };
+        Update: {
+          completed_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "expedition_progress_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: true;
+            referencedRelation: "game_sessions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "expedition_progress_stop_id_fkey";
+            columns: ["stop_id"];
+            isOneToOne: false;
+            referencedRelation: "expedition_stops";
+            referencedColumns: ["stop_id"];
+          },
+          {
+            foreignKeyName: "expedition_progress_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       attempts: {
         Row: {
           id: string;
@@ -496,6 +550,15 @@ export interface Database {
       complete_session: {
         Args: { target_session: string };
         Returns: boolean;
+      };
+      start_expedition_session: {
+        Args: {
+          base_config: unknown;
+          target_grade_level: number;
+          target_seed: number;
+          target_stop_id: string;
+        };
+        Returns: string;
       };
       award_session_xp: {
         Args: { target_session: string };

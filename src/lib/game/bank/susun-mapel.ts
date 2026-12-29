@@ -45,6 +45,7 @@ function soalKlien(question: BankQuestion): Question {
     objectiveId: question.objectiveId,
     subjectId: question.subjectId,
     grade: question.grade,
+    contextRef: question.contextRef,
   };
 }
 

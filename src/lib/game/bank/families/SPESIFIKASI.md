@@ -99,6 +99,18 @@ disisipkan ke tengah pertanyaan. Huruf besar di awal kalimat diurus mesin.
    `src/lib/game/objectives.ts` bila belum ada.
 4. Jalankan `npx vitest run` dan pastikan seluruh tes lulus.
 
+## Bank Ekspedisi Sabang-Merauke
+
+Bank ekspedisi adalah konten pilihan-terkurasi per pos di
+`src/lib/game/bank/expedition.server.ts`, bukan keluarga generatif. Setiap pos
+memiliki lima soal untuk tiap kelas 4–9, memakai IPAS di kelas 4–6 dan IPS di
+kelas 7–9. `contextRef` wajib berbentuk `expedition-<id-pos>` agar soal hanya
+muncul di misi posnya, bukan di latihan bebas.
+
+Kunci tetap server-side. Setelah mengubah konten, jalankan
+`npm run generate:expedition-bank` untuk menyelaraskan migrasi seed Supabase;
+jangan menyunting daftar soal atau kunci di migrasi secara terpisah.
+
 ## Pemeriksaan yang akan dijalankan
 
 Tes akan memastikan, untuk setiap soal:

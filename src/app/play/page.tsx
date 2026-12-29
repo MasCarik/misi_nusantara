@@ -16,6 +16,8 @@ import {
   normalizeGrade,
 } from "@/lib/curriculum/framework";
 import { getPlayableSubjects } from "@/lib/game/subject-options.server";
+import { getExpeditionStop } from "@/lib/expedition/itinerary";
+import { notFound } from "next/navigation";
 
 export const metadata: Metadata = {
   title: "Bermain",
@@ -51,6 +53,13 @@ export default async function PlayPage({
 }) {
   const user = await getAuthUser();
   const params = await searchParams;
+  const requestedExpeditionStop = params.ekspedisi;
+  const expeditionStop =
+    typeof requestedExpeditionStop === "string"
+      ? getExpeditionStop(requestedExpeditionStop)
+      : undefined;
+  if (requestedExpeditionStop !== undefined && !expeditionStop) notFound();
+
   const cookieStore = await cookies();
 
   let grade = JENJANG_CONTOH;
@@ -115,14 +124,20 @@ export default async function PlayPage({
             <div>
               <div className="inline-flex items-center gap-2 rounded-full border border-amber-200/25 bg-amber-100/10 px-3 py-1 text-[11px] font-bold tracking-[0.14em] text-amber-100">
                 <span className="h-1.5 w-1.5 rounded-full bg-amber-300" />
-                <ActiveGradeBadge initialGrade={grade} />
+                <ActiveGradeBadge
+                  initialGrade={grade}
+                  contextLabel={expeditionStop ? "EKSPEDISI AKTIF" : undefined}
+                />
               </div>
               <h1 className="font-display mt-2.5 text-2xl font-extrabold tracking-tight md:text-3xl">
-                Rancang Perjalananmu
+                {expeditionStop
+                  ? `Pos ${expeditionStop.order} · ${expeditionStop.name}`
+                  : "Rancang Perjalananmu"}
               </h1>
               <p className="mt-1 text-xs text-[#e7eee5] md:text-sm">
-                Pilih jenjang, mata pelajaran, dan jalur tantangan yang ingin
-                kamu tempuh. Semua kelas 4–9 tersedia.
+                {expeditionStop
+                  ? `${expeditionStop.chapterName} · ${expeditionStop.province}. Selesaikan Misi Kilat untuk membuka pos berikutnya.`
+                  : "Pilih jenjang, mata pelajaran, dan jalur tantangan yang ingin kamu tempuh. Semua kelas 4–9 tersedia."}
               </p>
             </div>
             <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/8 px-4 py-2.5">
@@ -145,6 +160,7 @@ export default async function PlayPage({
           initialGrade={grade}
           subjectsByGrade={subjectsByGrade}
           initialSubjectId={initialSubjectId}
+          expeditionStop={expeditionStop}
         />
       </div>
     </main>

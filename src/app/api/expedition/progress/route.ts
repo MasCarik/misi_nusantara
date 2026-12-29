@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { fetchCompletedExpeditionStops } from "@/lib/game/repository";
 
 export async function GET() {
   const supabase = await createClient();
@@ -8,22 +9,26 @@ export async function GET() {
 
   if (!user) {
     return Response.json(
-      { isAuthenticated: false, completedMissions: 0 },
+      { isAuthenticated: false, completedStopIds: [] },
       { headers: { "Cache-Control": "private, no-store" } }
     );
   }
 
-  const { count, error } = await supabase
-    .from("game_sessions")
-    .select("id", { count: "exact", head: true })
-    .eq("user_id", user.id)
-    .eq("status", "completed");
+  try {
+    const completedStopIds = await fetchCompletedExpeditionStops();
 
-  return Response.json(
-    {
-      isAuthenticated: true,
-      completedMissions: error ? 0 : count ?? 0,
-    },
-    { headers: { "Cache-Control": "private, no-store" } }
-  );
+    return Response.json(
+      { isAuthenticated: true, completedStopIds },
+      { headers: { "Cache-Control": "private, no-store" } }
+    );
+  } catch (error) {
+    console.error("Gagal memuat progres ekspedisi:", error);
+    return Response.json(
+      { error: "Progres ekspedisi gagal dimuat.", isAuthenticated: true },
+      {
+        status: 500,
+        headers: { "Cache-Control": "private, no-store" },
+      }
+    );
+  }
 }

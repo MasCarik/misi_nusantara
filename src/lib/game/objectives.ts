@@ -197,6 +197,19 @@ export const OBJECTIVE_DESCRIPTIONS: Readonly<Record<string, string>> = {
   "pjok-9-pertolongan-pertama":
     "Peserta didik dapat menjelaskan pertolongan pertama pada cedera ringan.",
 
+  "expedition-4-jelajah-wilayah":
+    "Peserta didik mengenali letak wilayah dan ciri lingkungan serta budaya Nusantara.",
+  "expedition-5-jelajah-wilayah":
+    "Peserta didik menghubungkan kondisi wilayah dengan kehidupan masyarakat Nusantara.",
+  "expedition-6-jelajah-wilayah":
+    "Peserta didik menjelaskan keberagaman geografis, sejarah, dan budaya Indonesia.",
+  "expedition-7-jelajah-wilayah":
+    "Peserta didik mengidentifikasi hubungan lokasi, bentang alam, dan aktivitas masyarakat.",
+  "expedition-8-jelajah-wilayah":
+    "Peserta didik menjelaskan pengaruh kondisi geografis terhadap sejarah dan budaya wilayah.",
+  "expedition-9-jelajah-wilayah":
+    "Peserta didik menganalisis hubungan lingkungan, sejarah, budaya, dan kehidupan masyarakat.",
+
 };
 
 /**

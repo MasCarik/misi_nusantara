@@ -33,6 +33,10 @@ import {
   PENDIDIKAN_PANCASILA_QUESTIONS,
 } from "./pendidikan-pancasila";
 import { MAPEL_LAIN_BANK_ENTRIES, MAPEL_LAIN_QUESTIONS } from "./mapel-lain";
+import {
+  EXPEDITION_BANK_ENTRIES,
+  EXPEDITION_QUESTIONS,
+} from "./expedition.server";
 
 export interface BankSource {
   readonly subjectId: string;
@@ -40,13 +44,31 @@ export interface BankSource {
   readonly entries: readonly BankEntry[];
 }
 
+const EXPEDITION_IPAS_ENTRIES = EXPEDITION_BANK_ENTRIES.filter(
+  (entry) => entry.question.subjectId === "ipas"
+);
+const EXPEDITION_IPS_ENTRIES = EXPEDITION_BANK_ENTRIES.filter(
+  (entry) => entry.question.subjectId === "ips"
+);
+
 /** Daftar tunggal mata pelajaran aktif beserta semua bagian banknya. */
 export const SOURCES: readonly BankSource[] = [
   { subjectId: "matematika", questions: MATEMATIKA_QUESTIONS, entries: MATEMATIKA_BANK_ENTRIES },
   { subjectId: "bahasa-indonesia", questions: BAHASA_INDONESIA_QUESTIONS, entries: BAHASA_INDONESIA_BANK_ENTRIES },
   { subjectId: "bahasa-inggris", questions: BAHASA_INGGRIS_QUESTIONS, entries: BAHASA_INGGRIS_BANK_ENTRIES },
-  { subjectId: "ipa-ipas", questions: IPA_IPAS_QUESTIONS, entries: IPA_IPAS_BANK_ENTRIES },
-  { subjectId: "ips", questions: IPS_QUESTIONS, entries: IPS_BANK_ENTRIES },
+  {
+    subjectId: "ipa-ipas",
+    questions: [
+      ...IPA_IPAS_QUESTIONS,
+      ...EXPEDITION_QUESTIONS.filter((question) => question.subjectId === "ipas"),
+    ],
+    entries: [...IPA_IPAS_BANK_ENTRIES, ...EXPEDITION_IPAS_ENTRIES],
+  },
+  {
+    subjectId: "ips",
+    questions: [...IPS_QUESTIONS, ...EXPEDITION_QUESTIONS.filter((question) => question.subjectId === "ips")],
+    entries: [...IPS_BANK_ENTRIES, ...EXPEDITION_IPS_ENTRIES],
+  },
   { subjectId: "pendidikan-pancasila", questions: PENDIDIKAN_PANCASILA_QUESTIONS, entries: PENDIDIKAN_PANCASILA_BANK_ENTRIES },
   { subjectId: "mapel-lain", questions: MAPEL_LAIN_QUESTIONS, entries: MAPEL_LAIN_BANK_ENTRIES },
 ];

@@ -23,29 +23,53 @@ export function findBuiltInExplanation(questionId: string) {
 }
 
 /**
- * Pilih soal database lebih dulu. Bila kosong, gunakan soal bawaan yang
- * paling sesuai kelas dan mapel; fallback tidak boleh mengembalikan bank kosong.
+ * Pilih soal database lebih dulu. Bila kosong, latihan umum memakai bank
+ * bawaan; misi ekspedisi hanya boleh memakai soal dari pos yang diminta.
  */
 export function selectQuestionPool(
   dbQuestions: readonly Question[],
-  filter: { grade?: number; subjectId?: string } = {}
+  filter: { grade?: number; subjectId?: string; expeditionStopId?: string } = {}
 ): readonly Question[] {
-  if (dbQuestions.length > 0) return dbQuestions;
+  const isEligibleContext = (question: Question) =>
+    filter.expeditionStopId
+      ? question.contextRef === `expedition-${filter.expeditionStopId}`
+      : !question.contextRef?.startsWith("expedition-");
+  const source =
+    dbQuestions.length > 0
+      ? dbQuestions
+      : BUILT_IN_QUESTIONS.filter(isEligibleContext);
 
-  const cocokJenjangMapel = BUILT_IN_QUESTIONS.filter(
+  if (filter.expeditionStopId) {
+    return source.filter(
+      (question) =>
+        isEligibleContext(question) &&
+        (filter.grade === undefined || question.grade === filter.grade) &&
+        (filter.subjectId === undefined || question.subjectId === filter.subjectId)
+    );
+  }
+  if (dbQuestions.length > 0) {
+    return dbQuestions.some((question) =>
+      question.contextRef?.startsWith("expedition-")
+    )
+      ? source.filter(isEligibleContext)
+      : dbQuestions;
+  }
+
+  const bank = source.filter(isEligibleContext);
+  const cocokJenjangMapel = bank.filter(
     (question) =>
       (filter.grade === undefined || question.grade === filter.grade) &&
       (filter.subjectId === undefined || question.subjectId === filter.subjectId)
   );
   if (cocokJenjangMapel.length > 0) return cocokJenjangMapel;
 
-  const cocokJenjang = BUILT_IN_QUESTIONS.filter(
+  const cocokJenjang = bank.filter(
     (question) => filter.grade === undefined || question.grade === filter.grade
   );
   if (cocokJenjang.length > 0) return cocokJenjang;
 
-  const cocokMapel = BUILT_IN_QUESTIONS.filter(
+  const cocokMapel = bank.filter(
     (question) => filter.subjectId === undefined || question.subjectId === filter.subjectId
   );
-  return cocokMapel.length > 0 ? cocokMapel : BUILT_IN_QUESTIONS;
+  return cocokMapel.length > 0 ? cocokMapel : bank;
 }

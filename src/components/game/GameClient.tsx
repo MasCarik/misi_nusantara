@@ -34,6 +34,10 @@ import {
 import { TrophyCrestIcon } from "@/components/ui/GameOrnaments";
 import type { SubjectOption } from "@/lib/game/types";
 import { publishMissionCompleted } from "@/lib/expedition/progress";
+import {
+  EXPEDITION_STOPS,
+  type ExpeditionStop,
+} from "@/lib/expedition/itinerary";
 
 const MODES: {
   id: GameModeId;
@@ -97,12 +101,14 @@ export function GameClient({
   initialGrade,
   subjectsByGrade,
   initialSubjectId,
+  expeditionStop,
 }: {
   initialGrade: number;
   /** Mata pelajaran yang benar-benar tersedia pada setiap jenjang. */
   subjectsByGrade: Readonly<Record<number, readonly SubjectOption[]>>;
   /** Mapel yang diminta lewat alamat halaman, bila memang dapat dimainkan. */
   initialSubjectId?: string;
+  expeditionStop?: ExpeditionStop;
 }) {
   const [phase, setPhase] = useState<Phase>("choose");
   const [grade, setGrade] = useState(initialGrade);
@@ -148,37 +154,46 @@ export function GameClient({
 
   const begin = useCallback(
     (mode: GameModeId) => {
-    setError(null);
-    startTransition(async () => {
-      try {
-        const payload = await startSessionAction(mode, subjectId, grade);
-        if (payload.questions.length === 0) {
-          setError("Belum ada soal untuk jenjangmu. Coba lagi nanti ya.");
-          return;
+      setError(null);
+      startTransition(async () => {
+        try {
+          const payload = await startSessionAction(
+            mode,
+            subjectId,
+            grade,
+            expeditionStop?.id
+          );
+          if (payload.questions.length === 0) {
+            setError("Belum ada soal untuk jenjangmu. Coba lagi nanti ya.");
+            return;
+          }
+          setSession(payload);
+          setAnswers([]);
+          setCurrent(0);
+          setSelected("");
+          setResult(null);
+          setIsEphemeral(payload.isEphemeral);
+          setCombo(0);
+          setReveal(null);
+          setResults([]);
+          setLivesLeft(payload.lives);
+          setIsOutOfLives(false);
+          setRunningPoints(0);
+          startedAtRef.current = Date.now();
+          setPhase("playing");
+        } catch (caught) {
+          setError(
+            caught instanceof Error
+              ? caught.message
+              : "Gagal memulai misi. Silakan coba lagi."
+          );
         }
-        setSession(payload);
-        setAnswers([]);
-        setCurrent(0);
-        setSelected("");
-        setResult(null);
-        setIsEphemeral(payload.isEphemeral);
-        setCombo(0);
-        setReveal(null);
-        setResults([]);
-        setLivesLeft(payload.lives);
-        setIsOutOfLives(false);
-        setRunningPoints(0);
-        startedAtRef.current = Date.now();
-        setPhase("playing");
-      } catch {
-        setError("Gagal memulai misi. Silakan coba lagi.");
-      }
-    });
+      });
     },
     // `subjectId` WAJIB ada di sini. Tanpa itu, callback memegang nilai mapel
     // dari render pertama, sehingga memilih mapel lalu langsung menekan mode
     // akan memulai sesi dengan mapel yang lama.
-    [grade, subjectId]
+    [expeditionStop, grade, subjectId]
   );
 
   // Pindahkan fokus ke judul soal saat soal berganti — penting untuk pengguna
@@ -266,8 +281,15 @@ export function GameClient({
 
     startTransition(async () => {
       try {
-        const scored = await submitSessionAction(session.mode, session.sessionId, next, subjectId, grade);
-        publishMissionCompleted(session.sessionId);
+        const scored = await submitSessionAction(
+          session.mode,
+          session.sessionId,
+          next,
+          subjectId,
+          grade,
+          expeditionStop?.id
+        );
+        publishMissionCompleted(session.sessionId, expeditionStop?.id);
         setResult(scored);
         setPhase("result");
       } catch {
@@ -300,9 +322,10 @@ export function GameClient({
           session.sessionId,
           answers,
           subjectId,
-          grade
+          grade,
+          expeditionStop?.id
         );
-        publishMissionCompleted(session.sessionId);
+        publishMissionCompleted(session.sessionId, expeditionStop?.id);
         setResult(scored);
         setPhase("result");
       } catch {
@@ -340,12 +363,41 @@ export function GameClient({
         <div className="max-w-2xl">
           <p className="eyebrow text-brand-700">PETA MISIMU</p>
           <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-brand-950 md:text-5xl">
-            Siap berpetualang?
+            {expeditionStop
+              ? `Jelajahi ${expeditionStop.name}`
+              : "Siap berpetualang?"}
           </h1>
           <p className="mt-4 text-sm leading-7 text-sand-600">
-            Pilih kelasmu, tentukan pelajaran, lalu mulai misi pertamamu.
+            {expeditionStop
+              ? "Baca fokus wilayahnya, pilih jenjang, lalu jawab lima soal khusus tentang pos ini untuk melanjutkan perjalanan."
+              : "Pilih kelasmu, tentukan pelajaran, lalu mulai misi pertamamu."}
           </p>
         </div>
+
+        {expeditionStop ? (
+          <section className="mt-6 rounded-2xl border border-accent-300/30 bg-brand-900 p-5 text-white">
+            <p className="text-[10px] font-black uppercase tracking-[0.16em] text-accent-300">
+              Bab {expeditionStop.chapterName} · Pos {expeditionStop.order} dari{" "}
+              {EXPEDITION_STOPS.length}
+            </p>
+            <h2 className="mt-1 text-xl font-extrabold">
+              {expeditionStop.name}, {expeditionStop.province}
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-white/80">
+              {expeditionStop.focus}
+            </p>
+            <p className="mt-2 text-xs leading-5 text-white/60">
+              Bank soal khusus ekspedisi: IPAS untuk kelas 4–6 dan IPS untuk
+              kelas 7–9.
+            </p>
+            <Link
+              href="/"
+              className="mt-4 inline-flex text-xs font-bold text-accent-300 underline decoration-accent-300/50 underline-offset-4"
+            >
+              Kembali ke peta ekspedisi
+            </Link>
+          </section>
+        ) : null}
 
         {/* Kelas tetap terbuka untuk seluruh jenjang yang didukung. */}
         <div className="mt-7">
@@ -401,7 +453,7 @@ export function GameClient({
             Daftarnya disusun di server, karena penyusunannya membaca bank
             soal beserta kuncinya.
             ============================================================ */}
-        {subjects.length > 1 ? (
+        {!expeditionStop && subjects.length > 1 ? (
           <div className="mt-7">
             <p className="text-2xs font-extrabold uppercase tracking-wider text-sand-600">
               Mau belajar apa?
@@ -467,7 +519,9 @@ export function GameClient({
                   Misi Kilat
                 </h2>
                 <p className="mt-2 max-w-xl text-sm leading-6 text-white/80">
-                  Jawab 5 soal tanpa timer, kumpulkan poin, dan lihat hasilmu.
+                  {expeditionStop
+                    ? "Jawab lima soal tanpa timer. Selesaikan seluruh soal untuk mencatat pos ini dan membuka perjalanan berikutnya."
+                    : "Jawab 5 soal tanpa timer, kumpulkan poin, dan lihat hasilmu."}
                 </p>
               </div>
             </div>
@@ -483,17 +537,20 @@ export function GameClient({
           </div>
         </section>
 
-        <div className="mt-9">
-          <p className="eyebrow text-brand-700">PILIHAN TANTANGAN LAIN</p>
-          <h2 className="font-display mt-2 text-2xl font-extrabold tracking-tight text-brand-950 md:text-3xl">
-            Mau coba yang berbeda?
-          </h2>
-        </div>
+        {!expeditionStop ? (
+          <div className="mt-9">
+            <p className="eyebrow text-brand-700">PILIHAN TANTANGAN LAIN</p>
+            <h2 className="font-display mt-2 text-2xl font-extrabold tracking-tight text-brand-950 md:text-3xl">
+              Mau coba yang berbeda?
+            </h2>
+          </div>
+        ) : null}
 
         {isEphemeral ? (
           <p className="mt-6 rounded-2xl border border-warn-200 bg-warn-50 px-4 py-3 text-xs font-semibold leading-6 text-warn-800">
-            Progres belum tersimpan: penyimpanan sedang disiapkan. Kamu tetap
-            bisa bermain dan melihat hasilmu sekarang.
+            {expeditionStop
+              ? "Pos ini tersimpan hanya di perangkat ini karena kamu bermain tanpa akun."
+              : "Progres akun belum tersimpan. Kamu tetap bisa bermain dan melihat hasilmu sekarang."}
           </p>
         ) : null}
 
@@ -506,7 +563,8 @@ export function GameClient({
           </div>
         ) : null}
 
-        <div className="mt-8 grid gap-5 sm:grid-cols-2">
+        {!expeditionStop ? (
+          <div className="mt-8 grid gap-5 sm:grid-cols-2">
           {MODES.filter((mode) => mode.id !== "quick_mission").map((mode) => (
             <button
               key={mode.id}
@@ -541,7 +599,8 @@ export function GameClient({
               </div>
             </button>
           ))}
-        </div>
+          </div>
+        ) : null}
       </div>
     );
   }
@@ -823,6 +882,9 @@ export function GameClient({
     const percent = Math.round(result.accuracy * 100);
     const isStrong = percent >= 80;
     const isPassing = percent >= 60;
+    const nextExpeditionStop = expeditionStop
+      ? EXPEDITION_STOPS[expeditionStop.order]
+      : undefined;
 
     // Kasus tepi: seluruh soal kehabisan waktu sehingga tidak ada yang
     // terjawab. Tanpa penanganan khusus, layar akan menampilkan "0 dari 0
@@ -949,23 +1011,46 @@ export function GameClient({
 
         {/* Ajakan mengulang ditempatkan tepat setelah perayaan: di sinilah
             anak paling ingin mencoba lagi. Sebelumnya hanya ada jalan keluar. */}
-        <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-          <button
-            type="button"
-            disabled={isPending}
-            onClick={() => begin(result.mode)}
-            className="flex-1 rounded-xl bg-brand-900 px-5 py-4 text-sm font-extrabold text-white shadow-[0_4px_14px_rgb(12_38_33/0.22)] transition hover:bg-brand-800 disabled:bg-sand-300"
-          >
-            {isPending ? "Menyiapkan…" : "COBA LAGI"}
-          </button>
-          <button
-            type="button"
-            onClick={() => setPhase("choose")}
-            className="flex-1 rounded-xl border-2 border-brand-900/12 bg-white px-5 py-4 text-sm font-extrabold text-brand-900 transition hover:border-brand-400 hover:bg-brand-50"
-          >
-            PILIH MISI LAIN
-          </button>
-        </div>
+        {expeditionStop ? (
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+            <Link
+              href={
+                nextExpeditionStop
+                  ? `/play?ekspedisi=${nextExpeditionStop.id}`
+                  : "/"
+              }
+              className="flex-1 rounded-xl bg-brand-900 px-5 py-4 text-center text-sm font-extrabold text-white shadow-[0_4px_14px_rgb(12_38_33/0.22)] transition hover:bg-brand-800"
+            >
+              {nextExpeditionStop
+                ? `LANJUT KE POS ${nextExpeditionStop.order}`
+                : "KEMBALI KE PETA"}
+            </Link>
+            <Link
+              href="/play"
+              className="flex-1 rounded-xl border-2 border-brand-900/12 bg-white px-5 py-4 text-center text-sm font-extrabold text-brand-900 transition hover:border-brand-400 hover:bg-brand-50"
+            >
+              LATIHAN BEBAS
+            </Link>
+          </div>
+        ) : (
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+            <button
+              type="button"
+              disabled={isPending}
+              onClick={() => begin(result.mode)}
+              className="flex-1 rounded-xl bg-brand-900 px-5 py-4 text-sm font-extrabold text-white shadow-[0_4px_14px_rgb(12_38_33/0.22)] transition hover:bg-brand-800 disabled:bg-sand-300"
+            >
+              {isPending ? "Menyiapkan…" : "COBA LAGI"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setPhase("choose")}
+              className="flex-1 rounded-xl border-2 border-brand-900/12 bg-white px-5 py-4 text-sm font-extrabold text-brand-900 transition hover:border-brand-400 hover:bg-brand-50"
+            >
+              PILIH MISI LAIN
+            </button>
+          </div>
+        )}
 
         <h2 className="mt-8 text-lg font-extrabold text-brand-950">
           Umpan balik per soal

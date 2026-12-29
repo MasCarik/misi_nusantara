@@ -2,7 +2,13 @@
 
 import { useEffect, useState } from "react";
 
-export function ActiveGradeBadge({ initialGrade }: { initialGrade: number }) {
+export function ActiveGradeBadge({
+  initialGrade,
+  contextLabel = "PETA AKTIF",
+}: {
+  initialGrade: number;
+  contextLabel?: string;
+}) {
   const [grade, setGrade] = useState(initialGrade);
 
   useEffect(() => {
@@ -18,5 +24,5 @@ export function ActiveGradeBadge({ initialGrade }: { initialGrade: number }) {
       window.removeEventListener("mission-grade-change", handleGradeChange);
   }, []);
 
-  return <>PETA AKTIF &bull; KELAS {grade}</>;
+  return <>{contextLabel} &bull; KELAS {grade}</>;
 }

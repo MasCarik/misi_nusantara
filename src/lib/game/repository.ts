@@ -34,7 +34,8 @@ export interface PlayerSummary {
  */
 export async function fetchQuestionsForGrade(
   grade: number,
-  subjectId?: string
+  subjectId?: string,
+  expeditionStopId?: string
 ): Promise<CurriculumQuestion[]> {
   const supabase = await createClient();
 
@@ -48,6 +49,9 @@ export async function fetchQuestionsForGrade(
 
   if (subjectId) {
     query = query.eq("subject_id", subjectId);
+  }
+  if (expeditionStopId) {
+    query = query.eq("context_ref", `expedition-${expeditionStopId}`);
   }
 
   const { data, error } = await query;
@@ -69,7 +73,11 @@ export async function fetchQuestionsForGrade(
     subjectId: row.subject_id,
     grade: row.grade_level,
     contextRef: row.context_ref ?? undefined,
-  }));
+  })).filter((question) =>
+    expeditionStopId
+      ? question.contextRef === `expedition-${expeditionStopId}`
+      : !question.contextRef?.startsWith("expedition-")
+  );
 }
 
 /**
@@ -137,6 +145,46 @@ export async function createSession(input: {
   }
 
   return data.id;
+}
+
+/** Membuat sesi ekspedisi melalui RPC yang memvalidasi urutan pos di database. */
+export async function createExpeditionSession(input: {
+  stopId: string;
+  gradeLevel: number;
+  seed: number;
+  config: Record<string, unknown>;
+}): Promise<string> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("start_expedition_session", {
+    target_stop_id: input.stopId,
+    target_grade_level: input.gradeLevel,
+    target_seed: input.seed,
+    base_config: input.config,
+  });
+
+  if (error) {
+    throw error;
+  }
+  if (typeof data !== "string") {
+    throw new Error("RPC sesi ekspedisi mengembalikan respons yang tidak valid.");
+  }
+
+  return data;
+}
+
+/** Pos akun dibaca dari ledger yang hanya dapat ditulis RPC penyelesaian sesi. */
+export async function fetchCompletedExpeditionStops(): Promise<string[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("expedition_progress")
+    .select("stop_id")
+    .order("completed_at", { ascending: true });
+
+  if (error) {
+    throw error;
+  }
+
+  return data.map((row) => row.stop_id);
 }
 
 /**

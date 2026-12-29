@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest";
+import { EXPEDITION_STOPS } from "@/lib/expedition/itinerary";
+import { selectQuestionPool } from "@/lib/game/question-pool.server";
+import {
+  EXPEDITION_BANK_ENTRIES,
+  EXPEDITION_OBJECTIVES,
+} from "./expedition.server";
+
+describe("bank soal ekspedisi", () => {
+  it("memiliki lima soal khusus untuk setiap pos dan jenjang 4-9", () => {
+    expect(EXPEDITION_BANK_ENTRIES).toHaveLength(24 * 6 * 5);
+
+    for (let grade = 4; grade <= 9; grade += 1) {
+      const prompts = EXPEDITION_BANK_ENTRIES.filter(
+        ({ question }) => question.grade === grade
+      ).map(({ question }) => question.prompt);
+      expect(new Set(prompts).size, `prompt kelas ${grade}`).toBe(24 * 5);
+    }
+
+    for (const stop of EXPEDITION_STOPS) {
+      for (let grade = 4; grade <= 9; grade += 1) {
+        const questions = EXPEDITION_BANK_ENTRIES.filter(
+          ({ question }) =>
+            question.contextRef === `expedition-${stop.id}` &&
+            question.grade === grade
+        );
+        expect(questions, `${stop.id}, kelas ${grade}`).toHaveLength(5);
+        expect(
+          new Set(questions.map(({ question }) => question.prompt)).size
+        ).toBe(5);
+      }
+    }
+  });
+
+  it("memetakan soal ke mapel dan tujuan pembelajaran sesuai jenjang", () => {
+    for (const { question } of EXPEDITION_BANK_ENTRIES) {
+      expect(question.subjectId).toBe(question.grade <= 6 ? "ipas" : "ips");
+      expect(question.objectiveId).toBe(
+        `expedition-${question.grade}-jelajah-wilayah`
+      );
+    }
+    expect(EXPEDITION_OBJECTIVES).toHaveLength(6);
+  });
+
+  it("menjaga opsi dan kunci tetap cocok serta pembahasan tersedia", () => {
+    const ids = EXPEDITION_BANK_ENTRIES.map(({ question }) => question.id);
+    expect(new Set(ids).size).toBe(ids.length);
+
+    for (const { question, key } of EXPEDITION_BANK_ENTRIES) {
+      expect(question.options).toHaveLength(4);
+      expect(new Set(question.options.map((option) => option.text)).size).toBe(4);
+      expect(
+        question.options.filter((option) => option.id === key.correctOptionId)
+      ).toHaveLength(1);
+      expect(question.explanation.trim().length).toBeGreaterThanOrEqual(12);
+      expect(question.hint.trim().length).toBeGreaterThanOrEqual(10);
+    }
+  });
+
+  it("memisahkan soal pos dari latihan bebas", () => {
+    const practice = selectQuestionPool([], { grade: 4, subjectId: "ipas" });
+    expect(practice.some((question) => question.contextRef?.startsWith("expedition-"))).toBe(false);
+
+    const sabang = selectQuestionPool([], {
+      grade: 4,
+      subjectId: "ipas",
+      expeditionStopId: "sabang",
+    });
+    expect(sabang).toHaveLength(5);
+    expect(sabang.every((question) => question.contextRef === "expedition-sabang")).toBe(true);
+  });
+});

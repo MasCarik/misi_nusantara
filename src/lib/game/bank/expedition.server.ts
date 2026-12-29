@@ -1,0 +1,266 @@
+import { EXPEDITION_STOPS } from "@/lib/expedition/itinerary";
+import type { Question } from "@/lib/game/types";
+import { choices } from "./choices";
+import { createRng } from "./rng";
+import type { BankEntry, BankQuestion } from "./types";
+
+interface ExpeditionQuestionSpec {
+  readonly prompt: string;
+  readonly answer: string;
+  readonly distractors: readonly [string, string, string];
+  readonly explanation: string;
+  readonly hint: string;
+}
+
+function item(
+  prompt: string,
+  answer: string,
+  distractors: readonly [string, string, string],
+  explanation: string,
+  hint: string
+): ExpeditionQuestionSpec {
+  return { prompt, answer, distractors, explanation, hint };
+}
+
+const QUESTION_BANK: Readonly<Record<string, readonly ExpeditionQuestionSpec[]>> = {
+  sabang: [
+    item("Sabang merupakan kota di provinsi mana?", "Aceh", ["Sumatera Utara", "Sumatera Barat", "Riau"], "Sabang berada di Provinsi Aceh, di ujung barat Indonesia.", "Cari provinsi yang berada paling utara di Sumatra."),
+    item("Pulau tempat Kota Sabang berada bernama ...", "Pulau Weh", ["Pulau Nias", "Pulau Simeulue", "Pulau Enggano"], "Kota Sabang terletak di Pulau Weh, lepas pantai utara Aceh.", "Pulau ini berada di sebelah barat laut Banda Aceh."),
+    item("Tugu Kilometer Nol Indonesia di Sabang menandai ...", "titik acuan paling barat Indonesia", ["titik paling utara Asia", "pusat pemerintahan Aceh", "batas Indonesia dan Malaysia"], "Tugu tersebut menjadi penanda geografis titik paling barat wilayah Indonesia.", "Pikirkan arah mata angin yang berlawanan dengan Merauke."),
+    item("Perairan di sekitar Sabang penting bagi pelayaran karena berada dekat ...", "jalur masuk Selat Malaka", ["Selat Makassar bagian selatan", "Laut Arafura", "Teluk Cenderawasih"], "Letak Sabang dekat pintu masuk utara Selat Malaka menjadikannya kawasan strategis pelayaran.", "Selat ini menghubungkan Samudra Hindia dan Laut Cina Selatan."),
+    item("Pulau Rubiah di sekitar Sabang dikenal sebagai tujuan untuk menikmati ...", "kehidupan bawah laut dan terumbu karang", ["padang salju", "hutan pinus pegunungan", "kawah belerang aktif"], "Perairan Pulau Rubiah dikenal dengan terumbu karang dan kegiatan wisata bahari.", "Pilih lingkungan yang berada di bawah permukaan laut."),
+  ],
+  "banda-aceh": [
+    item("Banda Aceh adalah ibu kota provinsi ...", "Aceh", ["Sumatera Utara", "Sumatera Barat", "Riau"], "Banda Aceh merupakan ibu kota Provinsi Aceh.", "Kota ini berada di ujung utara Pulau Sumatra."),
+    item("Masjid bersejarah yang menjadi salah satu ikon Banda Aceh adalah ...", "Masjid Raya Baiturrahman", ["Masjid Istiqlal", "Masjid Menara Kudus", "Masjid Agung Demak"], "Masjid Raya Baiturrahman menjadi landmark penting di pusat Banda Aceh.", "Nama masjid ini sering muncul dalam kisah sejarah Aceh."),
+    item("Museum Tsunami Aceh terutama mengajak pengunjung mengenang peristiwa ...", "tsunami Samudra Hindia 2004", ["letusan Krakatau 1883", "gempa Yogyakarta 2006", "banjir Jakarta 2007"], "Museum ini dibangun sebagai ruang edukasi dan kenangan atas tsunami Aceh pada 2004.", "Peristiwa tersebut terjadi pada 26 Desember."),
+    item("Sungai yang mengalir melalui wilayah Banda Aceh dikenal sebagai ...", "Krueng Aceh", ["Sungai Mahakam", "Sungai Kapuas", "Sungai Bengawan Solo"], "Krueng Aceh adalah sungai utama yang melintasi Banda Aceh.", "Kata krueng berarti sungai dalam bahasa Aceh."),
+    item("Tari Saman berasal dari masyarakat Gayo di wilayah ...", "Aceh", ["Bali", "Maluku", "Sulawesi Utara"], "Tari Saman berkembang di masyarakat Gayo, yang berada di Provinsi Aceh.", "Tari ini dikenal dengan gerak duduk dan tepukan yang kompak."),
+  ],
+  medan: [
+    item("Kota Medan berada di provinsi ...", "Sumatera Utara", ["Sumatera Selatan", "Riau", "Aceh"], "Medan merupakan ibu kota Provinsi Sumatera Utara.", "Provinsi ini juga mencakup kawasan Danau Toba."),
+    item("Istana Maimun merupakan peninggalan Kesultanan ...", "Deli", ["Banten", "Ternate", "Gowa"], "Istana Maimun dibangun pada masa Kesultanan Deli dan menjadi landmark Medan.", "Kesultanan ini berkembang di wilayah pesisir timur Sumatra Utara."),
+    item("Masjid bersejarah di Medan yang dikenal dengan nama Masjid Raya adalah ...", "Masjid Raya Al-Mashun", ["Masjid Agung Banten", "Masjid Menara Kudus", "Masjid Raya Baiturrahman"], "Masjid Raya Al-Mashun dibangun pada masa Kesultanan Deli.", "Masjid ini berada tidak jauh dari Istana Maimun."),
+    item("Rumah Tjong A Fie di Medan memperlihatkan jejak sejarah ...", "seorang saudagar dan keberagaman kota", ["kerajaan maritim Sriwijaya", "perjuangan Diponegoro", "kesultanan Ternate"], "Rumah Tjong A Fie terkait dengan saudagar berpengaruh dan sejarah masyarakat majemuk Medan.", "Tokoh yang terkait dengannya dikenal sebagai saudagar Tionghoa-Medan."),
+    item("Danau Toba berada di provinsi yang sama dengan Medan, yaitu ...", "Sumatera Utara", ["Sumatera Barat", "Kalimantan Barat", "Sulawesi Selatan"], "Danau Toba dan Medan sama-sama berada di Provinsi Sumatera Utara, meski lokasinya berbeda.", "Bedakan provinsi dengan kota."),
+  ],
+  palembang: [
+    item("Palembang merupakan ibu kota provinsi ...", "Sumatera Selatan", ["Sumatera Barat", "Lampung", "Jambi"], "Palembang adalah ibu kota Provinsi Sumatera Selatan.", "Nama provinsi ini menunjukkan letaknya di bagian selatan Pulau Sumatra."),
+    item("Sungai besar yang membelah Palembang adalah Sungai ...", "Musi", ["Kapuas", "Mahakam", "Barito"], "Sungai Musi menjadi unsur penting dalam sejarah, transportasi, dan kehidupan Palembang.", "Sungai ini mengalir menuju Selat Bangka."),
+    item("Jembatan ikonik yang melintasi Sungai Musi di Palembang bernama ...", "Jembatan Ampera", ["Jembatan Barito", "Jembatan Mahakam", "Jembatan Suramadu"], "Jembatan Ampera menghubungkan kawasan di kedua sisi Sungai Musi.", "Namanya merupakan singkatan dari Amanat Penderitaan Rakyat."),
+    item("Kerajaan maritim yang berpusat di kawasan Palembang pada masa lampau adalah ...", "Sriwijaya", ["Majapahit", "Mataram Kuno", "Kutai"], "Sriwijaya berkembang sebagai kerajaan maritim yang berpengaruh di Sumatra.", "Kerajaan ini dikenal memiliki hubungan dagang dan pelayaran luas."),
+    item("Pempek, makanan khas Palembang, bahan utamanya adalah ...", "ikan dan sagu", ["daging sapi dan gandum", "jagung dan santan", "singkong dan kacang"], "Pempek dibuat dari ikan yang dicampur tepung sagu, lalu biasanya disajikan dengan cuko.", "Bahan utamanya berasal dari hasil perairan dan pati."),
+  ],
+  jakarta: [
+    item("Jakarta berada di pesisir utara Pulau ...", "Jawa", ["Sumatra", "Kalimantan", "Sulawesi"], "Jakarta terletak di bagian utara Pulau Jawa.", "Pulau ini juga menjadi lokasi Bandung dan Yogyakarta."),
+    item("Monumen Nasional atau Monas dibangun sebagai lambang ...", "perjuangan dan kemerdekaan Indonesia", ["perdagangan rempah Maluku", "kerajaan Sriwijaya", "pelayaran Bugis"], "Monas merupakan monumen nasional yang mengenang perjuangan kemerdekaan Indonesia.", "Bentuk puncaknya menyerupai nyala api."),
+    item("Kawasan Kota Tua Jakarta menyimpan banyak bangunan dari masa ...", "Batavia pada zaman kolonial", ["Kesultanan Gowa", "Kerajaan Kutai", "Kesultanan Deli"], "Kota Tua memperlihatkan jejak Batavia sebagai pusat pemerintahan dan perdagangan kolonial.", "Nama lama Jakarta pada masa kolonial adalah Batavia."),
+    item("Pelabuhan lama Jakarta yang menjadi bagian sejarah perdagangan adalah ...", "Sunda Kelapa", ["Tanjung Perak", "Pelabuhan Ternate", "Teluk Bayur"], "Pelabuhan Sunda Kelapa telah lama menjadi tempat aktivitas pelayaran dan perdagangan.", "Pelabuhan ini berada dekat kawasan Kota Tua."),
+    item("Kota pesisir seperti Jakarta perlu memperhatikan pengelolaan ...", "drainase, sungai, dan risiko banjir", ["gletser dan longsoran salju", "hutan tundra", "letusan gunung api bawah laut"], "Pengelolaan air dan drainase penting untuk mengurangi risiko banjir di kota pesisir.", "Pilih tantangan yang berkaitan dengan banyaknya air."),
+  ],
+  bandung: [
+    item("Kota Bandung merupakan ibu kota provinsi ...", "Jawa Barat", ["Jawa Tengah", "Banten", "Jawa Timur"], "Bandung adalah ibu kota Provinsi Jawa Barat.", "Provinsi ini berada di bagian barat Pulau Jawa."),
+    item("Gedung Sate di Bandung sekarang dikenal sebagai kantor pemerintahan ...", "Provinsi Jawa Barat", ["Provinsi Bali", "Kota Surabaya", "Kabupaten Sleman"], "Gedung Sate menjadi pusat pemerintahan Provinsi Jawa Barat.", "Nama gedung berasal dari bentuk ornamen di puncaknya."),
+    item("Konferensi Asia-Afrika tahun 1955 diselenggarakan di ...", "Bandung", ["Jakarta", "Makassar", "Denpasar"], "Bandung menjadi tuan rumah Konferensi Asia-Afrika pada tahun 1955.", "Peristiwa ini dikenang melalui Museum Konferensi Asia Afrika."),
+    item("Angklung, alat musik dari bambu, berkembang kuat dalam budaya ...", "Sunda di Jawa Barat", ["Asmat di Papua Selatan", "Gayo di Aceh", "Bugis di Sulawesi Selatan"], "Angklung dikenal sebagai alat musik tradisional masyarakat Sunda di Jawa Barat.", "Alat musik ini dimainkan dengan cara digoyangkan."),
+    item("Udara Bandung yang relatif sejuk berkaitan dengan letaknya di kawasan ...", "dataran tinggi dan cekungan yang dikelilingi pegunungan", ["delta sungai tropis", "dataran es kutub", "gurun pasir"], "Bandung berada di cekungan dataran tinggi yang dikelilingi kawasan pegunungan.", "Perhatikan ketinggian dan bentuk wilayahnya."),
+  ],
+  yogyakarta: [
+    item("Yogyakarta merupakan daerah istimewa di Pulau ...", "Jawa", ["Sumatra", "Bali", "Kalimantan"], "Daerah Istimewa Yogyakarta berada di bagian selatan Pulau Jawa.", "Wilayah ini bertetangga dengan Jawa Tengah."),
+    item("Keraton Yogyakarta memiliki peran sebagai pusat ...", "budaya dan Kesultanan Yogyakarta", ["pemerintahan Kesultanan Deli", "pelabuhan Sriwijaya", "kawasan tambang"], "Keraton menjadi pusat budaya sekaligus tempat tinggal Sultan Yogyakarta.", "Keraton bukan hanya bangunan wisata."),
+    item("Jalan terkenal yang menjadi kawasan belanja dan wisata di pusat kota adalah ...", "Malioboro", ["Braga", "Pattimura", "Losari"], "Malioboro merupakan salah satu kawasan utama wisata dan perdagangan di Yogyakarta.", "Namanya sering dikaitkan dengan pengalaman berjalan kaki di pusat kota."),
+    item("Batik Yogyakarta merupakan warisan budaya berupa ...", "kain bermotif yang dibuat dengan teknik perintang warna", ["anyaman daun untuk atap", "alat musik tiup dari bambu", "perahu bercadik"], "Batik dibuat dengan menerapkan lilin pada kain sebelum proses pewarnaan.", "Perhatikan teknik menggambar motif pada kain."),
+    item("Candi Prambanan berada di wilayah perbatasan Yogyakarta dan ...", "Jawa Tengah", ["Jawa Barat", "Banten", "Jawa Timur"], "Kompleks Prambanan berada di kawasan perbatasan Daerah Istimewa Yogyakarta dan Jawa Tengah.", "Situs ini berada di sisi timur Yogyakarta."),
+  ],
+  denpasar: [
+    item("Denpasar merupakan ibu kota Provinsi ...", "Bali", ["Nusa Tenggara Barat", "Jawa Timur", "Nusa Tenggara Timur"], "Denpasar adalah ibu kota Provinsi Bali.", "Provinsi ini mencakup Pulau Bali dan pulau-pulau kecil di sekitarnya."),
+    item("Bali Museum di Denpasar terutama menyimpan koleksi tentang ...", "sejarah dan kebudayaan Bali", ["sejarah Kesultanan Ternate", "fauna Kutub Selatan", "kerajaan Sriwijaya saja"], "Bali Museum memperkenalkan sejarah, seni, dan kebudayaan Bali.", "Museum ini berada di pusat Denpasar."),
+    item("Lapangan Puputan Badung di Denpasar mengingatkan masyarakat pada ...", "peristiwa perlawanan rakyat Bali", ["Konferensi Asia-Afrika", "perang Diponegoro", "peristiwa Rengasdengklok"], "Nama Puputan Badung berkaitan dengan perlawanan masyarakat Badung pada masa kolonial.", "Puputan merujuk pada perlawanan habis-habisan."),
+    item("Subak di Bali adalah sistem tradisional untuk mengatur ...", "pembagian air irigasi sawah", ["pelayaran antarpulau", "penambangan batu bara", "perdagangan kain"], "Subak mengatur kerja sama petani dalam pembagian dan pengelolaan air irigasi.", "Sistem ini berkaitan erat dengan sawah dan pertanian."),
+    item("Pariwisata yang bertanggung jawab di Bali sebaiknya dilakukan dengan ...", "menghormati adat dan menjaga lingkungan", ["mengambil benda dari tempat suci", "membuang sampah ke laut", "mengabaikan aturan setempat"], "Pengunjung perlu menghormati masyarakat, tempat suci, dan lingkungan yang mereka kunjungi.", "Pilih tindakan yang menjaga hubungan baik dengan warga."),
+  ],
+  pontianak: [
+    item("Pontianak merupakan ibu kota Provinsi ...", "Kalimantan Barat", ["Kalimantan Timur", "Kalimantan Selatan", "Kalimantan Utara"], "Pontianak adalah ibu kota Provinsi Kalimantan Barat.", "Provinsi ini berada di sisi barat Pulau Kalimantan."),
+    item("Sungai besar yang melintasi Pontianak adalah Sungai ...", "Kapuas", ["Musi", "Mahakam", "Bengawan Solo"], "Sungai Kapuas melintasi Pontianak dan berperan penting bagi kehidupan wilayah tersebut.", "Sungai ini mengalir di Pulau Kalimantan."),
+    item("Tugu Khatulistiwa di Pontianak menandai lokasi yang dilalui garis ...", "khatulistiwa", ["balik utara", "bujur nol dunia", "balik selatan"], "Pontianak dikenal sebagai salah satu kota yang dilalui garis khatulistiwa.", "Garis ini membagi Bumi menjadi belahan utara dan selatan."),
+    item("Sungai Kapuas sejak lama membantu masyarakat untuk ...", "transportasi dan kegiatan sehari-hari", ["berpindah antargletser", "mengairi kebun kurma gurun", "membangun jalur kereta bawah laut"], "Sungai menjadi jalur transportasi dan sumber kehidupan bagi banyak permukiman di Kalimantan.", "Pilih manfaat yang paling sesuai dengan sungai besar."),
+    item("Karena berada di sekitar khatulistiwa, Pontianak beriklim ...", "tropis", ["kutub", "gurun dingin", "mediterania bersalju"], "Wilayah khatulistiwa memiliki iklim tropis dengan suhu hangat sepanjang tahun.", "Wilayah ini menerima sinar Matahari cukup tinggi."),
+  ],
+  "palangka-raya": [
+    item("Palangka Raya adalah ibu kota Provinsi ...", "Kalimantan Tengah", ["Kalimantan Barat", "Kalimantan Selatan", "Kalimantan Timur"], "Palangka Raya merupakan ibu kota Provinsi Kalimantan Tengah.", "Provinsi ini berada di bagian tengah Pulau Kalimantan."),
+    item("Sungai yang mengalir melalui Palangka Raya adalah Sungai ...", "Kahayan", ["Kapuas", "Musi", "Brantas"], "Sungai Kahayan menjadi salah satu sungai utama di Kalimantan Tengah dan melewati Palangka Raya.", "Nama sungainya juga digunakan pada jembatan terkenal di kota ini."),
+    item("Rumah panjang tradisional masyarakat Dayak yang dikenal luas disebut ...", "rumah betang", ["rumah gadang", "rumah kebaya", "rumah baileo"], "Rumah betang merupakan bentuk rumah panjang yang dikenal pada sejumlah masyarakat Dayak.", "Bangunan ini dirancang untuk dihuni bersama."),
+    item("Lahan gambut perlu dijaga karena dapat menyimpan banyak ...", "karbon dan air", ["garam dan salju", "batu kapur cair", "pasir gurun"], "Gambut menyimpan karbon dan air, sehingga kerusakannya dapat berdampak pada iklim dan kebakaran.", "Pikirkan fungsi tanah basah yang kaya bahan organik."),
+    item("Tindakan yang membantu mencegah kebakaran lahan gambut adalah ...", "tidak membuka lahan dengan cara membakar", ["mengeringkan seluruh rawa", "membakar semak saat kemarau", "membuang puntung rokok"], "Pembakaran dapat memicu kebakaran gambut yang sulit dipadamkan dan menghasilkan asap.", "Pilih tindakan pencegahan, bukan pemicu api."),
+  ],
+  banjarmasin: [
+    item("Banjarmasin merupakan ibu kota Provinsi ...", "Kalimantan Selatan", ["Kalimantan Tengah", "Kalimantan Timur", "Kalimantan Barat"], "Banjarmasin adalah ibu kota Provinsi Kalimantan Selatan.", "Provinsi ini berada di bagian tenggara Pulau Kalimantan."),
+    item("Sungai yang membelah kawasan Banjarmasin dan menjadi jalur kehidupan kota adalah Sungai ...", "Martapura", ["Kapuas", "Mahakam", "Musi"], "Sungai Martapura mengalir melalui Banjarmasin dan terhubung dengan Sungai Barito.", "Sungai ini menjadi nama salah satu kawasan kota."),
+    item("Banyaknya sungai dan kanal membuat Banjarmasin dikenal sebagai ...", "kota seribu sungai", ["kota seribu gunung", "kota seribu candi", "kota seribu danau"], "Jaringan sungai dan kanal membentuk ciri khas kehidupan Banjarmasin.", "Julukan kota ini merujuk pada bentang airnya."),
+    item("Kain tradisional khas Kalimantan Selatan disebut kain ...", "Sasirangan", ["Ulos", "Tapis", "Songket Palembang"], "Sasirangan adalah kain tradisional yang berkembang di Kalimantan Selatan.", "Motif kain ini dibuat dengan teknik jelujur dan ikat celup."),
+    item("Kota lahan basah seperti Banjarmasin perlu menjaga ...", "sungai dan kawasan rawa", ["terumbu karang kutub", "gletser pegunungan", "padang pasir"], "Sungai dan rawa membantu mengatur air serta menjadi bagian penting ekosistem kota.", "Pilih dua ekosistem yang banyak ditemukan di dataran rendah berair."),
+  ],
+  samarinda: [
+    item("Samarinda merupakan ibu kota Provinsi ...", "Kalimantan Timur", ["Kalimantan Barat", "Kalimantan Selatan", "Kalimantan Tengah"], "Samarinda adalah ibu kota Provinsi Kalimantan Timur.", "Provinsi ini juga mencakup wilayah yang berbatasan dengan Kalimantan Utara."),
+    item("Sungai utama yang melintasi Samarinda adalah Sungai ...", "Mahakam", ["Kapuas", "Kahayan", "Musi"], "Sungai Mahakam mengalir melalui Samarinda dan menjadi jalur penting di Kalimantan Timur.", "Sungai ini bermuara di Selat Makassar."),
+    item("Kain tenun yang menjadi salah satu kerajinan khas Samarinda dikenal sebagai ...", "Sarung Samarinda", ["Ulos", "Sasirangan", "Tenun ikat Sumba"], "Sarung Samarinda merupakan kerajinan tenun yang berkembang di kota ini.", "Namanya sama dengan nama kota."),
+    item("Masjid besar yang menjadi salah satu landmark Samarinda adalah ...", "Masjid Islamic Center Samarinda", ["Masjid Raya Baiturrahman", "Masjid Istiqlal", "Masjid Agung Demak"], "Masjid Islamic Center Samarinda merupakan landmark di tepi Sungai Mahakam.", "Namanya memakai istilah pusat Islam dalam bahasa Inggris."),
+    item("Menjaga kualitas Sungai Mahakam penting karena sungai mendukung ...", "ekosistem, transportasi, dan kehidupan warga", ["perjalanan kereta antarbenua", "pembentukan salju abadi", "irigasi gurun"], "Sungai besar mendukung kehidupan manusia sekaligus berbagai makhluk hidup.", "Pilih manfaat sungai yang saling berkaitan."),
+  ],
+  makassar: [
+    item("Makassar merupakan ibu kota Provinsi ...", "Sulawesi Selatan", ["Sulawesi Tengah", "Sulawesi Utara", "Gorontalo"], "Makassar adalah ibu kota Provinsi Sulawesi Selatan.", "Provinsi ini berada di bagian selatan Pulau Sulawesi."),
+    item("Benteng bersejarah di Makassar yang dahulu bernama Ujung Pandang adalah ...", "Benteng Rotterdam", ["Benteng Vredeburg", "Benteng Marlborough", "Benteng Duurstede"], "Benteng Rotterdam merupakan peninggalan sejarah penting di Makassar.", "Nama lamanya berkaitan dengan nama kota ini."),
+    item("Perahu tradisional yang terkenal dari masyarakat Bugis-Makassar adalah ...", "perahu pinisi", ["jukung", "sampan kajang", "perahu sandeq"], "Pinisi dikenal sebagai tradisi pembuatan kapal masyarakat Sulawesi Selatan.", "Kapal ini terkenal untuk pelayaran jarak jauh."),
+    item("Kawasan Pantai Losari di Makassar terutama berfungsi sebagai ...", "ruang publik di tepi laut", ["kawasan hutan pegunungan", "pusat perkebunan teh", "danau kawah"], "Pantai Losari menjadi ruang publik dan tujuan warga menikmati kawasan pesisir kota.", "Tempat ini berada di tepi laut dan ramai dikunjungi."),
+    item("Letak Makassar yang menghadap Selat Makassar mendukung perannya sebagai ...", "kota pelabuhan dan perdagangan", ["kota pertambangan es", "pusat pertanian gandum", "kota di pedalaman gurun"], "Posisi pesisir dan pelabuhannya mendukung kegiatan perdagangan dan pelayaran.", "Pilih kegiatan yang bergantung pada akses laut."),
+  ],
+  palu: [
+    item("Palu merupakan ibu kota Provinsi ...", "Sulawesi Tengah", ["Sulawesi Selatan", "Sulawesi Utara", "Gorontalo"], "Palu adalah ibu kota Provinsi Sulawesi Tengah.", "Provinsi ini berada di bagian tengah Pulau Sulawesi."),
+    item("Kota Palu berada di ujung sebuah teluk bernama ...", "Teluk Palu", ["Teluk Tomini", "Teluk Bone", "Teluk Cenderawasih"], "Teluk Palu membentuk bentang alam pesisir tempat kota ini berkembang.", "Nama teluknya sama dengan nama kotanya."),
+    item("Palu berada dekat jalur sesar aktif yang dikenal sebagai ...", "Sesar Palu-Koro", ["Sesar Lembang", "Sesar Semangko", "Sesar Opak"], "Sesar Palu-Koro adalah salah satu sesar aktif di Sulawesi Tengah.", "Nama sesar ini menggabungkan nama kota dan wilayah di Sulawesi."),
+    item("Pengalaman gempa dan tsunami mengajarkan warga pesisir pentingnya ...", "memahami jalur evakuasi dan kesiapsiagaan", ["membangun di pantai tanpa rencana", "mengabaikan peringatan resmi", "menutup semua jalur keluar"], "Kesiapsiagaan dan pemahaman jalur evakuasi membantu mengurangi risiko bencana.", "Pilih tindakan yang dilakukan sebelum keadaan darurat."),
+    item("Teluk dan kawasan pesisir perlu dirawat dengan cara ...", "mengurangi sampah dan menjaga ekosistem laut", ["membuang limbah ke pantai", "mengambil seluruh karang", "menutup muara sungai"], "Kebersihan pesisir membantu menjaga kesehatan ekosistem laut dan kehidupan warga.", "Pilih kebiasaan yang tidak merusak habitat."),
+  ],
+  gorontalo: [
+    item("Gorontalo adalah ibu kota Provinsi ...", "Gorontalo", ["Sulawesi Utara", "Sulawesi Tengah", "Sulawesi Selatan"], "Kota Gorontalo merupakan ibu kota Provinsi Gorontalo.", "Nama kota dan provinsinya sama."),
+    item("Dulohupa di Gorontalo merupakan nama sebuah ...", "rumah adat", ["perahu tradisional", "tarian perang", "kain tenun"], "Dulohupa adalah rumah adat yang menjadi salah satu simbol budaya Gorontalo.", "Bangunan ini digunakan sebagai tempat pertemuan adat."),
+    item("Busana adat pengantin Gorontalo yang dikenal dengan nama Biliu dan Makuta digunakan dalam ...", "upacara perkawinan adat", ["upacara panen garam", "perlombaan perahu", "ritual menangkap ikan"], "Biliu dan Makuta merupakan busana adat yang dikenakan dalam rangkaian perkawinan Gorontalo.", "Keduanya adalah pakaian, bukan alat atau tempat."),
+    item("Danau Limboto yang berada di kawasan Gorontalo perlu dijaga karena menjadi ...", "habitat dan sumber penghidupan masyarakat", ["padang es", "gunung api aktif", "gurun pasir"], "Danau Limboto merupakan ekosistem penting bagi ikan, burung, dan masyarakat sekitar.", "Pikirkan fungsi danau bagi alam dan warga."),
+    item("Salah satu cara menjaga danau adalah ...", "mengurangi pencemaran dan menjaga daerah aliran sungai", ["membuang sampah ke air", "menutup semua saluran masuk", "mengambil ikan tanpa batas"], "Kualitas danau dipengaruhi oleh sampah dan kegiatan di wilayah tangkapan airnya.", "Pilih tindakan yang menjaga sumber air dari hulu."),
+  ],
+  manado: [
+    item("Manado merupakan ibu kota Provinsi ...", "Sulawesi Utara", ["Sulawesi Selatan", "Sulawesi Tengah", "Gorontalo"], "Manado adalah ibu kota Provinsi Sulawesi Utara.", "Provinsi ini berada di ujung utara Pulau Sulawesi."),
+    item("Taman Nasional Bunaken dikenal terutama karena ekosistem ...", "laut dan terumbu karang", ["hutan pinus dan salju", "padang rumput savana kering", "gurun batu"], "Bunaken terkenal dengan keanekaragaman hayati laut dan terumbu karangnya.", "Kawasan ini berada di perairan dekat Manado."),
+    item("Makanan khas Manado berbahan beragam sayuran dan dikenal sebagai ...", "tinutuan", ["pempek", "gudeg", "papeda"], "Tinutuan atau bubur Manado dibuat dengan campuran bahan pangan seperti sayuran.", "Hidangan ini sering disebut bubur Manado."),
+    item("Manado menghadap kawasan perairan yang dikenal sebagai ...", "Teluk Manado", ["Teluk Jakarta", "Teluk Bayur", "Teluk Bima"], "Teluk Manado berada di sisi kota dan menjadi bagian penting bentang pesisirnya.", "Nama teluknya sama dengan nama kota."),
+    item("Menjaga terumbu karang dapat dilakukan dengan ...", "tidak menginjak atau mengambil karang", ["membuang jangkar di atas karang", "memberi makan satwa laut sembarangan", "membuang plastik ke laut"], "Terumbu karang tumbuh lambat dan mudah rusak oleh sentuhan serta pencemaran.", "Pilih perilaku wisata laut yang paling ramah."),
+  ],
+  mataram: [
+    item("Mataram merupakan ibu kota Provinsi ...", "Nusa Tenggara Barat", ["Nusa Tenggara Timur", "Bali", "Jawa Timur"], "Mataram adalah ibu kota Provinsi Nusa Tenggara Barat.", "Provinsi ini mencakup Pulau Lombok dan Pulau Sumbawa."),
+    item("Kota Mataram berada di Pulau ...", "Lombok", ["Sumbawa", "Flores", "Bali"], "Mataram terletak di Pulau Lombok.", "Pulau ini berada di sebelah timur Bali."),
+    item("Masyarakat asli yang banyak tinggal di Pulau Lombok adalah masyarakat ...", "Sasak", ["Asmat", "Baduy", "Dayak Ngaju"], "Sasak merupakan kelompok masyarakat utama yang berasal dari Pulau Lombok.", "Nama ini terkait erat dengan budaya Lombok."),
+    item("Pusat peribadatan dan landmark modern di Mataram adalah ...", "Islamic Center NTB", ["Monas", "Tugu Khatulistiwa", "Benteng Rotterdam"], "Islamic Center NTB menjadi salah satu landmark penting di Mataram.", "Nama tempat ini mencakup singkatan provinsinya."),
+    item("Kehidupan di pulau dengan musim kering perlu didukung kebiasaan ...", "menghemat air dan menjaga sumber mata air", ["membiarkan keran terus terbuka", "mencemari sungai", "menebang hutan di daerah resapan"], "Penghematan air dan perlindungan daerah resapan membantu menghadapi musim kering.", "Pilih tindakan yang menjaga ketersediaan air."),
+  ],
+  bima: [
+    item("Kota Bima berada di provinsi ...", "Nusa Tenggara Barat", ["Nusa Tenggara Timur", "Sulawesi Selatan", "Bali"], "Kota Bima merupakan bagian dari Provinsi Nusa Tenggara Barat.", "Kota ini berada di Pulau Sumbawa."),
+    item("Pulau tempat Kota Bima berada adalah Pulau ...", "Sumbawa", ["Lombok", "Flores", "Alor"], "Kota Bima terletak di bagian timur Pulau Sumbawa.", "Pulau ini termasuk Provinsi Nusa Tenggara Barat."),
+    item("Masyarakat dan budaya Bima juga dikenal dengan sebutan ...", "Mbojo", ["Sasak", "Minahasa", "Gayo"], "Mbojo adalah sebutan bagi masyarakat dan bahasa Bima.", "Istilah ini digunakan di wilayah timur Sumbawa."),
+    item("Asi Mbojo di Kota Bima merupakan peninggalan ...", "Kesultanan Bima", ["Kesultanan Deli", "Kerajaan Sriwijaya", "Kesultanan Ternate"], "Asi Mbojo adalah kompleks istana yang terkait dengan sejarah Kesultanan Bima.", "Kata asi berarti istana dalam bahasa setempat."),
+    item("Gunung Tambora di Pulau Sumbawa penting dipelajari karena ...", "letusan besarnya berdampak luas pada lingkungan dan iklim", ["menjadi gunung es tertinggi di Indonesia", "berada di tengah Kota Bima", "merupakan terumbu karang"], "Letusan Tambora tahun 1815 termasuk peristiwa vulkanik besar yang berdampak hingga luar wilayahnya.", "Peristiwa ini terjadi pada abad ke-19."),
+  ],
+  "labuan-bajo": [
+    item("Labuan Bajo berada di Kabupaten Manggarai Barat, Provinsi ...", "Nusa Tenggara Timur", ["Nusa Tenggara Barat", "Bali", "Maluku"], "Labuan Bajo berada di Manggarai Barat, Nusa Tenggara Timur.", "Provinsi ini mencakup Pulau Flores."),
+    item("Labuan Bajo terletak di Pulau ...", "Flores", ["Lombok", "Timor", "Sumbawa"], "Labuan Bajo berada di bagian barat Pulau Flores.", "Pulau ini termasuk Nusa Tenggara Timur."),
+    item("Taman nasional yang menjadi tujuan perjalanan dari Labuan Bajo adalah ...", "Taman Nasional Komodo", ["Taman Nasional Ujung Kulon", "Taman Nasional Bunaken", "Taman Nasional Way Kambas"], "Labuan Bajo menjadi pintu perjalanan menuju Taman Nasional Komodo.", "Kawasan ini melindungi satwa bernama komodo."),
+    item("Komodo hidup alami di sejumlah pulau di wilayah ...", "Nusa Tenggara Timur", ["Sumatera Barat", "Kalimantan Tengah", "Jawa Barat"], "Komodo hidup alami di pulau-pulau seperti Komodo, Rinca, dan wilayah sekitarnya di Nusa Tenggara Timur.", "Satwa ini tidak berasal dari pulau besar di Indonesia bagian barat."),
+    item("Wisata alam di kawasan Komodo sebaiknya dilakukan dengan ...", "mengikuti aturan pemandu dan menjaga jarak dari satwa", ["memberi makan komodo", "meninggalkan sampah", "berjalan sendiri mendekati satwa"], "Aturan pemandu membantu melindungi pengunjung dan satwa liar.", "Pilih tindakan yang aman bagi manusia dan hewan."),
+  ],
+  kupang: [
+    item("Kupang merupakan ibu kota Provinsi ...", "Nusa Tenggara Timur", ["Nusa Tenggara Barat", "Maluku", "Sulawesi Tenggara"], "Kupang adalah ibu kota Provinsi Nusa Tenggara Timur.", "Provinsi ini terdiri dari banyak pulau di bagian tenggara Indonesia."),
+    item("Kota Kupang berada di Pulau ...", "Timor", ["Flores", "Lombok", "Buru"], "Kupang terletak di bagian barat Pulau Timor.", "Pulau ini juga terbagi dengan negara Timor-Leste."),
+    item("Kain tenun tradisional Nusa Tenggara Timur umumnya dibuat dengan teknik ...", "menyusun benang menjadi motif tenun", ["mencetak pola dengan mesin cetak koran", "mengukir batu", "melebur logam"], "Tenun ikat dibuat dengan mengikat dan mewarnai benang sebelum ditenun menjadi kain bermotif.", "Perhatikan proses pembuatan kain dengan benang."),
+    item("Banyak wilayah Nusa Tenggara memiliki musim kering yang nyata, sehingga penting untuk ...", "menyimpan dan menggunakan air secara bijak", ["membiarkan sumber air tercemar", "membuang air bersih", "menghilangkan daerah resapan"], "Pengelolaan air yang baik penting ketika curah hujan berubah menurut musim.", "Pilih kebiasaan yang membantu saat kemarau."),
+    item("Teluk Kupang menjadi bagian dari lingkungan ...", "pesisir dan laut", ["hutan tundra", "pegunungan salju", "gurun berbatu"], "Teluk Kupang adalah kawasan perairan pesisir yang berdekatan dengan kota.", "Kata teluk menunjukkan bagian laut yang menjorok ke daratan."),
+  ],
+  ambon: [
+    item("Ambon merupakan ibu kota Provinsi ...", "Maluku", ["Maluku Utara", "Papua", "Nusa Tenggara Timur"], "Ambon adalah ibu kota Provinsi Maluku.", "Provinsi ini terdiri dari banyak pulau di kawasan timur Indonesia."),
+    item("Kota Ambon berada di Pulau ...", "Ambon", ["Seram", "Halmahera", "Buru"], "Kota Ambon terletak di Pulau Ambon.", "Nama kota dan pulaunya sama."),
+    item("Maluku dikenal dalam sejarah dunia sebagai wilayah penghasil ...", "rempah-rempah seperti cengkih dan pala", ["gandum dan zaitun", "teh dan kapas", "kurma dan saffron"], "Cengkih dan pala dari kepulauan Maluku pernah menjadi komoditas penting perdagangan dunia.", "Komoditas ini beraroma kuat dan digunakan sebagai bumbu."),
+    item("Ambon ditetapkan UNESCO sebagai Kota ...", "Musik", ["Film", "Sastra", "Desain"], "Ambon menjadi anggota Jaringan Kota Kreatif UNESCO dalam bidang musik pada 2019.", "Bidang ini berkaitan dengan bunyi dan lagu."),
+    item("Sebagai kota kepulauan, Ambon memiliki hubungan kuat dengan ...", "laut, pelabuhan, dan pelayaran", ["gletser dan kereta salju", "gurun dan oasis", "padang rumput kutub"], "Kehidupan kepulauan membuat laut dan pelayaran penting bagi hubungan antarpulau.", "Pilih sarana yang menghubungkan pulau-pulau."),
+  ],
+  ternate: [
+    item("Ternate merupakan bagian dari Provinsi ...", "Maluku Utara", ["Maluku", "Papua Barat", "Sulawesi Utara"], "Kota Ternate berada di Provinsi Maluku Utara.", "Provinsi ini berada di utara Kepulauan Maluku."),
+    item("Kota Ternate terletak di Pulau ...", "Ternate", ["Buru", "Seram", "Halmahera"], "Kota Ternate berada di Pulau Ternate, sebuah pulau vulkanik.", "Nama pulau dan kotanya sama."),
+    item("Gunung api yang menjadi ciri bentang alam Pulau Ternate adalah ...", "Gunung Gamalama", ["Gunung Rinjani", "Gunung Merapi", "Gunung Tambora"], "Gamalama adalah gunung api yang berada di Pulau Ternate.", "Gunung ini terlihat dari banyak bagian kota."),
+    item("Ternate memiliki peran penting dalam sejarah perdagangan ...", "cengkih", ["teh", "kopi", "lada putih saja"], "Ternate termasuk pusat penting perdagangan cengkih di Kepulauan Maluku.", "Rempah ini pernah sangat bernilai bagi pedagang dunia."),
+    item("Masyarakat dapat mengurangi risiko tinggal dekat gunung api dengan ...", "memahami informasi dan arahan resmi kebencanaan", ["mendekati kawah saat ada peringatan", "mengabaikan jalur evakuasi", "menyebarkan kabar tanpa memeriksa"], "Informasi resmi dan kesiapsiagaan membantu warga menghadapi aktivitas gunung api.", "Pilih sumber tindakan yang dapat dipercaya."),
+  ],
+  jayapura: [
+    item("Jayapura merupakan ibu kota Provinsi ...", "Papua", ["Papua Selatan", "Papua Pegunungan", "Papua Barat Daya"], "Jayapura adalah ibu kota Provinsi Papua.", "Kota ini berada di bagian utara Pulau Papua."),
+    item("Perairan di depan Kota Jayapura dikenal sebagai ...", "Teluk Yos Sudarso", ["Teluk Cenderawasih", "Teluk Tomini", "Teluk Bone"], "Kota Jayapura berada di tepi Teluk Yos Sudarso.", "Nama teluk ini diambil dari nama pahlawan nasional."),
+    item("Danau Sentani berada dekat Jayapura, di wilayah ...", "Kabupaten Jayapura", ["Kabupaten Merauke", "Kabupaten Mimika", "Kabupaten Biak Numfor"], "Danau Sentani terletak di Kabupaten Jayapura, tidak jauh dari Kota Jayapura.", "Bedakan kota dengan kabupaten di sekitarnya."),
+    item("Masyarakat Papua memiliki beragam bahasa dan budaya, sehingga pengunjung sebaiknya ...", "menghormati adat dan bertanya dengan sopan", ["menganggap semua kelompok sama", "mengambil benda adat tanpa izin", "menertawakan bahasa setempat"], "Menghargai keragaman berarti menghormati aturan dan kebiasaan masyarakat setempat.", "Pilih sikap yang menunjukkan rasa hormat."),
+    item("Kota pesisir dan perbukitan seperti Jayapura perlu menjaga ...", "kawasan hutan, lereng, dan laut", ["gletser dan padang es", "gurun dan oasis", "hutan pinus bersalju"], "Hutan, lereng, dan laut saling terhubung dalam menjaga lingkungan kota.", "Pilih bentang alam yang memang ada di kawasan ini."),
+  ],
+  merauke: [
+    item("Merauke merupakan ibu kota Provinsi ...", "Papua Selatan", ["Papua", "Papua Tengah", "Papua Pegunungan"], "Merauke adalah ibu kota Provinsi Papua Selatan.", "Provinsi ini berada di bagian selatan Pulau Papua."),
+    item("Taman nasional dekat Merauke yang melindungi lahan basah dan savana adalah ...", "Taman Nasional Wasur", ["Taman Nasional Komodo", "Taman Nasional Bunaken", "Taman Nasional Bromo Tengger Semeru"], "Taman Nasional Wasur berada di Papua Selatan dan dikenal dengan ekosistem lahan basah serta savana.", "Nama taman ini sering disebut sebagai savana luas di Papua."),
+    item("Merauke berada dekat perbatasan Indonesia dengan ...", "Papua Nugini", ["Malaysia", "Timor-Leste", "Singapura"], "Wilayah Merauke di bagian selatan Papua berbatasan dengan Papua Nugini.", "Negara tetangga ini berada di sisi timur Pulau Papua."),
+    item("Salah satu masyarakat adat yang telah lama tinggal di wilayah Merauke adalah ...", "Marind", ["Baduy", "Sasak", "Minahasa"], "Masyarakat Marind merupakan salah satu kelompok masyarakat adat di wilayah Merauke.", "Nama ini berasal dari Papua bagian selatan."),
+    item("Lahan basah Wasur penting dijaga karena ...", "menjadi habitat satwa dan membantu mengatur air", ["hanya berguna untuk pertambangan", "merupakan padang salju", "tidak memiliki kehidupan"], "Lahan basah menyediakan habitat dan membantu menyimpan serta mengalirkan air.", "Pilih manfaat yang mendukung alam dan masyarakat."),
+  ],
+};
+
+const GRADE_OBJECTIVES: Readonly<Record<number, string>> = {
+  4: "Peserta didik mengenali letak wilayah dan ciri lingkungan serta budaya Nusantara.",
+  5: "Peserta didik menghubungkan kondisi wilayah dengan kehidupan masyarakat Nusantara.",
+  6: "Peserta didik menjelaskan keberagaman geografis, sejarah, dan budaya Indonesia.",
+  7: "Peserta didik mengidentifikasi hubungan lokasi, bentang alam, dan aktivitas masyarakat.",
+  8: "Peserta didik menjelaskan pengaruh kondisi geografis terhadap sejarah dan budaya wilayah.",
+  9: "Peserta didik menganalisis hubungan lingkungan, sejarah, budaya, dan kehidupan masyarakat.",
+};
+
+const GRADE_LEVELS = [4, 5, 6, 7, 8, 9] as const;
+
+function buildBankEntries(): BankEntry[] {
+  return EXPEDITION_STOPS.flatMap((stop) => {
+    const questions = QUESTION_BANK[stop.id];
+    if (!questions || questions.length !== 5) {
+      throw new Error(`Bank ekspedisi untuk ${stop.id} harus berisi tepat lima soal.`);
+    }
+
+    return GRADE_LEVELS.flatMap((grade) =>
+      questions.map((spec, index) => {
+        const id = `expedition-${stop.id}-g${grade}-${index + 1}`;
+        const { options, correctId } = choices(
+          createRng(id),
+          spec.answer,
+          spec.distractors
+        );
+        const subjectId = grade <= 6 ? "ipas" : "ips";
+        const question: BankQuestion = {
+          id,
+          type: "multiple_choice",
+          difficulty: (index + 1) as BankQuestion["difficulty"],
+          prompt: `Pos ${stop.name}: ${spec.prompt}`,
+          options,
+          objectiveId: `expedition-${grade}-jelajah-wilayah`,
+          subjectId,
+          grade,
+          contextRef: `expedition-${stop.id}`,
+          explanation: spec.explanation,
+          hint: spec.hint,
+        };
+
+        return {
+          question,
+          key: { questionId: id, correctOptionId: correctId },
+        };
+      })
+    );
+  });
+}
+
+export const EXPEDITION_BANK_ENTRIES = buildBankEntries();
+
+export const EXPEDITION_QUESTIONS: readonly Question[] =
+  EXPEDITION_BANK_ENTRIES.map(({ question }) => ({
+    id: question.id,
+    type: question.type,
+    difficulty: question.difficulty,
+    prompt: question.prompt,
+    options: question.options.map((option) => ({ ...option })),
+    objectiveId: question.objectiveId,
+    subjectId: question.subjectId,
+    grade: question.grade,
+    contextRef: question.contextRef,
+  }));
+
+export const EXPEDITION_OBJECTIVES = GRADE_LEVELS.map((grade) => ({
+  id: `expedition-${grade}-jelajah-wilayah`,
+  grade,
+  subjectId: grade <= 6 ? "ipas" : "ips",
+  description: GRADE_OBJECTIVES[grade]!,
+}));

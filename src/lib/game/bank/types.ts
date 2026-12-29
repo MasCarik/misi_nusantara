@@ -52,6 +52,7 @@ export interface BankQuestion {
   readonly objectiveId: string;
   readonly subjectId: string;
   readonly grade: number;
+  readonly contextRef?: string;
 
   /**
    * Pembahasan: mengapa jawaban itu benar, dan mengapa pilihan lain keliru.

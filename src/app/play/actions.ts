@@ -22,6 +22,7 @@ import { SEMUA_KUNCI_BANK } from "@/lib/game/bank/answer-keys.server";
 import {
   awardSessionXp,
   completeSession,
+  createExpeditionSession,
   createSession,
   fetchQuestionsForGrade,
   gradeAnswer,
@@ -29,6 +30,7 @@ import {
 } from "@/lib/game/repository";
 import { isKnownSubjectId, normalizeGrade } from "@/lib/curriculum/framework";
 import { getPlayableSubjects } from "@/lib/game/subject-options.server";
+import { getExpeditionStop } from "@/lib/expedition/itinerary";
 import type { GameModeId, Question, SubmittedAnswer } from "@/lib/game/types";
 
 /**
@@ -203,8 +205,16 @@ function orderAnswersBySession(
 export async function startSessionAction(
   mode: GameModeId,
   subjectId?: string,
-  requestedGrade?: number
+  requestedGrade?: number,
+  expeditionStopId?: string
 ): Promise<SessionPayload> {
+  const expeditionStop = expeditionStopId
+    ? getExpeditionStop(expeditionStopId)
+    : undefined;
+  if (expeditionStopId && (!expeditionStop || mode !== "quick_mission")) {
+    throw new Error("Pos ekspedisi atau mode misi tidak valid.");
+  }
+
   const user = await getAuthUser();
   const jenjangKelas = await resolveGrade(user?.id ?? null);
 
@@ -226,6 +236,11 @@ export async function startSessionAction(
   // Nilai yang tidak sah tetap ditolak dan dikembalikan ke jenjang pemain —
   // jadi masukan yang aneh tidak dapat menyimpangkan sesi.
   const grade = normalizeGrade(requestedGrade, jenjangKelas);
+  const requestedSubjectId = expeditionStop
+    ? grade <= 6
+      ? "ipas"
+      : "ips"
+    : subjectId;
 
   // ============================================================
   // MATA PELAJARAN YANG DIMINTA
@@ -244,14 +259,19 @@ export async function startSessionAction(
   // berarti "seluruh mata pelajaran untuk jenjang ini" — bukan "tidak ada".
   const bolehDimainkan = getPlayableSubjects(grade).map((s) => s.id);
   const resolvedSubject =
-    isKnownSubjectId(subjectId) && bolehDimainkan.includes(subjectId)
-      ? subjectId
+    isKnownSubjectId(requestedSubjectId) &&
+    bolehDimainkan.includes(requestedSubjectId)
+      ? requestedSubjectId
       : undefined;
 
-  const dbQuestions = await fetchQuestionsForGrade(grade, resolvedSubject);
+  const dbQuestions =
+    expeditionStop && !user
+      ? []
+      : await fetchQuestionsForGrade(grade, resolvedSubject, expeditionStop?.id);
   const pool = selectQuestionPool(dbQuestions, {
     grade,
     subjectId: resolvedSubject,
+    expeditionStopId: expeditionStop?.id,
   });
 
   const { config, questions } = buildSession(mode, pool, SESSION_SEED, {
@@ -259,23 +279,51 @@ export async function startSessionAction(
     subjectId: resolvedSubject,
   });
 
+  if (expeditionStop && questions.length !== 5) {
+    throw new Error(
+      "Pos ekspedisi membutuhkan lima soal. Bank soal jenjang ini belum cukup."
+    );
+  }
+
   let sessionId: string | null = null;
 
   if (user && dbQuestions.length > 0) {
-    sessionId = await createSession({
-      mode: config.mode,
-      gradeLevel: grade,
-      seed: SESSION_SEED,
-      config: {
-        questionCount: config.questionCount,
-        timeLimitSeconds: config.timeLimitSeconds,
-        immediateFeedback: config.immediateFeedback,
-        // Mapel ikut disimpan. Tanpa ini, sesi tersimpan tidak dapat
-        // dibangun ulang dengan benar, dan penilaiannya akan menyaring
-        // jawaban terhadap soal dari mapel yang berbeda.
-        subjectId: resolvedSubject ?? null,
-      },
-    });
+    const sessionConfig = {
+      questionCount: config.questionCount,
+      timeLimitSeconds: config.timeLimitSeconds,
+      immediateFeedback: config.immediateFeedback,
+      // Mapel ikut disimpan. Tanpa ini, sesi tersimpan tidak dapat
+      // dibangun ulang dengan benar, dan penilaiannya akan menyaring
+      // jawaban terhadap soal dari mapel yang berbeda.
+      subjectId: resolvedSubject ?? null,
+    };
+
+    if (expeditionStop) {
+      try {
+        sessionId = await createExpeditionSession({
+          stopId: expeditionStop.id,
+          gradeLevel: grade,
+          seed: SESSION_SEED,
+          config: sessionConfig,
+        });
+      } catch (error) {
+        console.error("Gagal memulai sesi ekspedisi:", error);
+        throw new Error(
+          "Pos ekspedisi belum terbuka atau penyimpanan progres akun belum siap."
+        );
+      }
+    } else {
+      sessionId = await createSession({
+        mode: config.mode,
+        gradeLevel: grade,
+        seed: SESSION_SEED,
+        config: sessionConfig,
+      });
+    }
+  } else if (user && expeditionStop) {
+    throw new Error(
+      "Misi ekspedisi akun membutuhkan bank soal dan penyimpanan sesi yang siap."
+    );
   }
 
   return {
@@ -367,13 +415,29 @@ export async function submitSessionAction(
   sessionId: string | null,
   answers: readonly { questionId: string; response: string; elapsedMs: number }[],
   subjectId?: string,
-  requestedGrade?: number
+  requestedGrade?: number,
+  expeditionStopId?: string
 ): Promise<ScorePayload> {
   const user = await getAuthUser();
+  const expeditionStop = expeditionStopId
+    ? getExpeditionStop(expeditionStopId)
+    : undefined;
+  if (expeditionStopId && (!expeditionStop || mode !== "quick_mission")) {
+    throw new Error("Pos ekspedisi atau mode misi tidak valid.");
+  }
+  if (expeditionStop && user && !sessionId) {
+    throw new Error("Sesi akun ekspedisi tidak tersimpan.");
+  }
+
   const grade = normalizeGrade(
     requestedGrade,
     await resolveGrade(user?.id ?? null)
   );
+  const requestedSubjectId = expeditionStop
+    ? grade <= 6
+      ? "ipas"
+      : "ips"
+    : subjectId;
 
   // ============================================================
   // MAPEL HARUS IKUT SAAT MENILAI — JANGAN DIABAIKAN
@@ -394,13 +458,23 @@ export async function submitSessionAction(
   // jawaban justru TERBUANG, bukan bertambah benar. Salah tebak hanya
   // merugikan diri sendiri, dan kuncinya tetap hanya ada di server.
   const mapelSah =
-    isKnownSubjectId(subjectId) &&
-    getPlayableSubjects(grade).some((s) => s.id === subjectId)
-      ? subjectId
+    isKnownSubjectId(requestedSubjectId) &&
+    getPlayableSubjects(grade).some((s) => s.id === requestedSubjectId)
+      ? requestedSubjectId
       : undefined;
 
-  const dbQuestions = await fetchQuestionsForGrade(grade, mapelSah);
-  const pool = selectQuestionPool(dbQuestions, { grade, subjectId: mapelSah });
+  const dbQuestions =
+    expeditionStop && !user
+      ? []
+      : await fetchQuestionsForGrade(grade, mapelSah, expeditionStop?.id);
+  if (expeditionStop && user && dbQuestions.length === 0) {
+    throw new Error("Bank soal ekspedisi belum tersedia di penyimpanan akun.");
+  }
+  const pool = selectQuestionPool(dbQuestions, {
+    grade,
+    subjectId: mapelSah,
+    expeditionStopId: expeditionStop?.id,
+  });
 
   // Urutan jawaban ditentukan SERVER, bukan klien. Lihat orderAnswersBySession.
   const submitted = orderAnswersBySession(
