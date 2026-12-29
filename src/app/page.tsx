@@ -4,7 +4,6 @@ import { SubjectMark } from "@/components/brand/SubjectMark";
 import { getPlayableSubjects } from "@/lib/game/subject-options.server";
 import {
   AdventureMapCanvas,
-  ArchipelagoMapBackdrop,
   CoinTokenIcon,
   ExplorerMedallion,
   GununganWayangIcon,
@@ -124,7 +123,6 @@ export default function Home() {
       <div id="beranda" className="mx-auto max-w-7xl px-5 py-7 md:py-11">
         {/* HERO */}
         <section className="bg-atlas-glow relative overflow-hidden rounded-[2rem] border border-[#d9ad55]/25 bg-gradient-to-br from-[#0d2c23] via-[#164334] to-[#25513d] p-7 text-white shadow-2xl shadow-emerald-950/20 md:p-12">
-          <ArchipelagoMapBackdrop />
           <IndonesiaMapBackdrop />
           <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full border-[40px] border-amber-200/[0.06]" />
           <div className="pointer-events-none absolute -bottom-32 left-1/3 h-80 w-80 rounded-full bg-amber-300/10 blur-3xl" />

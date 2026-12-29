@@ -83,93 +83,16 @@ export function ArchipelagoMapBackdrop() {
 /** Peta kepulauan Indonesia sebagai watermark rute Sabang–Merauke. */
 export function IndonesiaMapBackdrop() {
   return (
-    <svg
-      viewBox="0 0 1200 440"
-      fill="none"
+    <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 hidden h-full w-full opacity-35 md:block"
-      preserveAspectRatio="xMidYMid meet"
-    >
-      <defs>
-        <linearGradient id="indonesiaIslandFill" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#d7f3e7" stopOpacity=".28" />
-          <stop offset="100%" stopColor="#7cc8bf" stopOpacity=".08" />
-        </linearGradient>
-      </defs>
-
-      <g
-        fill="url(#indonesiaIslandFill)"
-        stroke="#dcf8ee"
-        strokeOpacity=".48"
-        strokeWidth="1.4"
-        strokeLinejoin="round"
-      >
-        {/* Sumatra */}
-        <path d="M164 61c17-7 33 2 39 17l-3 18 13 15 2 21 14 18 5 20 17 18 8 22 15 16 7 20-8 17-17 13-11-8-8-18-14-9-6-19-13-10-7-19-13-13-7-18-13-12-4-17-11-13-4-17-9-12 1-13 7-11 10-8Z" />
-        <path d="m270 245 15-5 12 8 2 12-12 8-13-5-6-9 2-9Z" />
-        <path d="m303 265 12-4 10 7-2 10-13 4-8-7 1-10Z" />
-
-        {/* Jawa and Bali */}
-        <path d="M302 315c22-7 43 0 64 2l35-1 30 6 22 1 13 5-16 7-27-2-29-4-31 4-30-3-23 4-15-7 7-12Z" />
-        <path d="m472 329 12-3 7 5-7 5-11-2-1-5Z" />
-
-        {/* Nusa Tenggara */}
-        <path d="m496 335 18-5 18 4 8 6-14 5-19-2-11-4Z" />
-        <path d="m534 343 18-7 25 1 11 5-14 6-24 1-14-3Z" />
-        <path d="m583 344 21-7 27 2 12 6-17 6-26-1-17-3Z" />
-        <path d="m551 366 18-5 17 5-9 8-17 1-9-4Z" />
-
-        {/* Kalimantan */}
-        <path d="M449 105c17-15 39-20 60-14l18 10 21-1 18 13 3 20 15 15-4 20-13 13-2 22-16 12-7 20-17 5-13-12-18 4-11-14-18-4-7-17-17-11-5-19-13-15 2-19 11-13-1-13 7-12-3-13 10-7Z" />
-
-        {/* Sulawesi */}
-        <path d="m650 155 14-13 10-24 12-4 7 15-7 25 10 12 19-4 21-16 18 1-5 13-23 15-22 9 17 14 24 5 15 15-9 10-20-9-21-10-11 3 7 22-5 17-12-6-8-25-12-16-15 5-8 24-12 10-8-9 9-24 1-15-14-2-15 15-13 4-4-12 18-20 18-10-3-13 2-15Z" />
-        <path d="m697 217 10 3 8 14-3 16-8 7-6-14-1-14Z" />
-
-        {/* Maluku and small island chains */}
-        <path d="m775 184 13-8 8 5-6 12-12 2-3-11Z" />
-        <path d="m793 212 15-7 13 5-4 11-16 3-8-5Z" />
-        <path d="m778 245 18-8 17 4 8 10-15 6-19-2-9-5Z" />
-        <path d="m824 274 10-4 8 6-6 8-10-2-2-8Z" />
-        <path d="m846 293 9-4 7 5-5 7-9-2-2-6Z" />
-
-        {/* Papua */}
-        <path d="M858 193c20-12 39-19 60-17l16 9 18-10 21 3 20-14 20 3 20-8 20 7 18-2 16 11-5 15-18 8-14 17-18 12-14 22-18 5-13 18-18 9-18 20-16 2-14-16-18-4-15-14-17-6-17-15-18-6-16-15-17-10-14-17 1-16 13-9Z" />
-      </g>
-
-      {/* Rute ekspedisi dari ujung barat Sumatra menuju Merauke. */}
-      <path
-        d="M164 70C190 143 257 239 321 291S477 337 568 343s153-36 212-70 123-26 174-26 102 18 156 27"
-        stroke="#d8fa72"
-        strokeOpacity=".72"
-        strokeWidth="2.2"
-        strokeDasharray="5 9"
-        strokeLinecap="round"
-      />
-      <g fill="#d8fa72" stroke="#153b43" strokeWidth="2">
-        <circle cx="164" cy="70" r="6" />
-        <circle cx="321" cy="291" r="4.5" />
-        <circle cx="568" cy="343" r="4.5" />
-        <circle cx="780" cy="273" r="4.5" />
-        <circle cx="1110" cy="274" r="6" />
-      </g>
-      <g
-        fill="#e8f7ef"
-        fontFamily="system-ui, sans-serif"
-        fontSize="11"
-        fontWeight="700"
-        letterSpacing="1.5"
-      >
-        <text x="116" y="53">SABANG</text>
-        <text x="1050" y="301">MERAUKE</text>
-      </g>
-    </svg>
+      className="pointer-events-none absolute inset-0 hidden bg-center bg-no-repeat opacity-75 md:block"
+      style={{
+        backgroundImage: "url('/maps/indonesia-natural-earth.svg')",
+        backgroundSize: "100% 100%",
+      }}
+    />
   );
 }
-
-/**
- * Latar peta kartografi untuk seksi Peta Petualangan (rute ekspedisi 4 pos).
- */
 export function AdventureMapCanvas() {
   return (
     <svg
