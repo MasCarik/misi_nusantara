@@ -34,7 +34,12 @@ export default async function DashboardPage() {
   const user = await requireAuth("/dashboard");
   const supabase = await createClient();
 
-  const [{ data: profile }, { data: memberships }, { data: statsData }] =
+  const [
+    { data: profile },
+    { data: memberships },
+    { data: statsData },
+    { data: kelasData },
+  ] =
     await Promise.all([
       supabase
         .from("profiles")
@@ -52,6 +57,12 @@ export default async function DashboardPage() {
         .from("player_stats")
         .select("xp, level, coins, streak_days")
         .eq("user_id", user.id)
+        .maybeSingle(),
+      supabase
+        .from("class_memberships")
+        .select("classes(grade_level)")
+        .eq("user_id", user.id)
+        .limit(1)
         .maybeSingle(),
     ]);
 
@@ -73,13 +84,6 @@ export default async function DashboardPage() {
   // belum terhubung ke kelas memakai kelas 7 sebagai contoh, sama seperti di
   // halaman bermain — supaya dasbor dan latihan tidak menampilkan jenjang
   // yang berbeda.
-  const { data: kelasData } = await supabase
-    .from("class_memberships")
-    .select("classes(grade_level)")
-    .eq("user_id", user.id)
-    .limit(1)
-    .maybeSingle();
-
   const kelasRow = kelasData as
     | { classes?: { grade_level?: number } | null }
     | null
