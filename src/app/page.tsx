@@ -3,6 +3,7 @@ import { AppHeader } from "@/components/layout/AppHeader";
 import { SubjectMark } from "@/components/brand/SubjectMark";
 import { ExpeditionJourney } from "@/components/expedition/ExpeditionJourney";
 import { getSubjectTagline } from "@/lib/game/subject-taglines";
+import { GuestProgressCard } from "@/components/game/GuestProgressCard";
 import { getPlayableSubjects } from "@/lib/game/subject-options.server";
 import {
   AdventureMapCanvas,
@@ -215,6 +216,9 @@ export default function Home() {
             }
           />
         </section>
+
+        {/* PROGRES TAMU — hanya muncul bila ada progres nyata di perangkat ini. */}
+        <GuestProgressCard />
 
         {/* MISSION MAP */}
         <section id="misi" className="mt-16">

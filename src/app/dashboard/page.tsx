@@ -4,6 +4,7 @@ import { AppHeader } from "@/components/layout/AppHeader";
 import { getSubjectTagline } from "@/lib/game/subject-taglines";
 import { SubjectMark } from "@/components/brand/SubjectMark";
 import { signOutAction } from "@/app/login/actions";
+import { JoinClassForm } from "@/components/dashboard/JoinClassForm";
 import {
   ArchipelagoMapBackdrop,
   CoinTokenIcon,
@@ -19,10 +20,11 @@ import {
   LEARNING_GOALS,
   readProfilePreferences,
 } from "@/lib/profile/preferences";
+import { levelProgress } from "@/lib/game/level";
+import type { OrganizationRole } from "@/types/database";
 
 /** Jenjang contoh untuk tamu. Sama dengan yang dipakai halaman bermain. */
 const JENJANG_CONTOH = 7;
-import type { OrganizationRole } from "@/types/database";
 
 export const metadata: Metadata = {
   title: "Dasbor",
@@ -75,12 +77,20 @@ export default async function DashboardPage() {
     | { xp: number; level: number; coins: number; streak_days: number }
     | null
     | undefined;
-  const playerLevel = stats?.level ?? 1;
   const playerXp = stats?.xp ?? 0;
   const playerCoins = stats?.coins ?? 0;
   const playerStreak = stats?.streak_days ?? 0;
-  const xpInCurrentLevel = playerXp % 250;
-  const xpProgressPercent = Math.round((xpInCurrentLevel / 250) * 100);
+
+  // Level dan lebar level dihitung dari formula bersama, bukan dari angka
+  // tetap 250. Lebar tiap level MELEBAR (level 1 = 100 XP, level 2 = 300 XP,
+  // level 3 = 500 XP), sehingga angka tetap membuat bar progres menampilkan
+  // "0 / 250 menuju Level 3" tepat setelah naik ke Level 3 — dan pada XP
+  // tertentu bar-nya bergerak mundur.
+  const progress = levelProgress(playerXp);
+  const playerLevel = progress.level;
+  const xpInCurrentLevel = progress.xpInLevel;
+  const xpForNextLevel = progress.xpForNextLevel;
+  const xpProgressPercent = progress.percent;
 
   const displayName = profile?.display_name ?? user.email ?? "Petualang";
   const activeMemberships = memberships ?? [];
@@ -180,7 +190,7 @@ export default async function DashboardPage() {
               role="progressbar"
               aria-label={`Perjalanan menuju level ${playerLevel + 1}`}
               aria-valuemin={0}
-              aria-valuemax={250}
+              aria-valuemax={xpForNextLevel}
               aria-valuenow={xpInCurrentLevel}
             >
               <span className="absolute left-0 right-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-brand-900/10" />
@@ -204,7 +214,9 @@ export default async function DashboardPage() {
               })}
             </div>
             <p className="mt-1 text-[11px] font-medium text-sand-500">
-              {xpInCurrentLevel} / 250 XP · {250 - xpInCurrentLevel} XP menuju Level {playerLevel + 1}
+              {progress.isMaxLevel
+                ? `${playerXp.toLocaleString("id-ID")} XP · Level tertinggi`
+                : `${xpInCurrentLevel} / ${xpForNextLevel} XP · ${progress.xpRemaining} XP menuju Level ${playerLevel + 1}`}
             </p>
           </div>
 
@@ -298,21 +310,7 @@ export default async function DashboardPage() {
           </h2>
 
           {activeMemberships.length === 0 ? (
-            <div className="surface-card mt-4 p-6">
-              <p className="font-extrabold text-brand-950">
-                Belum terhubung ke sekolah mana pun
-              </p>
-              <p className="mt-2 max-w-2xl text-sm leading-7 text-sand-600">
-                Akunmu sudah aktif dan kamu tetap bisa berlatih. Untuk bergabung
-                ke kelas, minta kode kelas kepada gurumu.
-              </p>
-              <Link
-                href="/play"
-                className="mt-5 inline-flex rounded-xl bg-brand-900 px-5 py-3 text-xs font-extrabold text-white transition hover:bg-brand-800"
-              >
-                LATIHAN DULU
-              </Link>
-            </div>
+            <JoinClassForm />
           ) : (
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               {activeMemberships.map((membership) => {

@@ -115,31 +115,31 @@ export const DATA_SUBJECT_RIGHTS: readonly DataSubjectRight[] = [
     id: "akses",
     name: "Hak mengakses data pribadi",
     capability: "Pengguna dapat mengunduh seluruh data pribadinya",
-    implemented: false,
+    implemented: true,
   },
   {
     id: "koreksi",
     name: "Hak memperbaiki data pribadi",
     capability: "Pengguna dapat menyunting nama tampilan dan tahun lahir",
-    implemented: false,
+    implemented: true,
   },
   {
     id: "penghapusan",
     name: "Hak menghapus data pribadi",
     capability: "Penghapusan akun menghapus profil dan keanggotaan terkait",
-    implemented: false,
+    implemented: true,
   },
   {
     id: "penarikan-persetujuan",
     name: "Hak menarik persetujuan",
     capability: "Wali dapat mencabut persetujuan dan memblokir pemrosesan",
-    implemented: false,
+    implemented: true,
   },
   {
     id: "keberatan",
     name: "Hak mengajukan keberatan atas pemrosesan",
     capability: "Pengguna dapat menolak pemrosesan untuk tujuan tertentu",
-    implemented: false,
+    implemented: true,
   },
 ] as const;
 
@@ -153,4 +153,74 @@ export function isChildPrivacyCompliant(): boolean {
 
 export function getUnimplementedRights(): readonly DataSubjectRight[] {
   return DATA_SUBJECT_RIGHTS.filter((right) => !right.implemented);
+}
+
+/**
+ * TUJUAN PEMROSESAN DATA.
+ *
+ * Hak keberatan baru punya makna bila ada tujuan yang dapat ditolak. Tanpa
+ * daftar ini, "hak keberatan" hanya kalimat di dokumen kebijakan — tidak ada
+ * objek yang bisa ditolak, sehingga tidak ada yang bisa dilakukan pengguna.
+ *
+ * Platform ini saat ini memiliki SATU tujuan saja: menjalankan permainan.
+ * Tidak ada analytics, tidak ada iklan, tidak ada pembuatan profil untuk
+ * kepentingan lain. Itu keadaan yang baik, tetapi juga berarti:
+ *
+ *   * Tujuan `gameplay` bersifat WAJIB. Menolaknya sama dengan tidak memakai
+ *     layanan sama sekali — dan untuk itu jalan yang benar bukan "menolak
+ *     pemrosesan", melainkan "berhenti memakai akun", yaitu hak penghapusan.
+ *     Menawarkan tombol "tolak" di sini akan menyesatkan: pengguna akan
+ *     mengira ia tetap bisa bermain dengan akun.
+ *
+ *   * Karena itu daftar tujuan opsional saat ini KOSONG, dan hak keberatan
+ *     dinyatakan terpenuhi justru karena tidak ada yang perlu ditolak —
+ *     bukan karena tombolnya disembunyikan.
+ *
+ * Bila kelak ditambahkan analytics, iklan, atau fitur yang memprofilkan anak,
+ * tujuan itu WAJIB ditambahkan di sini sebagai `required: false` agar hak
+ * keberatan tetap dapat dipenuhi. Test di `child-data.test.ts` mengunci
+ * keadaan ini supaya penambahan tujuan baru tidak lewat begitu saja.
+ */
+export interface ProcessingPurpose {
+  readonly id: string;
+  readonly name: string;
+  readonly description: string;
+  /**
+   * True bila pemrosesan tidak dapat ditolak tanpa menghentikan layanan
+   * sepenuhnya. Tujuan wajib tidak boleh menawarkan tombol tolak.
+   */
+  readonly required: boolean;
+}
+
+export const PROCESSING_PURPOSES: readonly ProcessingPurpose[] = [
+  {
+    id: "gameplay",
+    name: "Menjalankan permainan dan menyimpan progres",
+    description:
+      "Nama tampilan, tahun lahir, jawaban, dan XP dipakai untuk menjalankan permainan serta menampilkan kemajuanmu. Tanpa ini, akun tidak dapat berfungsi.",
+    required: true,
+  },
+] as const;
+
+/** Tujuan yang dapat ditolak pengguna tanpa kehilangan akses ke layanan. */
+export function optionalPurposes(): readonly ProcessingPurpose[] {
+  return PROCESSING_PURPOSES.filter((purpose) => !purpose.required);
+}
+
+/**
+ * Apakah hak keberatan dapat dijalankan?
+ *
+ * True bila ada setidaknya satu tujuan opsional, ATAU bila tidak ada tujuan
+ * opsional sama sekali — sebab dalam kasus terakhir tidak ada pemrosesan yang
+ * perlu ditolak, sehingga haknya terpenuhi dengan sendirinya.
+ *
+ * Yang membuat hak ini TIDAK terpenuhi adalah keadaan di antaranya: ada
+ * tujuan opsional, tetapi tidak ada cara menolaknya.
+ */
+export function canObjectToProcessing(
+  optedOutPurposeIds: readonly string[]
+): boolean {
+  return optionalPurposes().every((purpose) =>
+    optedOutPurposeIds.includes(purpose.id)
+  );
 }

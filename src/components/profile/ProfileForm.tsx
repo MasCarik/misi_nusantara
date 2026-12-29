@@ -25,6 +25,7 @@ export function ProfileForm({
   favoriteSubject,
   learningGoal,
   subjectOptions,
+  birthYear,
 }: {
   profileId: string;
   displayName: string;
@@ -34,6 +35,7 @@ export function ProfileForm({
   favoriteSubject: SubjectId | null;
   learningGoal: LearningGoal;
   subjectOptions: readonly { id: SubjectId; name: string }[];
+  birthYear: number | null;
 }) {
   const [state, formAction, pending] = useActionState(
     updateProfileAction,
@@ -222,6 +224,34 @@ export function ProfileForm({
             />
             <p className="mt-1.5 text-[11px] text-sand-500">
               2–100 karakter.
+            </p>
+          </div>
+
+          <div>
+            <label
+              htmlFor="birth_year"
+              className="mb-2 block text-xs font-extrabold text-brand-900"
+            >
+              Tahun lahir{" "}
+              <span className="font-medium text-sand-500">(boleh dikosongkan)</span>
+            </label>
+            <input
+              id="birth_year"
+              name="birth_year"
+              type="number"
+              inputMode="numeric"
+              min={1900}
+              max={new Date().getFullYear()}
+              defaultValue={birthYear ?? ""}
+              placeholder="Contoh: 2012"
+              aria-describedby="birth_year_help"
+              className="w-full rounded-xl border border-brand-900/15 bg-sand-50 px-4 py-3 text-sm font-semibold text-brand-950 outline-none transition placeholder:text-sand-500 focus:border-brand-600 focus:bg-white focus:ring-4 focus:ring-brand-600/10 dark:focus:bg-[#102f25]"
+            />
+            {/* Hak koreksi: anak yang salah mengetik tahunnya saat mendaftar
+                dapat memperbaikinya di sini, tanpa perlu menghubungi siapa pun. */}
+            <p id="birth_year_help" className="mt-1.5 text-[11px] leading-5 text-sand-500">
+              Hanya tahunnya. Dipakai untuk menentukan apakah kamu perlu izin
+              orang tua. Kosongkan bila tidak yakin.
             </p>
           </div>
 

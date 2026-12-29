@@ -109,22 +109,52 @@ export function LoginForm({
         <input type="hidden" name="next" value={nextPath} />
 
         {mode === "signup" ? (
-          <div>
-            <label htmlFor="display_name" className={LABEL_CLASS}>
-              Nama Petualang
-            </label>
-            <input
-              id="display_name"
-              name="display_name"
-              type="text"
-              required
-              minLength={2}
-              maxLength={100}
-              autoComplete="name"
-              placeholder="Contoh: Budi Santoso"
-              className={FIELD_CLASS}
-            />
-          </div>
+          <>
+            <div>
+              <label htmlFor="display_name" className={LABEL_CLASS}>
+                Nama Petualang
+              </label>
+              <input
+                id="display_name"
+                name="display_name"
+                type="text"
+                required
+                minLength={2}
+                maxLength={100}
+                autoComplete="name"
+                placeholder="Contoh: Budi Santoso"
+                className={FIELD_CLASS}
+              />
+            </div>
+
+            {/* Tahun lahir diminta karena ia menentukan apakah akun ini boleh
+                dibuat tanpa persetujuan wali. Menjelaskan alasannya di sini
+                lebih baik daripada meminta data tanpa memberi tahu gunanya. */}
+            <div>
+              <label htmlFor="birth_year" className={LABEL_CLASS}>
+                Tahun Lahir
+              </label>
+              <input
+                id="birth_year"
+                name="birth_year"
+                type="number"
+                required
+                inputMode="numeric"
+                min={1900}
+                max={new Date().getFullYear()}
+                placeholder="Contoh: 2012"
+                aria-describedby="birth_year_hint"
+                className={FIELD_CLASS}
+              />
+              <p
+                id="birth_year_hint"
+                className="mt-2 text-xs font-medium leading-5 text-sand-600"
+              >
+                Hanya tahunnya saja, bukan tanggal lengkap. Dipakai untuk
+                menentukan apakah kamu perlu izin orang tua.
+              </p>
+            </div>
+          </>
         ) : null}
 
         <div>
