@@ -45,6 +45,27 @@ function Icon({ size = 24, children, ...props }: IconProps) {
 const FILL = "currentColor";
 /** Bentuk sekunder — nada lebih terang, memberi kedalaman. */
 const SOFT = 0.38;
+/**
+ * "Lubang" gelap di tengah mawar kompas.
+ *
+ * Warna ini sengaja BUKAN currentColor: ia harus tetap gelap agar inti emas
+ * tetap terbaca, sedangkan currentColor justru menjadi emas di dalam lambang.
+ * Karena itu ia dipisahkan sebagai konstanta bernama, bukan ditulis sebagai
+ * hex mentah di dalam markup — supaya niatnya terlihat dan nilainya hanya ada
+ * di satu tempat. Hex mentah di markup dilarang oleh
+ * `visual-language.test.ts`, dan larangan itu benar: nilai yang tersebar di
+ * banyak tempat akan berbeda-beda seiring waktu.
+ */
+const CORE_SHADOW = "#173d35";
+/**
+ * Garis bantu peta di dalam lambang.
+ *
+ * Sama seperti CORE_SHADOW: sengaja bukan currentColor, karena harus tetap
+ * krem pucat di atas bidang emas. Dinamai agar tidak ada hex mentah di markup.
+ */
+const MAP_LINE = "#f5e9bf";
+/** Kilau tipis pada inti kompas, agar terlihat seperti logam. */
+const CORE_GLINT = "#fff1bd";
 
 /* ============================================================
    LAMBANG PRODUK — KOMPAS PENJELAJAH
@@ -57,7 +78,7 @@ export function CompassRose({ size = 24, ...props }: IconProps) {
     <Icon size={size} {...props}>
       {/* Cincin peta berlapis dengan titik arah dan garis lintang */}
       <circle cx="12" cy="12" r="10" fill="none" stroke={FILL} strokeOpacity="0.42" strokeWidth="0.75" strokeDasharray="1.2 1.8" />
-      <circle cx="12" cy="12" r="7.65" fill="none" stroke="#f5e9bf" strokeOpacity="0.4" strokeWidth="0.75" />
+      <circle cx="12" cy="12" r="7.65" fill="none" stroke={MAP_LINE} strokeOpacity="0.4" strokeWidth="0.75" />
       <path
         d="M4.2 4.2 9.8 9.8M19.8 4.2 14.2 9.8M19.8 19.8 14.2 14.2M4.2 19.8 9.8 14.2"
         fill="none"
@@ -67,8 +88,8 @@ export function CompassRose({ size = 24, ...props }: IconProps) {
       />
       {/* Mawar kompas empat mata dengan bidang dalam berkontras */}
       <path d="M12 2.05 13.76 10.24 21.95 12 13.76 13.76 12 21.95 10.24 13.76 2.05 12 10.24 10.24Z" fill={FILL} />
-      <path d="m12 4.9 1.05 6.05 6.05 1.05-6.05 1.05L12 19.1l-1.05-6.05L4.9 12l6.05-1.05L12 4.9Z" fill="#173d35" />
-      <circle cx="12" cy="12" r="2.55" fill="#173d35" stroke="#fff1bd" strokeWidth="0.65" />
+      <path d="m12 4.9 1.05 6.05 6.05 1.05-6.05 1.05L12 19.1l-1.05-6.05L4.9 12l6.05-1.05L12 4.9Z" fill={CORE_SHADOW} />
+      <circle cx="12" cy="12" r="2.55" fill={CORE_SHADOW} stroke={CORE_GLINT} strokeWidth="0.65" />
       <circle cx="12" cy="12" r="1.18" fill={FILL} />
     </Icon>
   );

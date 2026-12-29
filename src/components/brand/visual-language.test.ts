@@ -111,6 +111,23 @@ describe("sistem ikon: konsistensi", () => {
     expect(icons).not.toMatch(/fill="#[0-9a-fA-F]{6}"/);
   });
 
+  it("tidak menulis hex enam digit di markup, baik fill maupun stroke", () => {
+    // Test ini dulu hanya memeriksa `fill`, sehingga `#f5e9bf` dan `#fff1bd`
+    // pada `stroke` lolos — termasuk yang membuat mawar kompas tidak ikut
+    // berubah warna. Yang dilarang adalah hex ENAM digit, karena itulah warna
+    // opak yang tidak mengikuti tema.
+    //
+    // `#fff` (tiga digit) sengaja TIDAK dilarang: ia konvensi nada kedua pada
+    // sistem duotone ini, selalu berpasangan dengan fillOpacity, dan dipakai
+    // konsisten di belasan ikon. Menjadikannya konstanta bernama hanya akan
+    // menambah lapisan tanpa menambah kejelasan.
+    //
+    // Warna opak yang memang disengaja tetap boleh, tetapi harus lewat
+    // konstanta bernama (CORE_SHADOW, MAP_LINE, CORE_GLINT) agar niatnya
+    // terbaca dan nilainya hanya ada di satu tempat.
+    expect(icons).not.toMatch(/(fill|stroke)="#[0-9a-fA-F]{6}"/);
+  });
+
   it("memakai dua nada untuk memberi kedalaman", () => {
     // Ikon satu nada terlihat datar dan seperti icon pack gratis.
     expect(icons).toMatch(/const SOFT = [\d.]+/);

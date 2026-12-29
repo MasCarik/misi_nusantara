@@ -4,10 +4,12 @@ import { describe, expect, it } from "vitest";
 import { USER_DATA_TABLES } from "@/lib/privacy/data-export-tables";
 
 function migration(name: string): string {
-  return readFileSync(
-    join(process.cwd(), `supabase/migrations/${name}`),
-    "utf8"
-  );
+  // Line ending dinormalkan ke LF. Berkas di repo ini memakai CRLF di Windows
+  // dan LF di Linux, sehingga pencarian string dengan "\n" literal akan lolos
+  // di CI tetapi gagal di mesin pengembang — persis jenis kerapuhan yang
+  // membuat test kehilangan kepercayaan.
+  return readFileSync(join(process.cwd(), `supabase/migrations/${name}`), "utf8")
+    .replace(/\r\n/g, "\n");
 }
 
 const CONSENT = migration("20261229130000_guardian_consent_and_birth_year.sql");
