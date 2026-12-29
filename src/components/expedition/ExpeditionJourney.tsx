@@ -255,7 +255,7 @@ export function ExpeditionJourney() {
               strokeWidth="1.5"
             />
           ))}
-          <circle cx="47.7" cy="31.2" r="6" fill="#d8fa72" />
+          <circle cx="137" cy="54" r="6" fill="#d8fa72" />
           <circle cx="1128.8" cy="353.1" r="6" fill="#d8fa72" />
         </svg>
 
