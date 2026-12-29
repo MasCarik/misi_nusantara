@@ -2,6 +2,7 @@
 import { AppHeader } from "@/components/layout/AppHeader";
 import { SubjectMark } from "@/components/brand/SubjectMark";
 import { ExpeditionJourney } from "@/components/expedition/ExpeditionJourney";
+import { getSubjectTagline } from "@/lib/game/subject-taglines";
 import { getPlayableSubjects } from "@/lib/game/subject-options.server";
 import {
   AdventureMapCanvas,
@@ -323,8 +324,8 @@ export default function Home() {
                       </p>
                     </div>
                   </div>
-                  <span className="font-display text-sm font-extrabold text-emerald-900">
-                    {subject.questionCount} soal
+                  <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-extrabold text-emerald-800">
+                    {getSubjectTagline(subject.id)}
                   </span>
                 </div>
                 <div className="mt-5 flex items-center justify-between border-t border-emerald-950/10 pt-4 text-xs font-bold text-emerald-800">

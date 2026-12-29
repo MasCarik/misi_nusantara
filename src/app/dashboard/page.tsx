@@ -1,6 +1,7 @@
 ﻿import type { Metadata } from "next";
 import Link from "next/link";
 import { AppHeader } from "@/components/layout/AppHeader";
+import { getSubjectTagline } from "@/lib/game/subject-taglines";
 import { SubjectMark } from "@/components/brand/SubjectMark";
 import { signOutAction } from "@/app/login/actions";
 import {
@@ -357,7 +358,7 @@ export default async function DashboardPage() {
                   </h3>
                 </div>
                 <p className="mt-2 text-xs leading-6 text-sand-600">
-                  {subject.questionCount} soal siap dikerjakan
+                  {getSubjectTagline(subject.id)} · Siap dijelajahi
                 </p>
                 <span className="mt-3 inline-block text-xs font-extrabold text-brand-700">
                   Latihan →
