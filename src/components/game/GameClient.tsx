@@ -33,6 +33,7 @@ import {
 } from "@/lib/curriculum/framework";
 import { TrophyCrestIcon } from "@/components/ui/GameOrnaments";
 import type { SubjectOption } from "@/lib/game/types";
+import { publishMissionCompleted } from "@/lib/expedition/progress";
 
 const MODES: {
   id: GameModeId;
@@ -270,6 +271,7 @@ export function GameClient({
     startTransition(async () => {
       try {
         const scored = await submitSessionAction(session.mode, session.sessionId, next, subjectId, grade);
+        publishMissionCompleted(session.sessionId);
         setResult(scored);
         setPhase("result");
       } catch {
@@ -304,6 +306,7 @@ export function GameClient({
           subjectId,
           grade
         );
+        publishMissionCompleted(session.sessionId);
         setResult(scored);
         setPhase("result");
       } catch {

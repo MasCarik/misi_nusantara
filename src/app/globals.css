@@ -171,6 +171,19 @@ h3,
   background: linear-gradient(135deg, #fff 0%, #f8fbf8 52%, #e3f0ec 100%);
 }
 
+.traveler-marker {
+  transform: translate(-50%, -78%);
+  transition:
+    left 1500ms cubic-bezier(0.22, 1, 0.36, 1),
+    top 1500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .traveler-marker {
+    transition: none;
+  }
+}
+
 .dark .choice-capsule[aria-checked="false"] {
   border-color: rgba(145, 196, 205, 0.2);
   background: linear-gradient(
