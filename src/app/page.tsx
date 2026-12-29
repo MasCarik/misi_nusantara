@@ -242,7 +242,7 @@ export default function Home() {
                 {/* Landmark budaya Nusantara sebagai latar khas tiap pos */}
                 <div
                   aria-hidden="true"
-                  className={`pointer-events-none absolute -bottom-5 -right-4 opacity-[0.11] transition duration-300 group-hover:scale-105 group-hover:opacity-[0.18] dark:opacity-[0.15] dark:group-hover:opacity-[0.24] ${mission.accent}`}
+                  className={`pointer-events-none absolute -bottom-5 -right-4 opacity-[0.14] transition duration-300 group-hover:scale-105 group-hover:opacity-[0.2] dark:opacity-[0.18] dark:group-hover:opacity-[0.27] ${mission.accent}`}
                 >
                   {mission.cultureIcon}
                 </div>
