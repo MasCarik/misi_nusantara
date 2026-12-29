@@ -6,7 +6,6 @@ import { getPlayableSubjects } from "@/lib/game/subject-options.server";
 import {
   AdventureMapCanvas,
   CoinTokenIcon,
-  ExplorerMedallion,
   GununganWayangIcon,
   HudBadgeIcon,
   ArchipelagoMapBackdrop,
@@ -123,12 +122,12 @@ export default function Home() {
 
       <div id="beranda" className="mx-auto max-w-7xl px-5 py-7 md:py-11">
         {/* HERO */}
-        <section className="bg-atlas-glow relative overflow-hidden rounded-[2rem] border border-[#d9ad55]/25 bg-gradient-to-br from-[#0d2c23] via-[#164334] to-[#25513d] p-7 text-white shadow-2xl shadow-emerald-950/20 md:p-12">
+        <section className="bg-atlas-glow relative overflow-hidden rounded-[2rem] border border-[#d9ad55]/25 bg-gradient-to-br from-[#0d2c23] via-[#164334] to-[#25513d] p-5 text-white shadow-2xl shadow-emerald-950/20 md:p-8">
           <ArchipelagoMapBackdrop />
           <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full border-[40px] border-amber-200/[0.06]" />
           <div className="pointer-events-none absolute -bottom-32 left-1/3 h-80 w-80 rounded-full bg-amber-300/10 blur-3xl" />
 
-          <div className="relative z-10 grid gap-10 md:grid-cols-[1.45fr_1fr] md:items-center">
+          <div className="relative z-10 grid gap-8 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] md:items-center">
             <div>
               <div className="mb-5 flex flex-wrap items-center gap-2.5">
                 <span className="inline-flex items-center gap-2 rounded-full border border-slate-100/25 bg-gradient-to-r from-white/10 to-white/5 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.14em] text-slate-100 shadow-[inset_0_1px_0_rgb(255_255_255/0.13)]">
@@ -170,15 +169,9 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Stylized Compass Emblem Card */}
-            <div className="relative flex justify-center md:justify-end">
-              <div className="pointer-events-none absolute inset-0 m-auto h-72 w-72 rounded-full border border-amber-200/20" />
-              <ExplorerMedallion />
-            </div>
+            <ExpeditionJourney />
           </div>
         </section>
-
-        <ExpeditionJourney />
 
         {/* HUD PREVIEW */}
         <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

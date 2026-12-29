@@ -121,7 +121,7 @@ export function ExpeditionJourney() {
 
   return (
     <section
-      className="relative mt-7 overflow-hidden rounded-[1.8rem] border border-brand-900/12 bg-gradient-to-br from-[#0e3440] via-[#16495a] to-[#1b5964] p-5 text-white shadow-[0_20px_55px_rgba(13,47,59,0.18)] md:mt-9 md:rounded-[2rem] md:p-8"
+      className="relative min-w-0 overflow-hidden rounded-[1.5rem] border border-white/15 bg-[#0e3440]/80 p-4 text-white shadow-inner md:p-5"
       aria-labelledby="expedition-journey-title"
     >
       <div
@@ -153,7 +153,7 @@ export function ExpeditionJourney() {
         </div>
       </div>
 
-      <div className="relative mt-5 aspect-[1200/440] min-h-36 overflow-hidden rounded-[1.25rem] border border-white/10 bg-[#123d49] md:mt-7 md:min-h-0 md:rounded-[1.5rem]">
+      <div className="relative mt-4 aspect-[1200/440] min-h-36 overflow-hidden rounded-[1.25rem] border border-white/10 bg-[#123d49] md:mt-5 md:min-h-0">
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-center bg-no-repeat opacity-75"
@@ -190,17 +190,14 @@ export function ExpeditionJourney() {
           />
           <circle cx="47.7" cy="31.2" r="6" fill="#d8fa72" />
           <circle cx="1128.8" cy="353.1" r="6" fill="#d8fa72" />
-          <g
-            fill="#f4fbf6"
-            fontFamily="system-ui, sans-serif"
-            fontSize="14"
-            fontWeight="800"
-            letterSpacing="2"
-          >
-            <text x="61" y="25">SABANG</text>
-            <text x="1040" y="382">MERAUKE</text>
-          </g>
         </svg>
+
+        <span className="pointer-events-none absolute left-[11%] top-3 z-10 text-[9px] font-extrabold tracking-[0.16em] text-white md:text-[10px]">
+          SABANG
+        </span>
+        <span className="pointer-events-none absolute bottom-3 right-3 z-10 text-[9px] font-extrabold tracking-[0.16em] text-white md:text-[10px]">
+          MERAUKE
+        </span>
 
         <div
           aria-hidden="true"
@@ -208,7 +205,7 @@ export function ExpeditionJourney() {
           style={{ left: `${travelerPosition.x}%`, top: `${travelerPosition.y}%` }}
         >
           <span className="absolute -inset-2 animate-pulse rounded-[1.2rem] bg-[#d8fa72]/20 blur-sm" />
-          <span className="relative flex h-12 w-11 items-center justify-center rounded-[1rem] border-2 border-[#d8fa72] bg-[#f7fbf4] shadow-[0_5px_18px_rgba(3,23,30,0.42)] md:h-14 md:w-12">
+          <span className="relative flex h-9 w-8 items-center justify-center rounded-[0.8rem] border-2 border-[#d8fa72] bg-[#f7fbf4] shadow-[0_5px_18px_rgba(3,23,30,0.42)] md:h-10 md:w-9">
             <ExplorerFlagIcon />
           </span>
         </div>
@@ -236,7 +233,7 @@ export function ExpeditionJourney() {
 
 function ExplorerFlagIcon() {
   return (
-    <svg viewBox="0 0 56 64" className="h-11 w-10 overflow-visible" aria-hidden="true">
+    <svg viewBox="0 0 56 64" className="h-8 w-7 overflow-visible md:h-9 md:w-8" aria-hidden="true">
       <path d="M39 6v19" stroke="#173b49" strokeWidth="2.6" strokeLinecap="round" />
       <path d="M40 7h12v7H40Z" fill="#e44d46" />
       <path d="M40 14h12v7H40Z" fill="#fff" />
