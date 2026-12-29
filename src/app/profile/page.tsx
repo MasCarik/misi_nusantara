@@ -4,6 +4,8 @@ import { AppHeader } from "@/components/layout/AppHeader";
 import { ProfileForm } from "@/components/profile/ProfileForm";
 import { requireAuth } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
+import { SUBJECTS } from "@/lib/curriculum/framework";
+import { readProfilePreferences } from "@/lib/profile/preferences";
 
 export const metadata: Metadata = {
   title: "Profil Petualang",
@@ -24,6 +26,7 @@ export default async function ProfilePage() {
       : null;
   const displayName =
     profile?.display_name ?? metadataName ?? user.email?.split("@")[0] ?? "Petualang";
+  const preferences = readProfilePreferences(user.user_metadata);
 
   return (
     <main className="min-h-screen">
@@ -46,7 +49,7 @@ export default async function ProfilePage() {
               Profil Petualang
             </h1>
             <p className="mt-2 max-w-xl text-sm leading-7 text-[#e7eee5]/85">
-              Atur nama dan foto yang menemanimu menjelajahi Misi Nusantara.
+              Atur identitas, jenjang, dan fokus belajarmu. Pilihan ini bisa kamu ubah kapan saja.
             </p>
           </div>
         </section>
@@ -56,6 +59,10 @@ export default async function ProfilePage() {
             displayName={displayName}
             email={user.email ?? ""}
             avatarUrl={profile?.avatar_url ?? null}
+            preferredGrade={preferences.preferredGrade ?? 7}
+            favoriteSubject={preferences.favoriteSubject}
+            learningGoal={preferences.learningGoal}
+            subjectOptions={SUBJECTS.map(({ id, name }) => ({ id, name }))}
           />
         </div>
       </div>

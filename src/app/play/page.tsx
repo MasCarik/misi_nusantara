@@ -17,6 +17,7 @@ import {
 } from "@/lib/curriculum/framework";
 import { getPlayableSubjects } from "@/lib/game/subject-options.server";
 import { getExpeditionStop } from "@/lib/expedition/itinerary";
+import { readProfilePreferences } from "@/lib/profile/preferences";
 import { notFound } from "next/navigation";
 
 export const metadata: Metadata = {
@@ -64,6 +65,7 @@ export default async function PlayPage({
 
   let grade = JENJANG_CONTOH;
   let gradeSource: "kelas" | "contoh" = "contoh";
+  const profilePreferences = readProfilePreferences(user?.user_metadata);
 
   if (user) {
     const supabase = await createClient();
@@ -84,6 +86,10 @@ export default async function PlayPage({
       grade = normalizeGrade(memberGrade, JENJANG_CONTOH);
       gradeSource = "kelas";
     }
+  }
+
+  if (profilePreferences.preferredGrade !== null) {
+    grade = profilePreferences.preferredGrade;
   }
 
   // Jenjang dari alamat halaman menang atas jenjang kelas, karena pemain
@@ -108,8 +114,10 @@ export default async function PlayPage({
     typeof params.mapel === "string" && isKnownSubjectId(params.mapel)
       ? params.mapel
       : undefined;
-  const initialSubjectId = subjects.some((s) => s.id === mapelDiminta)
-    ? mapelDiminta
+  const mapelAwal =
+    mapelDiminta ?? profilePreferences.favoriteSubject ?? undefined;
+  const initialSubjectId = subjects.some((s) => s.id === mapelAwal)
+    ? mapelAwal
     : undefined;
 
   return (

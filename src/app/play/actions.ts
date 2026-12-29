@@ -132,10 +132,19 @@ async function resolveGrade(userId: string | null): Promise<number> {
     | null
     | undefined;
   const memberGrade = classRow?.classes?.grade_level;
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const profileGrade = user?.id === userId
+    ? user.user_metadata?.preferred_grade
+    : undefined;
 
-  // Jenjang dari basis data pun dinormalkan. Satu baris yang salah isi tidak
-  // boleh membuat sesi diambil dari jenjang yang tidak dikenal.
-  return normalizeGrade(memberGrade, JENJANG_CONTOH);
+  // Preferensi profil menjadi titik awal; jenjang dari kelas menjadi cadangan.
+  // Keduanya dinormalkan supaya data tidak sah tidak sampai ke pemilih soal.
+  return normalizeGrade(
+    profileGrade,
+    normalizeGrade(memberGrade, JENJANG_CONTOH)
+  );
 }
 
 /**

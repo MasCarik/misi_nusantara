@@ -7,6 +7,8 @@ import {
   updateProfileAction,
   type ProfileActionState,
 } from "@/app/profile/actions";
+import { LEARNING_GOALS, type LearningGoal } from "@/lib/profile/preferences";
+import type { SubjectId } from "@/lib/curriculum/framework";
 
 const INITIAL_STATE: ProfileActionState = { error: null, message: null };
 
@@ -14,10 +16,18 @@ export function ProfileForm({
   displayName,
   email,
   avatarUrl,
+  preferredGrade,
+  favoriteSubject,
+  learningGoal,
+  subjectOptions,
 }: {
   displayName: string;
   email: string;
   avatarUrl: string | null;
+  preferredGrade: number;
+  favoriteSubject: SubjectId | null;
+  learningGoal: LearningGoal;
+  subjectOptions: readonly { id: SubjectId; name: string }[];
 }) {
   const [state, formAction, pending] = useActionState(
     updateProfileAction,
@@ -136,6 +146,75 @@ export function ProfileForm({
             <p className="mt-1.5 text-[11px] leading-5 text-sand-500">
               Gunakan tautan gambar HTTPS. Kosongkan untuk memakai inisial nama.
             </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="surface-card p-6 md:p-8" aria-labelledby="preferensi-belajar">
+        <p className="eyebrow text-brand-700">Peta belajarmu</p>
+        <h2 id="preferensi-belajar" className="mt-1 text-xl font-extrabold text-brand-950">
+          Preferensi petualangan
+        </h2>
+        <p className="mt-2 text-sm leading-6 text-sand-600">
+          Pilihan ini mengatur titik awal saat bermain. Kamu tetap bebas menggantinya di halaman misi.
+        </p>
+
+        <div className="mt-6 grid gap-5 md:grid-cols-2">
+          <div>
+            <label htmlFor="preferred_grade" className="mb-2 block text-xs font-extrabold text-brand-900">
+              Jenjang pilihan
+            </label>
+            <select
+              id="preferred_grade"
+              name="preferred_grade"
+              required
+              defaultValue={preferredGrade}
+              className="w-full rounded-xl border border-brand-900/15 bg-sand-50 px-4 py-3 text-sm font-semibold text-brand-950 outline-none transition focus:border-brand-600 focus:bg-white focus:ring-4 focus:ring-brand-600/10 dark:focus:bg-[#102f25]"
+            >
+              {[4, 5, 6, 7, 8, 9].map((grade) => (
+                <option key={grade} value={grade}>Kelas {grade}</option>
+              ))}
+            </select>
+            <p className="mt-1.5 text-[11px] leading-5 text-sand-500">
+              Materi dan pilihan mapel mengikuti jenjang yang kamu pilih.
+            </p>
+          </div>
+
+          <div>
+            <label htmlFor="favorite_subject" className="mb-2 block text-xs font-extrabold text-brand-900">
+              Mapel favorit <span className="font-medium text-sand-500">(opsional)</span>
+            </label>
+            <select
+              id="favorite_subject"
+              name="favorite_subject"
+              defaultValue={favoriteSubject ?? ""}
+              className="w-full rounded-xl border border-brand-900/15 bg-sand-50 px-4 py-3 text-sm font-semibold text-brand-950 outline-none transition focus:border-brand-600 focus:bg-white focus:ring-4 focus:ring-brand-600/10 dark:focus:bg-[#102f25]"
+            >
+              <option value="">Aku suka menjelajahi semuanya</option>
+              {subjectOptions.map((subject) => (
+                <option key={subject.id} value={subject.id}>{subject.name}</option>
+              ))}
+            </select>
+            <p className="mt-1.5 text-[11px] leading-5 text-sand-500">
+              Mapel ini akan dipilih otomatis jika tersedia di kelasmu.
+            </p>
+          </div>
+
+          <div className="md:col-span-2">
+            <label htmlFor="learning_goal" className="mb-2 block text-xs font-extrabold text-brand-900">
+              Tujuan petualanganmu
+            </label>
+            <select
+              id="learning_goal"
+              name="learning_goal"
+              required
+              defaultValue={learningGoal}
+              className="w-full rounded-xl border border-brand-900/15 bg-sand-50 px-4 py-3 text-sm font-semibold text-brand-950 outline-none transition focus:border-brand-600 focus:bg-white focus:ring-4 focus:ring-brand-600/10 dark:focus:bg-[#102f25]"
+            >
+              {LEARNING_GOALS.map((goal) => (
+                <option key={goal.id} value={goal.id}>{goal.label}</option>
+              ))}
+            </select>
           </div>
         </div>
       </section>

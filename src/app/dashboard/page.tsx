@@ -15,6 +15,10 @@ import { requireAuth } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { getPlayableSubjects } from "@/lib/game/subject-options.server";
 import { normalizeGrade } from "@/lib/curriculum/framework";
+import {
+  LEARNING_GOALS,
+  readProfilePreferences,
+} from "@/lib/profile/preferences";
 
 /** Jenjang contoh untuk tamu. Sama dengan yang dipakai halaman bermain. */
 const JENJANG_CONTOH = 7;
@@ -80,6 +84,10 @@ export default async function DashboardPage() {
 
   const displayName = profile?.display_name ?? user.email ?? "Petualang";
   const activeMemberships = memberships ?? [];
+  const preferences = readProfilePreferences(user.user_metadata);
+  const learningGoalLabel =
+    LEARNING_GOALS.find((goal) => goal.id === preferences.learningGoal)?.label ??
+    LEARNING_GOALS[0].label;
 
   // Jenjang diambil dari keanggotaan kelas yang nyata. Tamu dan pengguna yang
   // belum terhubung ke kelas memakai kelas 7 sebagai contoh, sama seperti di
@@ -90,8 +98,8 @@ export default async function DashboardPage() {
     | null
     | undefined;
   const jenjangDasbor = normalizeGrade(
-    kelasRow?.classes?.grade_level,
-    JENJANG_CONTOH
+    preferences.preferredGrade,
+    normalizeGrade(kelasRow?.classes?.grade_level, JENJANG_CONTOH)
   );
   // ============================================================
   // MATA PELAJARAN YANG DITAMPILKAN
@@ -128,6 +136,9 @@ export default async function DashboardPage() {
               </h1>
               <p className="mt-2 text-sm text-[#e7eee5]/80">
                 {user.email ?? "Akun terverifikasi"}
+              </p>
+              <p className="mt-2 text-xs font-semibold text-accent-200">
+                Fokus petualangan: {learningGoalLabel}
               </p>
             </div>
 

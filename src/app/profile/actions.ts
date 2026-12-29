@@ -3,6 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { requireAuth } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
+import {
+  isKnownSubjectId,
+  JENJANG_MAKSIMUM,
+  JENJANG_MINIMUM,
+} from "@/lib/curriculum/framework";
+import { isLearningGoal } from "@/lib/profile/preferences";
 
 export interface ProfileActionState {
   error: string | null;
@@ -16,12 +22,31 @@ export async function updateProfileAction(
   const user = await requireAuth("/profile");
   const displayName = String(formData.get("display_name") ?? "").trim();
   const rawAvatarUrl = String(formData.get("avatar_url") ?? "").trim();
+  const rawPreferredGrade = String(formData.get("preferred_grade") ?? "");
+  const preferredGrade = Number(rawPreferredGrade);
+  const rawFavoriteSubject = String(formData.get("favorite_subject") ?? "");
+  const favoriteSubject = rawFavoriteSubject || null;
+  const rawLearningGoal = String(formData.get("learning_goal") ?? "");
 
   if (displayName.length < 2 || displayName.length > 100) {
     return {
       error: "Nama tampilan harus terdiri dari 2 sampai 100 karakter.",
       message: null,
     };
+  }
+
+  if (
+    !Number.isInteger(preferredGrade) ||
+    preferredGrade < JENJANG_MINIMUM ||
+    preferredGrade > JENJANG_MAKSIMUM
+  ) {
+    return { error: "Pilih jenjang kelas 4 sampai 9.", message: null };
+  }
+  if (favoriteSubject && !isKnownSubjectId(favoriteSubject)) {
+    return { error: "Pilih mata pelajaran yang tersedia.", message: null };
+  }
+  if (!isLearningGoal(rawLearningGoal)) {
+    return { error: "Pilih tujuan belajar yang tersedia.", message: null };
   }
 
   let avatarUrl: string | null = null;
@@ -67,8 +92,25 @@ export async function updateProfileAction(
     };
   }
 
+  const { error: preferencesError } = await supabase.auth.updateUser({
+    data: {
+      preferred_grade: preferredGrade,
+      favorite_subject: favoriteSubject,
+      learning_goal: rawLearningGoal,
+    },
+  });
+
+  if (preferencesError) {
+    revalidatePath("/profile");
+    return {
+      error: "Nama dan foto tersimpan, tetapi preferensi belajar belum. Coba simpan sekali lagi.",
+      message: null,
+    };
+  }
+
   revalidatePath("/profile");
   revalidatePath("/dashboard");
+  revalidatePath("/play");
 
   return { error: null, message: "Profil petualang berhasil diperbarui." };
 }
