@@ -1,4 +1,5 @@
 ﻿import Link from "next/link";
+import Image from "next/image";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { SubjectMark } from "@/components/brand/SubjectMark";
 import { ExpeditionJourney } from "@/components/expedition/ExpeditionJourney";
@@ -9,14 +10,10 @@ import {
   AdventureMapCanvas,
   CoinTokenIcon,
   ExplorerMedallion,
-  GununganWayangIcon,
   HudBadgeIcon,
   ArchipelagoMapBackdrop,
   LevelShieldIcon,
   NusantaraCornerOrnament,
-  RumahGadangIcon,
-  TamengDayakIcon,
-  TongkonanIcon,
   TrophyCrestIcon,
   XpSparkIcon,
 } from "@/components/ui/GameOrnaments";
@@ -25,7 +22,16 @@ const missions = [
   {
     number: "01",
     region: "Pos 01 · Lembah Kilat",
-    cultureIcon: <RumahGadangIcon className="h-44 w-44" />,
+    cultureIcon: (
+      <Image
+        src="/mission-icons/gadang-house.svg"
+        alt=""
+        aria-hidden="true"
+        width={176}
+        height={176}
+        className="h-44 w-44 object-contain"
+      />
+    ),
     title: "Misi Kilat",
     badge: "Cepat & ringan",
     description: "Lima soal ringan tanpa timer. Pas buat mulai petualangan!",
@@ -42,7 +48,16 @@ const missions = [
   {
     number: "02",
     region: "Pos 02 · Rimba Acak",
-    cultureIcon: <GununganWayangIcon className="h-44 w-44" />,
+    cultureIcon: (
+      <Image
+        src="/mission-icons/wayang-puppet.svg"
+        alt=""
+        aria-hidden="true"
+        width={176}
+        height={176}
+        className="h-44 w-44 object-contain"
+      />
+    ),
     title: "Latihan Acak",
     badge: "Adaptif",
     description: "Soalnya berubah-ubah, jadi tiap latihan terasa berbeda.",
@@ -60,7 +75,16 @@ const missions = [
   {
     number: "03",
     region: "Pos 03 · Benteng Akademi",
-    cultureIcon: <TongkonanIcon className="h-44 w-44" />,
+    cultureIcon: (
+      <Image
+        src="/mission-icons/toraja-tongkonan-house.svg"
+        alt=""
+        aria-hidden="true"
+        width={176}
+        height={176}
+        className="h-44 w-44 object-contain"
+      />
+    ),
     title: "Ujian Akademi",
     badge: "Terstruktur",
     description: "Tantang dirimu dengan 20 soal dan lihat hasil di akhir.",
@@ -77,7 +101,16 @@ const missions = [
   {
     number: "04",
     region: "Pos 04 · Pulau Duel",
-    cultureIcon: <TamengDayakIcon className="h-44 w-44" />,
+    cultureIcon: (
+      <Image
+        src="/mission-icons/tribal-shield.svg"
+        alt=""
+        aria-hidden="true"
+        width={176}
+        height={176}
+        className="h-44 w-44 object-contain"
+      />
+    ),
     title: "Arena Duel",
     badge: "Kompetitif",
     description: "Pecahkan soal secepat dan setepat mungkin sebelum waktu habis.",
