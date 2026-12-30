@@ -25,13 +25,6 @@ function item(
 }
 
 const QUESTION_BANK: Readonly<Record<string, readonly ExpeditionQuestionSpec[]>> = {
-  "banda-aceh": [
-    item("Banda Aceh adalah ibu kota provinsi ...", "Aceh", ["Sumatera Utara", "Sumatera Barat", "Riau"], "Banda Aceh merupakan ibu kota Provinsi Aceh.", "Kota ini berada di ujung utara Pulau Sumatra."),
-    item("Masjid bersejarah yang menjadi salah satu ikon Banda Aceh adalah ...", "Masjid Raya Baiturrahman", ["Masjid Istiqlal", "Masjid Menara Kudus", "Masjid Agung Demak"], "Masjid Raya Baiturrahman menjadi landmark penting di pusat Banda Aceh.", "Nama masjid ini sering muncul dalam kisah sejarah Aceh."),
-    item("Museum Tsunami Aceh terutama mengajak pengunjung mengenang peristiwa ...", "tsunami Samudra Hindia 2004", ["letusan Krakatau 1883", "gempa Yogyakarta 2006", "banjir Jakarta 2007"], "Museum ini dibangun sebagai ruang edukasi dan kenangan atas tsunami Aceh pada 2004.", "Peristiwa tersebut terjadi pada 26 Desember."),
-    item("Sungai yang mengalir melalui wilayah Banda Aceh dikenal sebagai ...", "Krueng Aceh", ["Sungai Mahakam", "Sungai Kapuas", "Sungai Bengawan Solo"], "Krueng Aceh adalah sungai utama yang melintasi Banda Aceh.", "Kata krueng berarti sungai dalam bahasa Aceh."),
-    item("Tari Saman berasal dari masyarakat Gayo di wilayah ...", "Aceh", ["Bali", "Maluku", "Sulawesi Utara"], "Tari Saman berkembang di masyarakat Gayo, yang berada di Provinsi Aceh.", "Tari ini dikenal dengan gerak duduk dan tepukan yang kompak."),
-  ],
   medan: [
     item("Kota Medan berada di provinsi ...", "Sumatera Utara", ["Sumatera Selatan", "Riau", "Aceh"], "Medan merupakan ibu kota Provinsi Sumatera Utara.", "Provinsi ini juga mencakup kawasan Danau Toba."),
     item("Istana Maimun merupakan peninggalan Kesultanan ...", "Deli", ["Banten", "Ternate", "Gowa"], "Istana Maimun dibangun pada masa Kesultanan Deli dan menjadi landmark Medan.", "Kesultanan ini berkembang di wilayah pesisir timur Sumatra Utara."),
@@ -192,6 +185,56 @@ const SABANG_PROVINCE_SOURCE = "https://www.indonesia.travel/id/id/cruise/ports/
 const SABANG_ZERO_POINT_SOURCE = "https://www.indonesia.travel/sg/en/cruise/ports/sabang-aceh";
 const SABANG_WEH_SOURCE = "https://www.indonesia.travel/sa/en/destination/sumatra/aceh/weh-island";
 const SABANG_RUBIAH_SOURCE = "https://www.indonesia.travel/gb/en/destination/sumatra/aceh/pulau-rubiah";
+const BANDA_ACEH_SOURCE = "https://www.indonesia.travel/id/id/destination/sumatra/aceh/banda-aceh";
+const BAITURRAHMAN_SOURCE = "https://www.indonesia.travel/id/id/destination/sumatra/aceh/banda-aceh---the-grand-mosque-of-baiturrahman";
+const TSUNAMI_MUSEUM_SOURCE = "https://www.indonesia.travel/id/id/travel-ideas/pilgrimage/museum-tsunami-aceh";
+const KRUENG_ACEH_SOURCE = "https://dishub.acehprov.go.id/2019/10/29/krueng-aceh-histori-dan-potensi/";
+const SAMAN_SOURCE = "https://ich.unesco.org/en/lists?USL=00509";
+
+const BANDA_ACEH_QUESTIONS_BY_GRADE: Readonly<Record<number, readonly ExpeditionQuestionSpec[]>> = {
+  4: [
+    item("Banda Aceh adalah ibu kota provinsi ...", "Aceh", ["Sumatera Utara", "Sumatera Barat", "Riau"], "Banda Aceh merupakan ibu kota Provinsi Aceh.", "Cari provinsi yang berada di ujung utara Sumatra.", BANDA_ACEH_SOURCE),
+    item("Masjid bersejarah yang menjadi salah satu ikon Banda Aceh adalah ...", "Masjid Raya Baiturrahman", ["Masjid Istiqlal", "Masjid Menara Kudus", "Masjid Agung Demak"], "Masjid Raya Baiturrahman berada di pusat Banda Aceh dan menjadi salah satu landmark kota.", "Nama masjid ini sering muncul dalam kisah sejarah Aceh.", BAITURRAHMAN_SOURCE),
+    item("Museum Tsunami Aceh mengajak pengunjung mengenang peristiwa ...", "tsunami Samudra Hindia 2004", ["letusan Krakatau 1883", "gempa Yogyakarta 2006", "banjir Jakarta 2007"], "Museum ini menjadi tempat belajar dan mengenang tsunami yang melanda Aceh pada 2004.", "Peristiwa itu terjadi pada 26 Desember.", TSUNAMI_MUSEUM_SOURCE),
+    item("Sungai yang melintasi wilayah Banda Aceh dikenal sebagai ...", "Krueng Aceh", ["Sungai Mahakam", "Sungai Kapuas", "Sungai Bengawan Solo"], "Krueng Aceh merupakan sungai yang berperan dalam kehidupan dan sejarah wilayah Banda Aceh.", "Kata krueng berarti sungai dalam bahasa Aceh.", KRUENG_ACEH_SOURCE),
+    item("Tari Saman berkembang di masyarakat Gayo, yang berada di Provinsi ...", "Aceh", ["Sumatera Utara", "Sumatera Barat", "Riau"], "Tari Saman merupakan warisan budaya masyarakat Gayo di Provinsi Aceh.", "Gayo adalah masyarakat yang tinggal di wilayah Aceh.", SAMAN_SOURCE),
+  ],
+  5: [
+    item("Jika sebuah peta menempatkan Banda Aceh sebagai ibu kota provinsi, nama provinsi yang harus dicantumkan adalah ...", "Aceh", ["Sumatera Utara", "Sumatera Barat", "Riau"], "Banda Aceh adalah ibu kota Provinsi Aceh. Kota merupakan bagian dari wilayah provinsi.", "Bedakan nama kota dan nama provinsi.", BANDA_ACEH_SOURCE),
+    item("Dalam rute wisata sejarah di pusat Banda Aceh, masjid bersejarah yang menjadi landmark kota adalah ...", "Masjid Raya Baiturrahman", ["Masjid Istiqlal", "Masjid Menara Kudus", "Masjid Agung Demak"], "Masjid Raya Baiturrahman berada di pusat Banda Aceh dan menjadi landmark penting kota.", "Pilih masjid yang memang berada di Banda Aceh.", BAITURRAHMAN_SOURCE),
+    item("Pengunjung Museum Tsunami Aceh belajar tentang bencana yang melanda Aceh pada tahun ...", "tsunami Samudra Hindia 2004", ["letusan Krakatau 1883", "gempa Yogyakarta 2006", "banjir Jakarta 2007"], "Museum ini mengenang tsunami Aceh 2004 sekaligus membantu pengunjung belajar tentang kesiapsiagaan bencana.", "Peristiwa besar itu terjadi pada tahun 2004.", TSUNAMI_MUSEUM_SOURCE),
+    item("Pada peta kota, aliran sungai yang dicatat melintasi wilayah Banda Aceh bernama ...", "Krueng Aceh", ["Sungai Mahakam", "Sungai Kapuas", "Sungai Bengawan Solo"], "Krueng Aceh mengalir di kawasan Banda Aceh dan Aceh Besar.", "Nama sungainya menggunakan kata Aceh.", KRUENG_ACEH_SOURCE),
+    item("Tari Saman dikaitkan dengan masyarakat Gayo. Provinsi tempat masyarakat Gayo berasal adalah ...", "Aceh", ["Sumatera Utara", "Sumatera Barat", "Riau"], "UNESCO mencatat Tari Saman sebagai seni tradisi masyarakat Gayo di Provinsi Aceh.", "Cari wilayah tempat masyarakat Gayo tinggal.", SAMAN_SOURCE),
+  ],
+  6: [
+    item("Catatan geografi menyebut Banda Aceh sebagai ibu kota wilayah administratif. Wilayah yang dimaksud adalah Provinsi ...", "Aceh", ["Sumatera Utara", "Sumatera Barat", "Riau"], "Banda Aceh merupakan ibu kota Provinsi Aceh. Kota dan provinsi adalah dua tingkat wilayah administratif.", "Pilih nama provinsi, bukan nama kota lain.", BANDA_ACEH_SOURCE),
+    item("Seorang siswa mencari landmark bersejarah di pusat Banda Aceh. Bangunan yang sesuai dengan keterangan itu adalah ...", "Masjid Raya Baiturrahman", ["Masjid Istiqlal", "Masjid Menara Kudus", "Masjid Agung Demak"], "Masjid Raya Baiturrahman berada di pusat kota Banda Aceh dan memiliki nilai sejarah bagi masyarakat Aceh.", "Cocokkan nama bangunan dengan kotanya.", BAITURRAHMAN_SOURCE),
+    item("Museum Tsunami Aceh menghubungkan ingatan terhadap bencana dengan pendidikan kesiapsiagaan. Bencana yang dipelajari adalah ...", "tsunami Samudra Hindia 2004", ["letusan Krakatau 1883", "gempa Yogyakarta 2006", "banjir Jakarta 2007"], "Museum ini menyajikan sejarah tsunami Aceh 2004 serta pembelajaran mitigasi dan kesiapsiagaan.", "Cari peristiwa yang menjadi alasan museum itu dibangun.", TSUNAMI_MUSEUM_SOURCE),
+    item("Sungai yang berperan dalam sejarah dan aktivitas kawasan Banda Aceh adalah ...", "Krueng Aceh", ["Sungai Mahakam", "Sungai Kapuas", "Sungai Bengawan Solo"], "Krueng Aceh menjadi bagian dari sejarah kota dan pernah berfungsi sebagai jalur kegiatan masyarakat.", "Nama sungai ini juga dipakai pada kanal dan kawasan di Banda Aceh.", KRUENG_ACEH_SOURCE),
+    item("Sumber UNESCO mengaitkan Tari Saman dengan masyarakat Gayo. Masyarakat Gayo berasal dari Provinsi ...", "Aceh", ["Sumatera Utara", "Sumatera Barat", "Riau"], "UNESCO mencatat Tari Saman sebagai seni pertunjukan tradisional masyarakat Gayo di Provinsi Aceh.", "Jangan menyamakan tempat pertunjukan nasional dengan asal tradisi.", SAMAN_SOURCE),
+  ],
+  7: [
+    item("Untuk mengelompokkan Banda Aceh pada peta administrasi, provinsi yang menaungi kota tersebut adalah ...", "Aceh", ["Sumatera Utara", "Sumatera Barat", "Riau"], "Banda Aceh merupakan ibu kota Provinsi Aceh. Peta administrasi menunjukkan hubungan kota dengan provinsinya.", "Pilih wilayah administratif yang menaungi kota itu.", BANDA_ACEH_SOURCE),
+    item("Peta pusat Banda Aceh menandai sebuah masjid bersejarah yang menjadi landmark kota. Nama tempat itu adalah ...", "Masjid Raya Baiturrahman", ["Masjid Istiqlal", "Masjid Menara Kudus", "Masjid Agung Demak"], "Masjid Raya Baiturrahman terletak di pusat Kota Banda Aceh dan menjadi landmark sejarah serta budaya.", "Cocokkan landmark dengan kota pada peta.", BAITURRAHMAN_SOURCE),
+    item("Sebuah museum di Banda Aceh menggabungkan dokumentasi bencana dan edukasi mitigasi. Peristiwa utama yang didokumentasikan adalah ...", "tsunami Samudra Hindia 2004", ["letusan Krakatau 1883", "gempa Yogyakarta 2006", "banjir Jakarta 2007"], "Museum Tsunami Aceh memperingati tsunami 2004 dan mengajarkan kesiapsiagaan menghadapi bencana.", "Hubungkan nama museum dengan peristiwa yang dialami Aceh.", TSUNAMI_MUSEUM_SOURCE),
+    item("Dalam catatan transportasi dan sejarah Banda Aceh, nama sungai yang muncul adalah ...", "Krueng Aceh", ["Sungai Mahakam", "Sungai Kapuas", "Sungai Bengawan Solo"], "Krueng Aceh berperan penting dalam sejarah kawasan dan menjadi bagian dari jaringan sungai di Banda Aceh serta Aceh Besar.", "Pilih sungai yang namanya terkait langsung dengan Aceh.", KRUENG_ACEH_SOURCE),
+    item("Sebuah sumber budaya menyebut Tari Saman sebagai tradisi masyarakat Gayo. Atribusi wilayah yang tepat adalah Provinsi ...", "Aceh", ["Sumatera Utara", "Sumatera Barat", "Riau"], "UNESCO mengaitkan Tari Saman dengan masyarakat Gayo di Aceh. Atribusi ini tidak berarti semua masyarakat Aceh memiliki tradisi yang sama.", "Hubungkan tradisi dengan kelompok masyarakat dan wilayah yang disebut sumber.", SAMAN_SOURCE),
+  ],
+  8: [
+    item("Banda Aceh tercatat sebagai ibu kota provinsi. Jika tabel wilayah disusun menurut provinsi, kota itu masuk ke ...", "Aceh", ["Sumatera Utara", "Sumatera Barat", "Riau"], "Banda Aceh adalah ibu kota Provinsi Aceh; nama kota dan provinsi menunjukkan cakupan wilayah yang berbeda.", "Pisahkan nama kota dari nama provinsi.", BANDA_ACEH_SOURCE),
+    item("Masjid Raya Baiturrahman berada di pusat Banda Aceh dan dikenal sebagai landmark bersejarah. Nama landmark yang sesuai dengan sumber adalah ...", "Masjid Raya Baiturrahman", ["Masjid Istiqlal", "Masjid Menara Kudus", "Masjid Agung Demak"], "Sumber menempatkan Masjid Raya Baiturrahman di pusat Banda Aceh. Nama dan lokasi harus dipasangkan berdasarkan bukti.", "Gunakan keterangan lokasi, bukan sekadar mengenali jenis bangunan.", BAITURRAHMAN_SOURCE),
+    item("Museum Tsunami Aceh tidak hanya mengenang korban, tetapi juga mengajarkan kesiapsiagaan. Museum itu berkaitan dengan tsunami tahun ...", "tsunami Samudra Hindia 2004", ["letusan Krakatau 1883", "gempa Yogyakarta 2006", "banjir Jakarta 2007"], "Museum ini mendokumentasikan tsunami Aceh 2004 dan mengajarkan mitigasi serta kesiapsiagaan bencana.", "Pilih peristiwa yang menjadi fokus museum tersebut.", TSUNAMI_MUSEUM_SOURCE),
+    item("Krueng Aceh disebut dalam sejarah kota dan aktivitas sungai. Nama sungai yang sesuai dengan sumber itu adalah ...", "Krueng Aceh", ["Sungai Mahakam", "Sungai Kapuas", "Sungai Bengawan Solo"], "Sumber pemerintah Aceh membahas Krueng Aceh sebagai sungai yang terkait dengan kawasan Banda Aceh.", "Cocokkan nama pada sumber dengan pilihan sungai.", KRUENG_ACEH_SOURCE),
+    item("UNESCO mencatat Tari Saman sebagai seni tradisi masyarakat Gayo. Wilayah provinsi yang disebut dalam catatan tersebut adalah ...", "Aceh", ["Sumatera Utara", "Sumatera Barat", "Riau"], "Catatan UNESCO menempatkan masyarakat Gayo dan tradisi Saman di Provinsi Aceh.", "Baca kelompok masyarakat dan wilayah yang dinyatakan bersama dalam sumber.", SAMAN_SOURCE),
+  ],
+  9: [
+    item("Sebuah laporan menyebut Banda Aceh sebagai ibu kota provinsi. Nama provinsi yang benar untuk melengkapi laporan tersebut adalah ...", "Aceh", ["Sumatera Utara", "Sumatera Barat", "Riau"], "Banda Aceh merupakan ibu kota Provinsi Aceh. Informasi ini menyatakan hubungan antara kota dan wilayah provinsi.", "Nilai pasangan kota-provinsi, bukan hanya nama provinsi.", BANDA_ACEH_SOURCE),
+    item("Rute sejarah Banda Aceh mencantumkan sebuah masjid bersejarah di pusat kota. Nama landmark yang sesuai dengan sumber adalah ...", "Masjid Raya Baiturrahman", ["Masjid Istiqlal", "Masjid Menara Kudus", "Masjid Agung Demak"], "Sumber lokasi menempatkan Masjid Raya Baiturrahman di pusat Banda Aceh. Kesimpulan mengikuti bukti tempat yang dicantumkan.", "Cocokkan landmark dengan kota yang disebut sumber.", BAITURRAHMAN_SOURCE),
+    item("Museum Tsunami Aceh memuat dokumentasi sejarah sekaligus pembelajaran mitigasi. Peristiwa yang menjadi konteks utamanya adalah ...", "tsunami Samudra Hindia 2004", ["letusan Krakatau 1883", "gempa Yogyakarta 2006", "banjir Jakarta 2007"], "Museum Tsunami Aceh mengenang bencana 2004 dan mengajarkan kesiapsiagaan; fungsi pendidikan itu tidak mengubah peristiwa sejarah yang menjadi konteksnya.", "Bedakan peristiwa yang dikenang dari tujuan pendidikan museum.", TSUNAMI_MUSEUM_SOURCE),
+    item("Sumber pemerintah menyebut Krueng Aceh berperan dalam sejarah dan aktivitas kawasan Banda Aceh. Nama sungai yang dimaksud adalah ...", "Krueng Aceh", ["Sungai Mahakam", "Sungai Kapuas", "Sungai Bengawan Solo"], "Krueng Aceh disebut dalam sumber pemerintah Aceh sebagai sungai yang terkait dengan sejarah dan aktivitas kawasan Banda Aceh.", "Gunakan nama sungai yang secara langsung disebut sumber.", KRUENG_ACEH_SOURCE),
+    item("Ketika menyebut Tari Saman, seorang penulis mengaitkannya dengan masyarakat Gayo. Provinsi yang didukung catatan UNESCO adalah ...", "Aceh", ["Sumatera Utara", "Sumatera Barat", "Riau"], "UNESCO mengaitkan Tari Saman dengan masyarakat Gayo di Provinsi Aceh. Atribusi khusus ini menjaga agar asal tradisi tidak digeneralisasi ke seluruh budaya Indonesia.", "Cocokkan kelompok masyarakat dan provinsi dari sumber.", SAMAN_SOURCE),
+  ],
+};
 
 const SABANG_QUESTIONS_BY_GRADE: Readonly<Record<number, readonly ExpeditionQuestionSpec[]>> = {
   4: [
@@ -254,6 +297,8 @@ function buildBankEntries(): BankEntry[] {
     return GRADE_LEVELS.flatMap((grade) => {
       const questions = stop.id === "sabang"
         ? SABANG_QUESTIONS_BY_GRADE[grade]
+        : stop.id === "banda-aceh"
+          ? BANDA_ACEH_QUESTIONS_BY_GRADE[grade]
         : QUESTION_BANK[stop.id];
       if (!questions || questions.length !== 5) {
         throw new Error(`Bank ekspedisi untuk ${stop.id}, kelas ${grade} harus berisi tepat lima soal.`);

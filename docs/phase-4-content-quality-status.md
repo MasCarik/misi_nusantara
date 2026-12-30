@@ -1,6 +1,6 @@
 # Quality Gate dan Review Konten (Lintas Fase)
 
-**Status:** pemeriksaan otomatis dan kontrak editorial tersedia. Lima butir pos Sabang kini memiliki prompt progresif untuk kelas 4–9. Rujukan faktual tercatat pada 30 variasi tersebut; pengecoh tiga butir diperbaiki, ID kunci dipertahankan, dan dua migration lokal menyinkronkan prompt serta opsi database.
+**Status:** pemeriksaan otomatis dan kontrak editorial tersedia. Lima butir pos Sabang kini memiliki prompt progresif untuk kelas 4–9. Rujukan faktual tercatat pada 60 variasi Sabang dan Banda Aceh; migration lokal menyinkronkan prompt dan opsi database tanpa mengubah ID kunci.
 
 ## Quality gate otomatis
 
@@ -12,7 +12,7 @@
 
 `auditEditorialReviews()` menolak status review selesai tanpa referensi sumber, identitas reviewer, dan tanggal valid. `getContentReviewCoverage()` melaporkan jumlah approved, needs revision, pending, provenance, serta attestation yang tidak lengkap. Audit tersebut memeriksa kelengkapan catatan, bukan kredibilitas reviewer atau kebenaran sumber.
 
-Hasil saat ini: 30 dari seluruh soal aktif memiliki URL sumber yang dicatat; soal di pos lain masih tanpa provenance. Rujukan Sabang berasal dari portal resmi Indonesia Travel: halaman [Pelabuhan Sabang](https://www.indonesia.travel/id/id/cruise/ports/sabang-aceh) untuk provinsi dan Pulau Weh, halaman [Monumen Kilometer Nol](https://www.indonesia.travel/sg/en/cruise/ports/sabang-aceh) untuk penanda titik paling barat, halaman [Pulau Weh](https://www.indonesia.travel/sa/en/destination/sumatra/aceh/weh-island) untuk posisi dekat Selat Malaka, dan halaman [Pulau Rubiah](https://www.indonesia.travel/gb/en/destination/sumatra/aceh/pulau-rubiah) untuk aktivitas bawah laut/terumbu karang. Telaah pedagogis Sabang dan keputusan per jenjang tercatat di `phase-4-sabang-pedagogical-review.md`. Status editorial terstruktur tetap tidak mengarang reviewer atau tanggal attestasi.
+Hasil saat ini: 60 dari seluruh soal aktif memiliki URL sumber yang dicatat; soal di pos lain masih tanpa provenance. Telaah Sabang tercatat di `phase-4-sabang-pedagogical-review.md`, dan telaah Banda Aceh di `phase-4-banda-aceh-pedagogical-review.md`. Status editorial terstruktur tetap tidak mengarang reviewer atau tanggal attestasi.
 
 ## Gate lanjutan sebelum rilis sekolah
 
@@ -24,4 +24,4 @@ Hasil saat ini: 30 dari seluruh soal aktif memiliki URL sumber yang dicatat; soa
 
 ## Hasil verifikasi lokal
 
-Tes quality audit mencakup seluruh bank aktif, fixture soal rusak, cakupan provenance parsial (30 butir Sabang), review yang belum dicatat, status approved tanpa attestation, dan contoh attestation lengkap. Tes PostgreSQL/RLS belum dapat dijalankan karena runtime integrasi lokal belum tersedia.
+Tes quality audit mencakup seluruh bank aktif, fixture soal rusak, cakupan provenance parsial (60 butir Sabang dan Banda Aceh), review yang belum dicatat, status approved tanpa attestation, dan contoh attestation lengkap. Tes PostgreSQL/RLS belum dapat dijalankan karena runtime integrasi lokal belum tersedia.

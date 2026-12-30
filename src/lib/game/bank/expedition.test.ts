@@ -45,6 +45,31 @@ describe("bank soal ekspedisi", () => {
     }
   });
 
+  it("memberi progresi prompt Banda Aceh per jenjang dengan sumber faktual tercatat", () => {
+    const bandaAceh = EXPEDITION_BANK_ENTRIES.filter(({ question }) =>
+      question.contextRef === "expedition-banda-aceh"
+    );
+    expect(bandaAceh).toHaveLength(30);
+
+    for (let itemIndex = 1; itemIndex <= 5; itemIndex += 1) {
+      const prompts = Array.from({ length: 6 }, (_, offset) => {
+        const grade = offset + 4;
+        return bandaAceh.find(({ question }) =>
+          question.id === `expedition-banda-aceh-g${grade}-${itemIndex}`
+        )?.question.prompt;
+      });
+      expect(prompts.every(Boolean), `butir Banda Aceh ${itemIndex}`).toBe(true);
+      expect(new Set(prompts).size, `butir Banda Aceh ${itemIndex} lintas kelas`).toBe(6);
+    }
+
+    for (const { question } of bandaAceh) {
+      expect(question.editorialReview?.status).toBe("pending_review");
+      expect(question.editorialReview?.sourceReference).toMatch(/^https:\/\//);
+      expect(question.editorialReview?.reviewerId).toBeUndefined();
+      expect(question.editorialReview?.reviewedAt).toBeUndefined();
+    }
+  });
+
   it("memetakan soal ke mapel dan tujuan pembelajaran sesuai jenjang", () => {
     for (const { question } of EXPEDITION_BANK_ENTRIES) {
       expect(question.subjectId).toBe(question.grade <= 6 ? "ipas" : "ips");

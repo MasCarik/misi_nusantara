@@ -18,6 +18,10 @@ const DISTRACTOR_MIGRATION = readFileSync(
   join(process.cwd(), "supabase/migrations/20261231140000_sabang_plausible_distractors.sql"),
   "utf8"
 );
+const BANDA_ACEH_MIGRATION = readFileSync(
+  join(process.cwd(), "supabase/migrations/20261231150000_banda_aceh_grade_progression.sql"),
+  "utf8"
+);
 
 function rowIds(section: string, pattern: RegExp): string[] {
   return [...section.matchAll(pattern)].map((match) => match[1]!);
@@ -128,5 +132,47 @@ describe("seed bank ekspedisi", () => {
     expect(PROGRESSION_MIGRATION).toContain("set prompt = revised.prompt");
     expect(PROGRESSION_MIGRATION).not.toContain("public.question_keys");
     expect(PROGRESSION_MIGRATION).toContain("updated_count <> 30");
+  });
+
+  it("menyinkronkan 30 prompt Banda Aceh dan pengecoh asal Tari Saman", () => {
+    const expected = EXPEDITION_BANK_ENTRIES
+      .filter(({ question }) => question.contextRef === "expedition-banda-aceh")
+      .map(({ question }) => [question.id, question.prompt]);
+    const revised = [...BANDA_ACEH_MIGRATION.matchAll(/\(\$\$([^$]+)\$\$, \$\$([^$]*)\$\$\)/g)]
+      .map((match) => [match[1]!, match[2]!]);
+    expect(revised).toEqual(expected);
+
+    const rawQuestionSection = MIGRATION.split("insert into public.questions")[1];
+    const rawKeySection = MIGRATION.split("insert into public.question_keys")[1];
+    expect(rawQuestionSection).toBeDefined();
+    expect(rawKeySection).toBeDefined();
+    const questionSection = rawQuestionSection!.split("on conflict")[0]!;
+    const keySection = rawKeySection!.split("on conflict")[0]!;
+    const questionRows = new Map(
+      [...questionSection.matchAll(/^\s+\('([^']+)', '[^']+', '[^']+', \d+, \d+, 'multiple_choice', '[^']*', '(\[.*\])'::jsonb,/gm)]
+        .map((match) => [match[1]!, JSON.parse(match[2]!) as { id: string; text: string }[]])
+    );
+    const keyRows = new Map(
+      [...keySection.matchAll(/^\s+\('([^']+)', '([a-d])'/gm)]
+        .map((match) => [match[1]!, match[2]!])
+    );
+    const distractors: Readonly<Record<string, string>> = {
+      Bali: "Sumatera Utara",
+      Maluku: "Sumatera Barat",
+      "Sulawesi Utara": "Riau",
+    };
+
+    for (const { question, key } of EXPEDITION_BANK_ENTRIES.filter(({ question }) =>
+      question.contextRef === "expedition-banda-aceh"
+    )) {
+      const initial = questionRows.get(question.id)!;
+      const migrated = initial.map((option) => ({
+        ...option,
+        text: distractors[option.text] ?? option.text,
+      }));
+      expect(migrated, question.id).toEqual(question.options);
+      expect(keyRows.get(question.id), question.id).toBe(key.correctOptionId);
+    }
+    expect(BANDA_ACEH_MIGRATION).toContain("updated_count <> 30");
   });
 });

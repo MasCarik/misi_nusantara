@@ -23,7 +23,7 @@ Konfigurasi proyek Supabase tersedia di `supabase/config.jsonc`; ia menetapkan p
 | PostgreSQL client/server (`psql`, `pg_isready`, `pg_ctl`, `postgres`) | Tidak tersedia | Tidak ada sarana lokal saat ini untuk menjalankan atau memeriksa SQL migration. |
 | WSL | Tidak tersedia | `wsl --status` melaporkan WSL belum terpasang. Native runtime Supabase yang didokumentasikan tidak mendukung Windows; Windows membutuhkan Docker Desktop atau container runtime kompatibel. |
 | Supabase project config | Tersedia | `supabase/config.jsonc`, project ID lokal, ports, dan PostgreSQL 17 sudah tercantum. |
-| Migration dan seed | Tersedia | Ada 22 file migration berurutan timestamp, termasuk authenticated session RPC, private avatar, progresi prompt dan pengecoh Sabang, dan `supabase/seed.sql`. Seed berisi data kurikulum/soal, bukan fixture lengkap siswa/guru/kelas untuk uji RLS. |
+| Migration dan seed | Tersedia | Ada 23 file migration berurutan timestamp, termasuk authenticated session RPC, private avatar, progresi prompt Sabang dan Banda Aceh, dan `supabase/seed.sql`. Seed berisi data kurikulum/soal, bukan fixture lengkap siswa/guru/kelas untuk uji RLS. |
 | Tes database | Tersedia tetapi belum dijalankan | `supabase/tests/phase_2_authenticated_session_rpc.test.sql` berisi 25 assertion pgTAP. Belum ada hasil dari database lokal. |
 
 Supabase CLI `db reset` membangun ulang database lokal dari migration dan memuat `supabase/seed.sql`; ia memerlukan stack lokal yang sudah dimulai. Di report ini perintah remote tidak dijalankan. Dokumentasi: [Supabase local development](https://supabase.com/docs/guides/local-development), [CLI config formats](https://supabase.com/docs/guides/local-development/cli/config-formats), [db reset](https://supabase.com/docs/reference/cli/supabase-db-reset).
@@ -39,14 +39,14 @@ Supabase CLI `db reset` membangun ulang database lokal dari migration dan memuat
 
 ### Urutan dan dependensi migration
 
-Ada 22 file migration; `20261231140000_sabang_plausible_distractors.sql` merupakan migration terbaru pada snapshot ini. Dua migration Sabang hanya memperbarui prompt/opsi baris yang sudah ada, tanpa mengubah skema. `20261230130000_phase_2_p0_integrity.sql` dipertahankan sebagai file historis dan tidak ditimpa. Secara statis dependensi utamanya tersedia lebih awal:
+Ada 23 file migration; `20261231150000_banda_aceh_grade_progression.sql` merupakan migration terbaru pada snapshot ini. Migration progresi Sabang/Banda Aceh hanya memperbarui prompt/opsi baris yang sudah ada, tanpa mengubah skema. `20261230130000_phase_2_p0_integrity.sql` dipertahankan sebagai file historis dan tidak ditimpa. Secara statis dependensi utamanya tersedia lebih awal:
 
 - `game_sessions`, `attempts`, `questions`, dan `question_keys` dibuat oleh `202612230001_curriculum_gameplay.sql`.
 - `expedition_stops` dan `expedition_progress` tersedia dari migration ekspedisi sebelum migration P0.
 - `organization_memberships` dan `class_memberships`, termasuk kolom role/status/member_role, dibuat oleh migration identity sebelum migration P0.
 - Tabel baru manifest mereferensikan `game_sessions` dan `questions`; fungsi scope siswa menggunakan tabel identity yang sudah dibuat.
 
-Ini hanya pemeriksaan dependensi dari source. Apakah seluruh 22 migration dan seed berhasil pada database bersih **belum dapat ditentukan tanpa PostgreSQL**. Migration P0 menggunakan `SECURITY DEFINER`, trigger, table privileges, JSONB, dan PostgreSQL session/JWT settings; parser serta perilaku runtime perlu diuji langsung.
+Ini hanya pemeriksaan dependensi dari source. Apakah seluruh 23 migration dan seed berhasil pada database bersih **belum dapat ditentukan tanpa PostgreSQL**. Migration P0 menggunakan `SECURITY DEFINER`, trigger, table privileges, JSONB, dan PostgreSQL session/JWT settings; parser serta perilaku runtime perlu diuji langsung.
 
 ## Audit penggunaan `SUPABASE_SERVICE_ROLE_KEY`
 
@@ -97,7 +97,7 @@ Rencana ini belum dijalankan. Buat fixture/test SQL di langkah implementasi beri
 2. Jangan jalankan `supabase init` pada repo ini karena konfigurasi sudah ada.
 3. Start stack dari project directory; cek target lokal dan port dari `supabase status` tanpa menyalin credential ke output yang dibagikan.
 4. Jalankan hanya `supabase db reset --local`, lalu `supabase migration list --local` dan pemeriksaan schema/migration lokal. Jangan memakai `--linked`, `--db-url`, `db push`, atau link/pull remote.
-5. Pastikan seluruh 22 migration dan seed selesai. Verifikasi table/constraint/function/grant migration P0, termasuk `session_question_manifest`, RPC pembuatan, trigger attempt, grading, completion, dan `can_view_student_competency`.
+5. Pastikan seluruh 23 migration dan seed selesai. Verifikasi table/constraint/function/grant migration P0, termasuk `session_question_manifest`, RPC pembuatan, trigger attempt, grading, completion, dan `can_view_student_competency`.
 6. Jika gagal, catat migration pertama yang gagal dan perbaiki hanya setelah review; jangan mencoba “repair” migration history remote.
 
 CLI lokal berjalan dalam stack container; dokumentasi resmi menyebut Docker Desktop direkomendasikan pada Windows dan `supabase start` memerlukan container runtime. Lihat [Supabase CLI getting started](https://supabase.com/docs/guides/local-development/cli/getting-started) dan [native runtimes](https://supabase.com/docs/guides/local-development/docker-and-native-runtimes) (native runtime saat ini tidak mendukung Windows).

@@ -50,7 +50,7 @@ Sebelum implementasi, tetapkan provider/runtime dan kebijakan prompt anak; bangu
 
 **Status:** quality gates lokal lulus; promosi luas NO-GO.
 
-- `npm test`: 43 file/491 test lulus; lint, typecheck, dan build lulus. Build masih mengeluarkan warning worker Turbopack/Node.
+- `npm test`: 43 file/493 test lulus; lint, typecheck, dan build lulus. Build masih mengeluarkan warning worker Turbopack/Node.
 - Quality gate bank dan kontrak metadata editorial tersedia; sumber/reviewer manusia belum tercatat.
 - Consent wali belum diverifikasi langsung oleh wali; UI operasi guru/sekolah belum lengkap.
 - Tes PostgreSQL/RLS, E2E browser, aksesibilitas, performa, operasi/incident readiness, serta privacy/legal review belum lengkap.
