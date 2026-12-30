@@ -94,6 +94,21 @@ export default async function DashboardPage() {
 
   const displayName = profile?.display_name ?? user.email ?? "Petualang";
   const activeMemberships = memberships ?? [];
+  const { data: familyPlusActive } = await supabase.rpc("has_package_access", {
+    requested_plan: "family_plus",
+  });
+  const schoolPlans = await Promise.all(
+    activeMemberships.map(async (membership) => {
+      const { data } = await supabase.rpc("has_package_access", {
+        requested_plan: "school_perintis",
+        requested_organization: membership.organization_id,
+      });
+      return [membership.organization_id, Boolean(data)] as const;
+    })
+  );
+  const activeSchoolPlanIds = new Set(
+    schoolPlans.filter(([, active]) => active).map(([organizationId]) => organizationId)
+  );
   const preferences = readProfilePreferences(user.user_metadata);
   const learningGoalLabel =
     LEARNING_GOALS.find((goal) => goal.id === preferences.learningGoal)?.label ??
@@ -150,6 +165,11 @@ export default async function DashboardPage() {
               <p className="mt-2 text-xs font-semibold text-accent-200">
                 Fokus petualangan: {learningGoalLabel}
               </p>
+              {familyPlusActive ? (
+                <span className="mt-3 inline-flex rounded-full border border-amber-200/40 bg-amber-100/15 px-3 py-1 text-[11px] font-extrabold tracking-wide text-amber-100">
+                  KELUARGA PLUS AKTIF
+                </span>
+              ) : null}
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
@@ -328,6 +348,11 @@ export default async function DashboardPage() {
                         <p className="mt-1 truncate text-xs text-sand-600">
                           {org?.slug ?? membership.organization_id}
                         </p>
+                        {activeSchoolPlanIds.has(membership.organization_id) ? (
+                          <span className="mt-2 inline-flex rounded-full border border-amber-300/60 bg-amber-100 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-amber-900 dark:border-amber-200/20 dark:bg-amber-300/10 dark:text-amber-100">
+                            Lisensi sekolah aktif
+                          </span>
+                        ) : null}
                       </div>
                       <span className="shrink-0 rounded-full bg-brand-100 px-3 py-1 text-2xs font-extrabold text-brand-800">
                         {ROLE_LABELS[membership.role]}

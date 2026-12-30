@@ -3,6 +3,37 @@ export type OrganizationRole = "owner" | "admin" | "teacher" | "student";
 export type MembershipStatus = "active" | "invited" | "suspended";
 export type ConsentStatus = "pending" | "granted" | "revoked";
 export type ClassMemberRole = "teacher" | "student";
+export type PackageCode = "family_plus" | "school_perintis";
+export type PackageBillingPeriod = "monthly" | "yearly";
+
+export interface PackageOrderRow {
+  id: string;
+  created_by: string;
+  plan_code: PackageCode;
+  billing_period: PackageBillingPeriod;
+  organization_id: string | null;
+  seat_count: number;
+  amount_idr: number;
+  status: "pending_payment" | "active" | "rejected" | "expired";
+  created_at: string;
+  verified_at: string | null;
+  verified_by: string | null;
+  expires_at: string | null;
+}
+
+export interface PendingPackageOrder {
+  id: string;
+  buyer_user_id: string;
+  buyer_name: string;
+  buyer_email: string;
+  plan_code: PackageCode;
+  billing_period: PackageBillingPeriod;
+  organization_id: string | null;
+  organization_name: string | null;
+  seat_count: number;
+  amount_idr: number;
+  created_at: string;
+}
 
 export interface Database {
   public: {
@@ -664,6 +695,76 @@ export interface Database {
           created_at: string;
           updated_at: string;
         };
+      };
+      is_package_billing_admin: {
+        Args: Record<string, never>;
+        Returns: boolean;
+      };
+      create_package_order: {
+        Args: {
+          package_code: PackageCode;
+          package_period: PackageBillingPeriod;
+          target_organization?: string | null;
+          requested_seats?: number;
+        };
+        Returns: PackageOrderRow;
+      };
+      get_pending_package_orders: {
+        Args: Record<string, never>;
+        Returns: PendingPackageOrder[];
+      };
+      get_package_order: {
+        Args: { order_id: string };
+        Returns: Array<{
+          id: string;
+          plan_code: PackageCode;
+          billing_period: PackageBillingPeriod;
+          organization_id: string | null;
+          seat_count: number;
+          amount_idr: number;
+          status: PackageOrderRow["status"];
+          created_at: string;
+          expires_at: string | null;
+        }>;
+      };
+      get_my_package_orders: {
+        Args: Record<string, never>;
+        Returns: Array<{
+          id: string;
+          plan_code: PackageCode;
+          billing_period: PackageBillingPeriod;
+          organization_id: string | null;
+          seat_count: number;
+          amount_idr: number;
+          status: PackageOrderRow["status"];
+          created_at: string;
+          expires_at: string | null;
+        }>;
+      };
+      verify_package_order: {
+        Args: { order_id: string };
+        Returns: {
+          id: string;
+          package_order_id: string;
+          user_id: string | null;
+          organization_id: string | null;
+          plan_code: PackageCode;
+          seat_count: number;
+          starts_at: string;
+          expires_at: string;
+          created_at: string;
+        };
+      };
+      reject_package_order: {
+        Args: { order_id: string };
+        Returns: boolean;
+      };
+      has_package_access: {
+        Args: {
+          requested_plan: PackageCode;
+          requested_organization?: string | null;
+        };
+        Returns: boolean;
       };
     };
     Enums: Record<string, never>;

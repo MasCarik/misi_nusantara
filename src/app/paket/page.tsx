@@ -12,6 +12,7 @@ export const metadata: Metadata = {
 
 const plans = [
   {
+    code: "free",
     name: "Jelajah Gratis",
     price: "Rp0",
     period: "selamanya",
@@ -25,31 +26,33 @@ const plans = [
     featured: false,
   },
   {
+    code: "family_plus",
     name: "Keluarga Plus",
     price: "Rp29.000",
     period: "/ bulan · atau Rp249.000 / tahun",
-    summary: "Rencana paket untuk keluarga yang belajar bersama.",
+    summary: "Satu akun orang tua/wali untuk progres keluarga bersama.",
     items: [
-      "Sampai 4 profil petualang dalam satu keluarga",
-      "Sinkronisasi progres lintas perangkat",
-      "Ringkasan perkembangan belajar untuk orang tua",
-      "Misi dan kosmetik petualangan tambahan",
+      "Dibeli dan dikelola oleh akun orang tua/wali dewasa",
+      "Progres akun tersimpan dan dapat diteruskan setelah masuk",
+      "Lencana Keluarga Plus tampil di Dasbor setelah pembayaran diverifikasi",
+      "Satu progres bersama untuk perangkat keluarga",
     ],
-    state: "Harga perintis · segera disiapkan",
+    state: "Pesanan manual via BRI",
     featured: true,
   },
   {
+    code: "school_perintis",
     name: "Sekolah Perintis",
     price: "Rp39.000",
     period: "/ siswa / tahun · minimum 50 siswa",
-    summary: "Harga awal yang direncanakan untuk satu tahun ajaran.",
+    summary: "Lisensi tahunan untuk organisasi sekolah yang sudah terhubung.",
     items: [
       "Estimasi minimum Rp1.950.000 per tahun",
-      "Akses permainan untuk siswa kelas 4–9",
-      "Rencana alat guru untuk mengelola kelas dan kode gabung",
-      "Rencana laporan perkembangan kelas",
+      "Kapasitas siswa sesuai jumlah kursi yang dibeli",
+      "Siswa bergabung melalui kode kelas sekolah",
+      "Lencana lisensi aktif tampil di Dasbor sekolah",
     ],
-    state: "Harga perintis · belum dibuka",
+    state: "Pesanan manual via BRI",
     featured: false,
   },
 ];
@@ -67,9 +70,9 @@ export default function PackagesPage() {
             Harga yang ringan untuk mulai belajar.
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-slate-600 dark:text-slate-300">
-            Permainan dasar tetap gratis. Harga keluarga dan sekolah di bawah
-            adalah rencana harga perintis; pembelian belum dibuka sampai fitur
-            paket dan kanal pembayaran siap.
+            Misi dasar tetap gratis. Paket keluarga dan sekolah bisa dipesan
+            oleh orang dewasa; transfer BRI dicocokkan manual sebelum akses
+            paket aktif.
           </p>
         </section>
 
@@ -162,20 +165,16 @@ export default function PackagesPage() {
                   Main gratis sekarang
                 </Link>
               ) : (
-                <a
-                  href={`https://wa.me/${SALES_WHATSAPP}?text=${encodeURIComponent(
-                    `Halo Misi Nusantara, saya tertarik dengan ${plan.name} (${plan.price} ${plan.period}). Saya ingin bertanya tentang aktivasi dan cara pembayarannya.`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  href={`/paket/pesan?plan=${plan.code}`}
                   className={`mt-7 rounded-xl border px-4 py-3 text-center text-xs font-bold ${
                     plan.featured
                       ? "border-white/20 bg-white/8 text-white hover:bg-white/15"
                       : "border-emerald-950/10 bg-emerald-50/70 text-slate-700 hover:bg-emerald-100 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
                   }`}
                 >
-                  Tanyakan paket via WhatsApp
-                </a>
+                  Pesan paket
+                </Link>
               )}
             </article>
           ))}
@@ -183,10 +182,11 @@ export default function PackagesPage() {
 
         <p className="mx-auto mt-8 max-w-3xl text-center text-xs leading-5 text-slate-500 dark:text-slate-400">
           Harga perintis merupakan rekomendasi awal dan bisa berubah setelah
-          uji coba. Paket berbayar masih disiapkan. Kamu bisa menanyakan
-          statusnya melalui WhatsApp; instruksi transfer BRI baru diberikan
-          setelah paket siap dan total biaya dikonfirmasi. Tidak ada biaya
-          tersembunyi untuk permainan gratis.
+          uji coba. Paket keluarga memakai satu akun orang tua/wali dan satu
+          progres bersama, bukan profil anak yang terpisah. Paket sekolah
+          memerlukan organisasi dan kelas yang sudah disiapkan. Pesanan
+          hanya dibuat akun dewasa; akses aktif sesudah admin mencocokkan
+          transfer. Tidak ada biaya tersembunyi untuk permainan gratis.
         </p>
         <p className="mt-3 text-center text-xs text-slate-500 dark:text-slate-400">
           WhatsApp: <a className="font-semibold underline underline-offset-2" href={`https://wa.me/${SALES_WHATSAPP}`} target="_blank" rel="noopener noreferrer">+{SALES_WHATSAPP}</a>
