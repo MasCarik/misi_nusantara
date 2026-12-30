@@ -26,8 +26,8 @@ const plans = [
   },
   {
     name: "Keluarga Plus",
-    price: "Rp12.000",
-    period: "/ bulan · atau Rp99.000 / tahun",
+    price: "Rp29.000",
+    period: "/ bulan · atau Rp249.000 / tahun",
     summary: "Rencana paket untuk keluarga yang belajar bersama.",
     items: [
       "Sampai 4 profil petualang dalam satu keluarga",
@@ -40,11 +40,11 @@ const plans = [
   },
   {
     name: "Sekolah Perintis",
-    price: "Rp15.000",
+    price: "Rp39.000",
     period: "/ siswa / tahun · minimum 50 siswa",
     summary: "Harga awal yang direncanakan untuk satu tahun ajaran.",
     items: [
-      "Estimasi minimum Rp750.000 per tahun",
+      "Estimasi minimum Rp1.950.000 per tahun",
       "Akses permainan untuk siswa kelas 4–9",
       "Rencana alat guru untuk mengelola kelas dan kode gabung",
       "Rencana laporan perkembangan kelas",

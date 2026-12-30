@@ -16,10 +16,10 @@ Tanggal riset: 30 Desember 2026. Harga kompetitor dapat berubah; cek ulang sebel
 | Paket | Harga rekomendasi | Sasaran |
 | --- | ---: | --- |
 | Jelajah Gratis | Rp0, tanpa batas waktu | Siapa pun dapat memainkan misi tanpa akun; progres tamu hanya di perangkat itu. Ini kanal akuisisi dan tetap menjaga pengalaman dasar terbuka. |
-| Keluarga Plus | Rp12.000/bulan atau Rp99.000/tahun, sampai 4 profil anak | Orang tua yang menginginkan sinkronisasi lintas perangkat, ringkasan belajar keluarga, dan misi tambahan. |
-| Sekolah Perintis | Rp15.000/siswa/tahun, minimum 50 siswa (Rp750.000/tahun) | Uji coba satu tahun untuk sekolah kecil; diskon/penawaran khusus hanya untuk sekolah perintis yang benar-benar didampingi. |
+| Keluarga Plus | **Rp29.000/bulan atau Rp249.000/tahun**, sampai 4 profil anak | Harga premium di bawah layanan belajar berlangganan dengan tutor/video; perlu manfaat keluarga yang dijanjikan sebelum penjualan. |
+| Sekolah Perintis | **Rp39.000/siswa/tahun**, minimum 50 siswa (Rp1.950.000/tahun) | Di antara harga LMS publik Rp25.000–Rp60.000/siswa/tahun; baru pantas dijual sesudah alat guru dan laporan kelas siap. |
 
-Harga sekolah berada di bawah pembanding LMS publik Rp25.000–Rp60.000/siswa/tahun karena Misi Nusantara saat ini berfokus pada game latihan dan belum menawarkan LMS penuh. Harga keluarga jauh di bawah langganan Zenius yang cakupannya lebih lebar. Harga ini merupakan hipotesis untuk diuji pada 5–10 keluarga dan 3–5 sekolah perintis; bukan klaim bahwa elastisitas harga sudah tervalidasi.
+Harga keluarga naik dari usulan pertama setelah membandingkan layanan SD/SMP yang memasang Rp49.000/bulan (Faraku) hingga Rp99.000–Rp249.000/bulan (Neuron). Paket Misi Nusantara tidak mencakup tutor atau video; Rp29.000/bulan menempatkannya sebagai game premium yang lebih ringan. Harga sekolah Rp39.000 berada di antara pembanding LMS Rp25.000 dan Rp60.000 per siswa/tahun, tetapi produk sekolah Misi Nusantara belum memiliki laporan kelas; angka ini tetap rencana sampai fitur itu siap. Harga perlu diuji pada 5–10 keluarga dan 3–5 sekolah, bukan bukti elastisitas harga.
 
 ## Gerbang sebelum memungut pembayaran
 
