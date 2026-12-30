@@ -186,6 +186,12 @@ export default function Home() {
                 >
                   Lihat peta misi
                 </Link>
+                <Link
+                  href="/paket"
+                  className="inline-flex items-center rounded-xl px-3 py-3.5 text-sm font-bold text-white/85 underline decoration-white/35 underline-offset-4 transition hover:text-white"
+                >
+                  Paket &amp; harga
+                </Link>
               </div>
               <p className="mt-3 text-xs font-semibold text-white/75">
                 Gratis untuk dicoba · progres tamu tersimpan di perangkatmu
