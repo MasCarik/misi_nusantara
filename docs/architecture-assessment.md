@@ -2,7 +2,7 @@
 
 Penilaian di bawah ini dibuat pada 21 Desember 2026 dan **tidak menggambarkan kondisi repositori saat ini**. Beberapa klaimnya—misalnya tidak adanya permainan, bank soal, gabung kelas, tes, dan Git—sudah tidak berlaku. Jangan gunakan skor atau rekomendasi lama untuk menilai rilis.
 
-Gunakan [audit kesiapan promosi sekolah](release-readiness-audit.md) sebagai penilaian terbaru per 29 Desember 2026.
+Gunakan [audit kesiapan promosi sekolah](release-readiness-audit.md) sebagai penilaian terbaru per 31 Desember 2026.
 
 ---
 

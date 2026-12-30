@@ -408,6 +408,7 @@ export interface Database {
           status: string;
           started_at: string;
           completed_at: string | null;
+          start_request_id: string | null;
         };
         Insert: {
           id?: string;
@@ -419,6 +420,7 @@ export interface Database {
           status?: string;
           started_at?: string;
           completed_at?: string | null;
+          start_request_id?: string | null;
         };
         Update: {
           status?: string;
@@ -522,6 +524,13 @@ export interface Database {
             referencedRelation: "game_sessions";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "attempts_question_id_fkey";
+            columns: ["question_id"];
+            isOneToOne: false;
+            referencedRelation: "questions";
+            referencedColumns: ["id"];
+          },
         ];
       };
       xp_events: {
@@ -602,6 +611,47 @@ export interface Database {
         Args: { target_user: string };
         Returns: boolean;
       };
+      can_view_student_competency: {
+        Args: { target_student: string };
+        Returns: boolean;
+      };
+      start_game_session: {
+        Args: {
+          request_id: string;
+          target_mode: string;
+          target_grade_level: number;
+          target_subject_id?: string | null;
+          target_expedition_stop_id?: string | null;
+        };
+        Returns: {
+          session_id: string;
+          mode: string;
+          grade_level: number;
+          subject_id: string | null;
+          seed: number;
+          config: unknown;
+          status: string;
+          item_index: number;
+          question_id: string;
+        }[];
+      };
+      get_session_manifest: {
+        Args: { target_session: string };
+        Returns: {
+          session_id: string;
+          mode: string;
+          grade_level: number;
+          subject_id: string | null;
+          config: unknown;
+          status: string;
+          item_index: number;
+          question_id: string;
+        }[];
+      };
+      abandon_game_session: {
+        Args: { target_session: string };
+        Returns: boolean;
+      };
       grade_answer: {
         Args: {
           target_question: string;
@@ -620,15 +670,6 @@ export interface Database {
       complete_session: {
         Args: { target_session: string };
         Returns: boolean;
-      };
-      start_expedition_session: {
-        Args: {
-          base_config: unknown;
-          target_grade_level: number;
-          target_seed: number;
-          target_stop_id: string;
-        };
-        Returns: string;
       };
       award_session_xp: {
         Args: { target_session: string };

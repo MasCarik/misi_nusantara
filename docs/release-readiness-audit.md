@@ -1,58 +1,61 @@
-# Audit kesiapan promosi sekolah
+# Audit Kesiapan Rilis Misi Nusantara
 
-Tanggal audit: 29 Desember 2026  
-Ruang lingkup: pemeriksaan kode, migrasi, tes otomatis, dan build lokal pada commit yang sedang diperiksa.
+Tanggal pemeriksaan: 31 Desember 2026. Pemeriksaan ini mencakup working tree, tes lokal, konfigurasi, migrasi yang ada di repo, dan dokumentasi. Tidak ada query ke database produksi atau tes integrasi PostgreSQL pada pemeriksaan ini.
 
 ## Keputusan
 
-**Belum siap dipromosikan secara luas ke sekolah.** Fondasi aplikasi sudah layak untuk pilot tertutup yang didampingi orang dewasa, dengan persetujuan sekolah dan wali ditangani di luar aplikasi. Dua penghalang utama untuk peluncuran sekolah adalah verifikasi persetujuan wali dan ketiadaan alat kerja guru/sekolah untuk membuat serta mengelola kelas.
+**NO-GO untuk promosi luas ke sekolah.** Produk dapat dipertimbangkan untuk pilot terbatas hanya setelah prosedur wali/sekolah disetujui dan dilaksanakan di luar aplikasi, data peserta dibatasi, serta ada dukungan dan penghapusan yang jelas. Status pilot ini bukan pernyataan bahwa produk telah memperoleh persetujuan wali yang terverifikasi atau telaah hukum.
 
-Ini merupakan audit kesiapan produk dan teknik, bukan sertifikasi hukum, audit keamanan penetrasi, atau validasi kurikulum oleh ahli mata pelajaran.
+## Hasil pemeriksaan teknis
 
-## Yang diperiksa dan hasilnya
+| Area | Bukti saat ini | Status |
+|---|---|---|
+| Kode dan build | `npm test`: 43 file/491 tes lulus; lint, typecheck, dan production build lulus. Build mengeluarkan peringatan konfigurasi worker Turbopack/Node. | PASS untuk pemeriksaan lokal ini |
+| Dependency produksi | `npm audit --omit=dev` | 0 kerentanan dilaporkan oleh npm pada pemeriksaan ini; bukan audit aplikasi atau RLS. |
+| CSP dan header browser | `next.config.ts`, pure policy tests, unggah avatar browser memakai Supabase Storage | Local production server merespons HTTP 200 dengan CSP; origin Supabase terkonfigurasi diizinkan dan wildcard connect tidak ada. `script-src` masih memakai `unsafe-inline`; hardening lebih lanjut memerlukan nonce/dynamic rendering dan review regresi. |
+| Privasi avatar | Migration `20261231100000_private_profile_avatars.sql`, resolver signed URL, owner-only storage policy | Working tree mengubah bucket ke private dan menghapus public-read. Belum dijalankan di database remote; database yang belum menerima migration masih public. Perlu integration test sebelum menyatakan privasi avatar tertutup. |
+| Integritas sesi P0 | Migration authenticated session RPC dan pgTAP tests tersedia. Tes kontrak sumber memeriksa manifest, grading, attempt, completion, dan urutan ekspedisi. | PARTIAL; PostgreSQL/RLS belum dijalankan |
+| Kompetensi | Evaluator berbasis evidence sesi selesai dan pemisahan XP/mastery tersedia; laporan review menyebut batas pedagogis. | PARTIAL; ambang perlu validasi pendidik dan query perlu tes DB |
+| Konten | Quality gate lintas bank memeriksa struktur, opsi, kunci, objective, hint, pembahasan, dan duplikasi. | PARTIAL; semua soal belum diverifikasi secara faktual oleh reviewer |
+| Provenance dan review | Tipe mencatat status review, sumber, reviewer, tanggal, serta mendeteksi attestation tidak lengkap. Bank aktif belum punya catatan sumber/reviewer dan tetap pending. | BLOCKED pada review manusia |
+| Persetujuan wali | `grant_guardian_consent` dipanggil dari sesi pemilik akun anak dengan email wali yang diisikan. Ini mencatat klaim, tetapi tidak membuktikan wali mengendalikan email atau menyetujui. | BLOCKER |
+| Peran sekolah | Skema dan RLS mengenal organisasi, guru, kelas, dan siswa. UI yang ditemukan hanya mendukung siswa bergabung dengan kode; belum ada alur produk guru untuk membuat kelas, mengelola daftar, dan membaca laporan kelas. | BLOCKER untuk operasi sekolah mandiri |
+| Aksesibilitas dan browser E2E | Belum ditemukan suite Playwright/Cypress atau tes otomatis aksesibilitas. Tes unit tidak memverifikasi alur keyboard, screen reader, zoom, atau browser nyata. | BELUM DIVERIFIKASI |
+| Responsif dan performa | Tidak ada hasil pengukuran viewport/performa browser yang dapat dipakai sebagai bukti rilis. | BELUM DIVERIFIKASI |
+| Operasi | CI GitHub Actions tersedia. Runbook insiden, retensi, dukungan, backup/pemulihan, dan perjanjian data sekolah belum diverifikasi sebagai proses yang disetujui. | BELUM SIAP |
 
-| Area | Bukti | Hasil |
-| --- | --- | --- |
-| Build dan kualitas kode | `npm run lint`, `npm test`, `npm run build` | Lulus; 34 berkas tes dan 437 tes lulus. Build memberi peringatan konfigurasi worker Turbopack/Node, tetapi selesai. |
-| Dependensi produksi | `npm audit --omit=dev` | 0 kerentanan dilaporkan oleh audit npm pada waktu pemeriksaan. Ini tidak menggantikan pengujian keamanan aplikasi. |
-| Bank soal | Tes mutu, kunci, pembahasan, cakupan jenjang, kategori, dan struktur sesi di `src/lib/game/bank` | Pemeriksaan otomatis tersedia dan lulus. Pemeriksaan tersebut tidak membuktikan akurasi pedagogis semua soal; tinjauan ahli dan sampling tiap mapel/jenjang masih diperlukan. |
-| Akun dan privasi anak | `src/lib/privacy`, tindakan profil, migrasi consent dan ekspor/penghapusan | Mekanisme pencatatan persetujuan, pembatasan keputusan consent, ekspor, dan penghapusan tersedia. Persetujuan wali belum diverifikasi secara independen. |
-| Penggunaan oleh sekolah | Dasbor, keanggotaan organisasi, formulir kode kelas, migrasi kode gabung | Siswa dapat bergabung menggunakan kode. Tidak ditemukan antarmuka guru untuk membuat kelas, menerbitkan kode, mengelola daftar siswa, atau melihat laporan kelas. |
-| Aksesibilitas dan alur nyata | Unit/integration tests lokal | Tidak ditemukan suite E2E browser atau pemeriksaan otomatis aksesibilitas. Audit ini belum menguji seluruh alur dengan keyboard, pembaca layar, perangkat kecil, dan koneksi lambat. |
-| Operasional rilis | GitHub Actions menjalankan lint, typecheck, tes dan build | CI tersedia. Pemantauan error, prosedur respons insiden, dan runbook dukungan sekolah belum diverifikasi. |
+## Risiko dan pekerjaan yang memblokir rilis luas
 
-## Penghalang sebelum promosi luas
+### Perlindungan data anak dan consent
 
-### P0 — Persetujuan dan perlindungan data anak
+Kode saat ini mencatat email yang diberikan melalui sesi anak, bukan bukti persetujuan dari wali. Jangan menyebutnya consent terverifikasi. UU PDP Pasal 25 mensyaratkan persetujuan orang tua dan/atau wali untuk pemrosesan data pribadi anak; PP 17/2025 berstatus berlaku dan Permenkomdigi 9/2026 memuat aturan pelaksanaannya. Penilaian terhadap kewajiban spesifik produk harus dilakukan oleh penasihat hukum/privacy officer yang memahami alur dan pemrosesan data Misi Nusantara. [UU 27/2022, Pasal 25](https://peraturan.bpk.go.id/Download/224884/UU_Nomor_27_Tahun_2022.pdf#page=13), [PP 17/2025](https://jdih.komdigi.go.id/produk_hukum/view/id/965/t/peraturan%2Bpemerintah%2Bnomor%2B17%2Btahun%2B2025), [Permenkomdigi 9/2026](https://jdih.komdigi.go.id/produk_hukum/view/id/1007/t/peraturan-menteri-komunikasi-dan-digital-nomor-9-tahun-2026).
 
-Tindakan `grantConsentAction` menerima email wali lalu memanggil RPC dari sesi pemilik akun anak. Komentarnya sendiri menyatakan bahwa tindakan tersebut **tidak membuktikan wali sungguh menyetujui** karena belum ada verifikasi email. Jadi status “granted” bukan bukti persetujuan wali yang terverifikasi.
+Syarat tutup: wali sendiri menyelesaikan mekanisme persetujuan yang dapat diverifikasi; pencabutan menghentikan pemrosesan sesuai kebijakan yang disetujui; pemberitahuan privasi mudah dipahami anak dan wali; serta retensi dan penghapusan diuji.
 
-UU PDP menyebut data anak sebagai Data Pribadi yang bersifat spesifik dan mensyaratkan persetujuan orang tua dan/atau wali untuk pemrosesannya. PP 17/2025 mengatur tata kelola sistem elektronik dalam pelindungan anak. Minta penasihat hukum/privacy officer menilai alur, dasar pemrosesan, pemberitahuan privasi anak dan wali, retensi, serta peran sekolah sebelum membuka pendaftaran luas. [UU 27/2022, Pasal 25](https://peraturan.bpk.go.id/Download/224884/UU_Nomor_27_Tahun_2022.pdf#page=13) · [PP 17/2025 di JDIH Komdigi](https://jdih.komdigi.go.id/produk_hukum/view/id/965/t/peraturan%2Bpemerintah%2Bnomor%2B17%2Btahun%2B2025)
+### Keamanan database dan operasi sekolah
 
-**Syarat tutup:** persetujuan wali diverifikasi oleh pihak wali (misalnya tautan/verifikasi yang aman atau alur sekolah yang disetujui), pencabutan consent menghentikan pemrosesan sesuai kebijakan yang telah ditinjau, serta ada pemberitahuan privasi yang mudah dipahami anak dan wali. Jangan menyebut consent saat ini “terverifikasi”.
+Source-contract tests bukan tes RLS. Migration P0 dan pgTAP harus diterapkan pada database lokal/staging yang bersih dengan role anon, authenticated, student, dan teacher; pastikan bukti isolasi lintas pengguna dan izin guru. Jangan memakai database produksi sebagai fixture. Sediakan alur guru/sekolah yang memiliki otorisasi server-side dan proses keluar/hapus siswa sebelum menerima data sekolah.
 
-### P1 — Alat kerja guru dan sekolah
+### Konten pendidikan
 
-Dasbor siswa punya keanggotaan dan gabung kelas lewat kode, tetapi tidak ditemukan UI guru/sekolah untuk membuat organisasi/kelas, menerbitkan kode, mengelola siswa, atau melihat progres kelas. Ini membuat onboarding dan pengawasan pilot bergantung pada proses manual di luar produk.
+Status review otomatis tidak menilai benar-salahnya klaim. Setiap sumber, reviewer, dan tanggal harus berasal dari pekerjaan nyata. Prioritaskan fakta kesehatan, sejarah, geografi, budaya, kunci jawaban, dan pembahasan; libatkan pendidik/mapel dan reviewer lokal sesuai topik.
 
-**Syarat tutup:** sediakan alur admin sekolah/guru dengan otorisasi server-side, pengelolaan kode kelas yang dapat dicabut, daftar siswa minimum yang diperlukan, laporan yang sesuai peran, dan dokumentasi penghapusan/keluar kelas. Uji kebijakan RLS pada database remote sebelum memberi data siswa nyata.
+### Aksesibilitas, perangkat, dan performa
 
-### P1 — Kebijakan dan kesiapan operasional
+Tambahkan browser E2E untuk autentikasi, pilih jenjang, mulai/selesai sesi, progres, unggah avatar, ekspor, dan hapus akun. Verifikasi navigasi keyboard, fokus terlihat, label screen reader, kontras, zoom 200%, ponsel, loading/error, dan koneksi lambat. Catat metrik performa pada perangkat target sekolah.
 
-Di repositori ditemukan ekspor dan penghapusan akun, tetapi audit belum menemukan halaman publik kebijakan privasi/syarat penggunaan, kontak dukungan sekolah, perjanjian pemrosesan data sekolah, jadwal retensi, atau runbook insiden yang telah disetujui. Hal ini perlu dipastikan sebelum sekolah menyerahkan data siswa.
+### Kebijakan dan kesiapan operasional
 
-**Syarat tutup:** terbitkan dokumen yang disetujui untuk wali dan sekolah; tunjukkan kontak dukungan; tetapkan retensi, prosedur hak subjek data, respons kebocoran, backup/pemulihan, dan tanggung jawab sekolah vs penyelenggara.
+Pastikan kebijakan privasi/syarat, kontak dukungan, jadwal retensi, tanggung jawab sekolah/penyelenggara, proses permintaan subjek data, respons insiden, serta backup/pemulihan disetujui dan dapat dijalankan.
 
-## Perbaikan lanjutan yang disarankan
+## Batas pekerjaan lokal terbaru
 
-1. Lakukan review ahli terhadap sampel representatif dan seluruh soal berisiko tinggi (perhitungan, fakta kesehatan/olahraga, budaya/sejarah), termasuk kunci dan pembahasan. Tes otomatis menangkap banyak kesalahan struktur, tetapi bukan pengganti validasi mata pelajaran.
-2. Tambahkan E2E browser untuk daftar/masuk, pemulihan sesi, pemilihan kelas, mulai/selesai misi, penyimpanan progres, unggah avatar, ekspor, dan penghapusan akun.
-3. Uji kontras, fokus keyboard, label pembaca layar, zoom 200%, ukuran layar ponsel, dan keadaan loading/error. Pastikan seluruh navigasi dan kuis dapat digunakan tanpa mouse.
-4. Tinjau CSP yang masih memakai `unsafe-inline`, pembatasan percobaan login/kode kelas, pengamanan upload avatar, dan semua kebijakan RLS pada project Supabase produksi. `npm audit` tidak memeriksa hal-hal ini.
-5. Hapus atau perbarui dokumen penilaian arsitektur lama yang masih menyatakan gameplay, bank soal, gabung kelas, tes, dan Git tidak tersedia.
+- Pilot ekspedisi menampilkan tujuan dan tahap ringkas untuk kelas 4–9. Urutan pos dijaga RPC; refleksi tidak disimpan atau dinilai.
+- Metadata editorial tersedia sebagai kontrak kode, tetapi tidak ada sumber atau reviewer yang diisikan otomatis.
+- AI dan pelacakan kebiasaan tidak diaktifkan: review konten, fondasi perlindungan anak, dan dependency operasional belum lengkap.
+- P0 database masih pending. Tidak ada klaim integrasi Supabase/RLS berhasil.
 
-## Kriteria go/no-go untuk sekolah
+## Kriteria keputusan
 
-- **Pilot tertutup:** dapat dipertimbangkan setelah pihak sekolah dan wali menyetujui prosedur tertulis, akun siswa dibatasi, serta dukungan dan penghapusan data siap.
-- **Promosi/peluncuran luas:** **NO-GO** sampai P0 persetujuan wali selesai ditinjau dan diverifikasi, P1 pengelolaan sekolah tersedia atau proses alternatif formal disetujui, dan dokumen privasi/operasional disahkan.
-
+- **Pilot terbatas:** perlu persetujuan tertulis dan prosedur yang benar-benar dilaksanakan pihak sekolah/wali, akun serta data minimum, dukungan, dan mekanisme penghapusan yang siap.
+- **Promosi luas:** tetap **NO-GO** sampai consent dan penilaian privacy/legal selesai, kontrol database/RLS teruji, konten prioritas ditinjau, operasi sekolah dan runbook tersedia, serta browser/accessibility/performance tests memberikan bukti.

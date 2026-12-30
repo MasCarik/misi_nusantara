@@ -15,12 +15,14 @@ import {
 import { requireAuth } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { getPlayableSubjects } from "@/lib/game/subject-options.server";
-import { normalizeGrade } from "@/lib/curriculum/framework";
+import { normalizeGrade, SUBJECTS } from "@/lib/curriculum/framework";
 import {
   LEARNING_GOALS,
   readProfilePreferences,
 } from "@/lib/profile/preferences";
 import { levelProgress } from "@/lib/game/level";
+import { fetchCompetencySnapshot } from "@/lib/learning/progress.server";
+import { masteryStateLabel, type MasteryState } from "@/lib/learning/competency";
 import type { OrganizationRole } from "@/types/database";
 
 /** Jenjang contoh untuk tamu. Sama dengan yang dipakai halaman bermain. */
@@ -37,6 +39,14 @@ const ROLE_LABELS: Record<OrganizationRole, string> = {
   student: "Siswa",
 };
 
+const MASTERY_TONES: Record<MasteryState, string> = {
+  NOT_STARTED: "border-sand-300 bg-sand-100 text-sand-700",
+  LEARNING: "border-sky-200 bg-sky-50 text-sky-800",
+  DEVELOPING: "border-amber-200 bg-amber-50 text-amber-900",
+  PROFICIENT: "border-emerald-200 bg-emerald-50 text-emerald-800",
+  ADVANCED: "border-brand-300 bg-brand-50 text-brand-900",
+};
+
 export default async function DashboardPage() {
   const user = await requireAuth("/dashboard");
   const supabase = await createClient();
@@ -46,11 +56,12 @@ export default async function DashboardPage() {
     { data: memberships },
     { data: statsData },
     { data: kelasData },
+    competencySnapshot,
   ] =
     await Promise.all([
       supabase
         .from("profiles")
-        .select("id, display_name, avatar_url")
+        .select("id, display_name")
         .eq("id", user.id)
         .maybeSingle(),
       supabase
@@ -71,6 +82,7 @@ export default async function DashboardPage() {
         .eq("user_id", user.id)
         .limit(1)
         .maybeSingle(),
+      fetchCompetencySnapshot(user.id),
     ]);
 
   const stats = statsData as
@@ -318,6 +330,91 @@ export default async function DashboardPage() {
               </span>
             </span>
           </Link>
+        </section>
+
+        {/* ---------- BUKTI BELAJAR DAN KOMPETENSI ---------- */}
+        <section className="mt-10" aria-labelledby="capaian-belajar">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="eyebrow text-brand-700">Jejak pembelajaran</p>
+              <h2
+                id="capaian-belajar"
+                className="mt-1 text-xl font-extrabold tracking-tight text-brand-950"
+              >
+                Yang sedang kamu kuasai
+              </h2>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-sand-600">
+                Capaian berasal dari jawaban pada misi yang selesai. XP dan koin
+                tidak menentukan penguasaan.
+              </p>
+            </div>
+            <Link
+              href="/play"
+              className="text-sm font-extrabold text-brand-700 hover:text-brand-900"
+            >
+              Lanjut belajar →
+            </Link>
+          </div>
+
+          {!competencySnapshot.available ? (
+            <div className="surface-card mt-4 p-5 text-sm leading-6 text-sand-600">
+              Catatan capaian belum dapat dimuat. Coba buka kembali beberapa saat
+              lagi.
+            </div>
+          ) : competencySnapshot.items.length === 0 ? (
+            <div className="surface-card mt-4 p-5 text-sm leading-6 text-sand-600">
+              Belum ada bukti asesmen dari misi yang selesai. Mulai satu misi
+              untuk melihat perkembangan belajarmu di sini.
+            </div>
+          ) : (
+            <div className="mt-4 grid gap-3 md:grid-cols-2">
+              {competencySnapshot.items.slice(0, 6).map((item) => {
+                const subjectName =
+                  SUBJECTS.find((subject) => subject.id === item.subjectId)?.name ??
+                  "Tujuan belajar";
+
+                return (
+                  <article
+                    key={item.objectiveId}
+                    className="surface-card p-5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs font-bold text-sand-600">
+                        {subjectName} · Kelas {item.grade}
+                      </p>
+                      <span
+                        className={`rounded-full border px-3 py-1 text-[11px] font-extrabold ${MASTERY_TONES[item.state]}`}
+                      >
+                        {masteryStateLabel(item.state)}
+                      </span>
+                    </div>
+                    <h3 className="mt-3 text-sm font-bold leading-6 text-brand-950">
+                      {item.description}
+                    </h3>
+                    <p className="mt-2 text-xs text-sand-600">
+                      {item.correctEvidence} dari {item.totalEvidence} jawaban
+                      tepat · {item.completedSessions} sesi selesai
+                    </p>
+                    {item.totalEvidence >= 4 ? (
+                      <p className="mt-2 text-xs font-semibold text-brand-700">
+                        Ketepatan bukti: {Math.round(item.accuracy * 100)}%
+                      </p>
+                    ) : (
+                      <p className="mt-2 text-xs text-sand-600">
+                        Kumpulkan beberapa jawaban lagi agar capaian lebih stabil.
+                      </p>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+          )}
+          {competencySnapshot.available && competencySnapshot.items.length > 0 ? (
+            <p className="mt-3 text-[11px] leading-5 text-sand-500">
+              Status memakai hingga 1.000 jawaban terbaru dari sesi selesai dan
+              dapat berubah saat kamu berlatih lagi.
+            </p>
+          ) : null}
         </section>
 
         {/* ---------- KEANGGOTAAN ---------- */}

@@ -19,6 +19,7 @@ export interface ProfileActionState {
 export interface AvatarActionState {
   error: string | null;
   avatarUrl: string | null;
+  storedAvatarUrl: string | null;
 }
 
 export async function saveUploadedAvatarAction(
@@ -27,7 +28,7 @@ export async function saveUploadedAvatarAction(
   const user = await requireAuth("/profile");
   const expectedPath = `${user.id}/avatar`;
   if (objectPath !== expectedPath) {
-    return { error: "Lokasi foto profil tidak valid.", avatarUrl: null };
+    return { error: "Lokasi foto profil tidak valid.", avatarUrl: null, storedAvatarUrl: null };
   }
 
   const supabase = await createClient();
@@ -38,14 +39,25 @@ export async function saveUploadedAvatarAction(
     return {
       error: "Foto belum ditemukan di penyimpanan. Coba unggah sekali lagi.",
       avatarUrl: null,
+      storedAvatarUrl: null,
     };
   }
 
   const { data } = supabase.storage.from("avatars").getPublicUrl(expectedPath);
-  const avatarUrl = data.publicUrl;
+  const storedAvatarUrl = data.publicUrl;
+  const { data: signed, error: signingError } = await supabase.storage
+    .from("avatars")
+    .createSignedUrl(expectedPath, 60 * 60);
+  if (signingError || !signed?.signedUrl) {
+    return {
+      error: "Foto terunggah, tetapi tautan privat gagal dibuat. Muat ulang profil untuk mencoba lagi.",
+      avatarUrl: null,
+      storedAvatarUrl: null,
+    };
+  }
   const { data: profile, error } = await supabase
     .from("profiles")
-    .update({ avatar_url: avatarUrl })
+    .update({ avatar_url: storedAvatarUrl })
     .eq("id", user.id)
     .select("id")
     .maybeSingle();
@@ -54,12 +66,13 @@ export async function saveUploadedAvatarAction(
     return {
       error: "Foto berhasil diunggah, tetapi belum terpasang ke profil. Coba lagi.",
       avatarUrl: null,
+      storedAvatarUrl: null,
     };
   }
 
   revalidatePath("/profile");
   revalidatePath("/dashboard");
-  return { error: null, avatarUrl };
+  return { error: null, avatarUrl: signed.signedUrl, storedAvatarUrl };
 }
 
 export async function updateProfileAction(

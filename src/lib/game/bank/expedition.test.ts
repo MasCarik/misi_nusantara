@@ -32,6 +32,19 @@ describe("bank soal ekspedisi", () => {
     }
   });
 
+  it("memberi progresi prompt khusus Sabang untuk tiap jenjang", () => {
+    for (let itemIndex = 1; itemIndex <= 5; itemIndex += 1) {
+      const prompts = Array.from({ length: 6 }, (_, offset) => {
+        const grade = offset + 4;
+        return EXPEDITION_BANK_ENTRIES.find(({ question }) =>
+          question.id === `expedition-sabang-g${grade}-${itemIndex}`
+        )?.question.prompt;
+      });
+      expect(prompts.every(Boolean), `butir Sabang ${itemIndex}`).toBe(true);
+      expect(new Set(prompts).size, `butir Sabang ${itemIndex} lintas kelas`).toBe(6);
+    }
+  });
+
   it("memetakan soal ke mapel dan tujuan pembelajaran sesuai jenjang", () => {
     for (const { question } of EXPEDITION_BANK_ENTRIES) {
       expect(question.subjectId).toBe(question.grade <= 6 ? "ipas" : "ips");
@@ -40,6 +53,19 @@ describe("bank soal ekspedisi", () => {
       );
     }
     expect(EXPEDITION_OBJECTIVES).toHaveLength(6);
+  });
+
+  it("mencatat rujukan faktual untuk pos Sabang tanpa menandainya telah direview", () => {
+    const sabang = EXPEDITION_BANK_ENTRIES.filter(({ question }) =>
+      question.contextRef === "expedition-sabang"
+    );
+    expect(sabang).toHaveLength(30);
+    for (const { question } of sabang) {
+      expect(question.editorialReview?.status).toBe("pending_review");
+      expect(question.editorialReview?.sourceReference).toMatch(/^https:\/\//);
+      expect(question.editorialReview?.reviewerId).toBeUndefined();
+      expect(question.editorialReview?.reviewedAt).toBeUndefined();
+    }
   });
 
   it("menjaga opsi dan kunci tetap cocok serta pembahasan tersedia", () => {

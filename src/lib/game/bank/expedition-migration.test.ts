@@ -10,6 +10,14 @@ const MIGRATION = readFileSync(
   ),
   "utf8"
 );
+const PROGRESSION_MIGRATION = readFileSync(
+  join(process.cwd(), "supabase/migrations/20261231130000_sabang_grade_progression.sql"),
+  "utf8"
+);
+const DISTRACTOR_MIGRATION = readFileSync(
+  join(process.cwd(), "supabase/migrations/20261231140000_sabang_plausible_distractors.sql"),
+  "utf8"
+);
 
 function rowIds(section: string, pattern: RegExp): string[] {
   return [...section.matchAll(pattern)].map((match) => match[1]!);
@@ -50,6 +58,48 @@ describe("seed bank ekspedisi", () => {
     expect(seededKeys).toEqual(expected);
   });
 
+  it("mempertahankan kunci dan menyinkronkan pengecoh Sabang setelah pembaruan", () => {
+    const questionSection = MIGRATION.split("insert into public.questions")[1]
+      ?.split("on conflict")[0];
+    const keySection = MIGRATION.split("insert into public.question_keys")[1]
+      ?.split("on conflict")[0];
+    const questionRows = new Map(
+      [...questionSection!.matchAll(/^\s+\('([^']+)', '[^']+', '[^']+', \d+, \d+, 'multiple_choice', '[^']*', '(\[.*\])'::jsonb,/gm)]
+        .map((match) => [match[1]!, JSON.parse(match[2]!) as unknown])
+    );
+    const keyRows = new Map(
+      [...keySection!.matchAll(/^\s+\('([^']+)', '([a-d])'/gm)]
+        .map((match) => [match[1]!, match[2]!])
+    );
+
+    const distractorChanges: Readonly<Record<string, string>> = {
+      "titik paling utara Asia": "titik paling utara Indonesia",
+      "pusat pemerintahan Aceh": "titik paling selatan Indonesia",
+      "batas Indonesia dan Malaysia": "titik paling timur Indonesia",
+      "Selat Makassar bagian selatan": "pintu masuk Selat Sunda",
+      "Laut Arafura": "pintu masuk Selat Makassar",
+      "Teluk Cenderawasih": "Laut Natuna Utara",
+      "padang salju": "jalur trekking dan hutan pulau",
+      "hutan pinus pegunungan": "situs sejarah masa kolonial",
+      "kawah belerang aktif": "pantai dan panorama perbukitan",
+    };
+
+    for (const { question, key } of EXPEDITION_BANK_ENTRIES.filter(({ question }) =>
+      question.contextRef === "expedition-sabang"
+    )) {
+      const originalOptions = questionRows.get(question.id) as typeof question.options;
+      const expectedOptions = originalOptions.map((option) => ({
+        ...option,
+        text: distractorChanges[option.text] ?? option.text,
+      }));
+      expect(expectedOptions, question.id).toEqual(question.options);
+      expect(keyRows.get(question.id), question.id).toBe(key.correctOptionId);
+    }
+    expect(DISTRACTOR_MIGRATION).toContain("jsonb_array_elements(question.options)");
+    expect(DISTRACTOR_MIGRATION).toContain("updated_count <> 18");
+    expect(DISTRACTOR_MIGRATION).not.toContain("public.question_keys");
+  });
+
   it("membatasi penilaian dan attempt pada konteks pos yang sama", () => {
     expect(MIGRATION).toContain(
       "create trigger guard_expedition_attempt_context"
@@ -60,5 +110,23 @@ describe("seed bank ekspedisi", () => {
     expect(MIGRATION).toContain(
       "q.context_ref = 'expedition-' || (s.config ->> 'expeditionStopId')"
     );
+  });
+
+  it("menyinkronkan prompt Sabang per jenjang tanpa mengganti kunci", () => {
+    const expected = EXPEDITION_BANK_ENTRIES
+      .filter(({ question }) => question.contextRef === "expedition-sabang")
+      .map(({ question }) => [question.id, question.prompt]);
+    const revised = [...PROGRESSION_MIGRATION.matchAll(/\(\$\$([^$]+)\$\$, \$\$([^$]*)\$\$\)/g)]
+      .map((match) => [match[1]!, match[2]!]);
+
+    expect(revised.filter(([questionId]) => !questionId.endsWith("-5"))).toEqual(
+      expected.filter(([questionId]) => !questionId.endsWith("-5"))
+    );
+    for (const [questionId, prompt] of expected.filter(([id]) => id.endsWith("-5"))) {
+      expect(DISTRACTOR_MIGRATION).toContain(`when $$${questionId}$$ then $$${prompt}$$`);
+    }
+    expect(PROGRESSION_MIGRATION).toContain("set prompt = revised.prompt");
+    expect(PROGRESSION_MIGRATION).not.toContain("public.question_keys");
+    expect(PROGRESSION_MIGRATION).toContain("updated_count <> 30");
   });
 });

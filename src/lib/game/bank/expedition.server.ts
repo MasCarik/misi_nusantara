@@ -10,6 +10,7 @@ interface ExpeditionQuestionSpec {
   readonly distractors: readonly [string, string, string];
   readonly explanation: string;
   readonly hint: string;
+  readonly sourceReference?: string;
 }
 
 function item(
@@ -17,19 +18,13 @@ function item(
   answer: string,
   distractors: readonly [string, string, string],
   explanation: string,
-  hint: string
+  hint: string,
+  sourceReference?: string
 ): ExpeditionQuestionSpec {
-  return { prompt, answer, distractors, explanation, hint };
+  return { prompt, answer, distractors, explanation, hint, sourceReference };
 }
 
 const QUESTION_BANK: Readonly<Record<string, readonly ExpeditionQuestionSpec[]>> = {
-  sabang: [
-    item("Sabang merupakan kota di provinsi mana?", "Aceh", ["Sumatera Utara", "Sumatera Barat", "Riau"], "Sabang berada di Provinsi Aceh, di ujung barat Indonesia.", "Cari provinsi yang berada paling utara di Sumatra."),
-    item("Pulau tempat Kota Sabang berada bernama ...", "Pulau Weh", ["Pulau Nias", "Pulau Simeulue", "Pulau Enggano"], "Kota Sabang terletak di Pulau Weh, lepas pantai utara Aceh.", "Pulau ini berada di sebelah barat laut Banda Aceh."),
-    item("Tugu Kilometer Nol Indonesia di Sabang menandai ...", "titik acuan paling barat Indonesia", ["titik paling utara Asia", "pusat pemerintahan Aceh", "batas Indonesia dan Malaysia"], "Tugu tersebut menjadi penanda geografis titik paling barat wilayah Indonesia.", "Pikirkan arah mata angin yang berlawanan dengan Merauke."),
-    item("Perairan di sekitar Sabang penting bagi pelayaran karena berada dekat ...", "jalur masuk Selat Malaka", ["Selat Makassar bagian selatan", "Laut Arafura", "Teluk Cenderawasih"], "Letak Sabang dekat pintu masuk utara Selat Malaka menjadikannya kawasan strategis pelayaran.", "Selat ini menghubungkan Samudra Hindia dan Laut Cina Selatan."),
-    item("Pulau Rubiah di sekitar Sabang dikenal sebagai tujuan untuk menikmati ...", "kehidupan bawah laut dan terumbu karang", ["padang salju", "hutan pinus pegunungan", "kawah belerang aktif"], "Perairan Pulau Rubiah dikenal dengan terumbu karang dan kegiatan wisata bahari.", "Pilih lingkungan yang berada di bawah permukaan laut."),
-  ],
   "banda-aceh": [
     item("Banda Aceh adalah ibu kota provinsi ...", "Aceh", ["Sumatera Utara", "Sumatera Barat", "Riau"], "Banda Aceh merupakan ibu kota Provinsi Aceh.", "Kota ini berada di ujung utara Pulau Sumatra."),
     item("Masjid bersejarah yang menjadi salah satu ikon Banda Aceh adalah ...", "Masjid Raya Baiturrahman", ["Masjid Istiqlal", "Masjid Menara Kudus", "Masjid Agung Demak"], "Masjid Raya Baiturrahman menjadi landmark penting di pusat Banda Aceh.", "Nama masjid ini sering muncul dalam kisah sejarah Aceh."),
@@ -193,6 +188,56 @@ const QUESTION_BANK: Readonly<Record<string, readonly ExpeditionQuestionSpec[]>>
   ],
 };
 
+const SABANG_PROVINCE_SOURCE = "https://www.indonesia.travel/id/id/cruise/ports/sabang-aceh";
+const SABANG_ZERO_POINT_SOURCE = "https://www.indonesia.travel/sg/en/cruise/ports/sabang-aceh";
+const SABANG_WEH_SOURCE = "https://www.indonesia.travel/sa/en/destination/sumatra/aceh/weh-island";
+const SABANG_RUBIAH_SOURCE = "https://www.indonesia.travel/gb/en/destination/sumatra/aceh/pulau-rubiah";
+
+const SABANG_QUESTIONS_BY_GRADE: Readonly<Record<number, readonly ExpeditionQuestionSpec[]>> = {
+  4: [
+    item("Sabang merupakan kota di provinsi mana?", "Aceh", ["Sumatera Utara", "Sumatera Barat", "Riau"], "Sabang adalah kota di Provinsi Aceh. Kota dan provinsi adalah dua tingkat wilayah yang berbeda.", "Cari provinsi yang berada di bagian utara Sumatra.", SABANG_PROVINCE_SOURCE),
+    item("Pulau tempat Kota Sabang berada bernama ...", "Pulau Weh", ["Pulau Nias", "Pulau Simeulue", "Pulau Enggano"], "Kota Sabang terletak di Pulau Weh, di lepas pantai utara Aceh.", "Pulau ini berada di sebelah utara Banda Aceh.", SABANG_PROVINCE_SOURCE),
+    item("Tugu Kilometer Nol Indonesia di Sabang menandai ...", "titik acuan paling barat Indonesia", ["titik paling utara Indonesia", "titik paling selatan Indonesia", "titik paling timur Indonesia"], "Tugu Kilometer Nol di Sabang menandai titik paling barat wilayah Indonesia.", "Bandingkan dengan Merauke yang berada jauh di timur.", SABANG_ZERO_POINT_SOURCE),
+    item("Sabang berada dekat pintu masuk perairan ...", "jalur masuk Selat Malaka", ["pintu masuk Selat Sunda", "pintu masuk Selat Makassar", "Laut Natuna Utara"], "Pulau Weh berada dekat pintu masuk Selat Malaka, sehingga posisinya berkaitan dengan pelayaran di kawasan itu.", "Pilih selat yang berada dekat Pulau Weh.", SABANG_WEH_SOURCE),
+    item("Saat snorkeling di Pulau Rubiah, pengunjung dapat mengamati ...", "kehidupan bawah laut dan terumbu karang", ["jalur trekking dan hutan pulau", "situs sejarah masa kolonial", "pantai dan panorama perbukitan"], "Pulau Rubiah dikenal untuk snorkeling dan menyelam, termasuk melihat terumbu karang dan ikan.", "Cari kegiatan yang dilakukan di laut.", SABANG_RUBIAH_SOURCE),
+  ],
+  5: [
+    item("Sabang adalah kota di Aceh. Provinsi yang menaungi kota itu adalah ...", "Aceh", ["Sumatera Utara", "Sumatera Barat", "Riau"], "Sabang merupakan kota sekaligus bagian dari Provinsi Aceh; nama kota dan provinsinya tidak sama tingkatnya.", "Bedakan nama kota dengan nama provinsi.", SABANG_PROVINCE_SOURCE),
+    item("Sabang tidak berada di daratan utama Sumatra. Kota itu berada di Pulau ...", "Pulau Weh", ["Pulau Nias", "Pulau Simeulue", "Pulau Enggano"], "Sabang berada di Pulau Weh, sebuah pulau di lepas pantai utara Aceh.", "Pulau tujuan ini berada di dekat Banda Aceh.", SABANG_PROVINCE_SOURCE),
+    item("Jika perjalanan dimulai dari Merauke menuju Tugu Kilometer Nol Sabang, fungsi tugu itu adalah sebagai ...", "titik acuan paling barat Indonesia", ["titik paling utara Indonesia", "titik paling selatan Indonesia", "titik paling timur Indonesia"], "Tugu di Sabang menandai titik paling barat Indonesia, sedangkan Merauke berada di bagian timur.", "Bandingkan posisi kedua kota dari barat ke timur.", SABANG_ZERO_POINT_SOURCE),
+    item("Kapal yang melintasi jalur laut dekat Pulau Weh berada dekat pintu masuk ...", "jalur masuk Selat Malaka", ["pintu masuk Selat Sunda", "pintu masuk Selat Makassar", "Laut Natuna Utara"], "Pulau Weh terletak dekat pintu masuk Selat Malaka, sehingga letaknya berkaitan dengan pelayaran di kawasan itu.", "Cari selat yang berada di sisi timur laut Pulau Weh.", SABANG_WEH_SOURCE),
+    item("Pengunjung yang snorkeling di Pulau Rubiah dapat mengamati ...", "kehidupan bawah laut dan terumbu karang", ["jalur trekking dan hutan pulau", "situs sejarah masa kolonial", "pantai dan panorama perbukitan"], "Terumbu karang adalah bagian dari lingkungan bawah laut. Pengamatan yang bertanggung jawab membantu menjaga habitat.", "Pilih lingkungan yang berkaitan dengan snorkeling dan menyelam.", SABANG_RUBIAH_SOURCE),
+  ],
+  6: [
+    item("Catatan perjalanan menyebut Sabang berada di Pulau Weh. Provinsi yang tepat untuk melengkapi catatan itu adalah ...", "Aceh", ["Sumatera Utara", "Sumatera Barat", "Riau"], "Sabang berada di Pulau Weh dan termasuk Provinsi Aceh. Pulau menjelaskan letak fisik, sedangkan provinsi menjelaskan wilayah administratif.", "Pisahkan informasi tentang pulau dan provinsi.", SABANG_PROVINCE_SOURCE),
+    item("Seseorang berangkat dari Banda Aceh menuju Kota Sabang. Pulau yang menjadi lokasi Kota Sabang adalah ...", "Pulau Weh", ["Pulau Nias", "Pulau Simeulue", "Pulau Enggano"], "Kota Sabang terletak di Pulau Weh, di lepas pantai utara Aceh.", "Nama pulau ini berbeda dari nama provinsinya.", SABANG_PROVINCE_SOURCE),
+    item("Keterangan paling tepat tentang fungsi Tugu Kilometer Nol di Sabang adalah sebagai ...", "titik acuan paling barat Indonesia", ["titik paling utara Indonesia", "titik paling selatan Indonesia", "titik paling timur Indonesia"], "Tugu Kilometer Nol di Sabang menandai titik paling barat Indonesia. Merauke berada di bagian timur.", "Bandingkan letak kedua tempat pada peta.", SABANG_ZERO_POINT_SOURCE),
+    item("Sabang dekat pintu masuk Selat Malaka. Lokasi perairan yang berkaitan dengan posisi itu adalah ...", "jalur masuk Selat Malaka", ["pintu masuk Selat Sunda", "pintu masuk Selat Makassar", "Laut Natuna Utara"], "Pulau Weh berada dekat pintu masuk Selat Malaka. Letak ini menjelaskan kaitan geografis Sabang dengan pelayaran setempat.", "Hubungkan posisi Pulau Weh dengan selat terdekat.", SABANG_WEH_SOURCE),
+    item("Saat menyelam di Pulau Rubiah, pengunjung dapat mengamati ...", "kehidupan bawah laut dan terumbu karang", ["jalur trekking dan hutan pulau", "situs sejarah masa kolonial", "pantai dan panorama perbukitan"], "Terumbu karang dan ikan menjadi bagian dari lingkungan bawah laut yang dapat diamati di sekitar Pulau Rubiah.", "Pikirkan hubungan antara karang dan kehidupan laut.", SABANG_RUBIAH_SOURCE),
+  ],
+  7: [
+    item("Untuk mengelompokkan Sabang pada peta administrasi, provinsi yang harus dipilih adalah ...", "Aceh", ["Sumatera Utara", "Sumatera Barat", "Riau"], "Sabang adalah kota di Provinsi Aceh. Peta administrasi mengelompokkan wilayah menurut batas pemerintahan, bukan bentuk pulaunya.", "Cari batas provinsi, bukan batas pulau.", SABANG_PROVINCE_SOURCE),
+    item("Peta menunjukkan Kota Sabang berada di sebuah pulau lepas pantai utara Aceh. Nama pulau yang cocok dengan keterangan itu adalah ...", "Pulau Weh", ["Pulau Nias", "Pulau Simeulue", "Pulau Enggano"], "Pulau Weh berada di lepas pantai utara Aceh dan menjadi lokasi Kota Sabang.", "Cocokkan pulau dengan letaknya di dekat Banda Aceh.", SABANG_PROVINCE_SOURCE),
+    item("Tugu Kilometer Nol di Sabang digunakan sebagai penanda geografis berupa ...", "titik acuan paling barat Indonesia", ["titik paling utara Indonesia", "titik paling selatan Indonesia", "titik paling timur Indonesia"], "Monumen Kilometer Nol di Sabang menandai titik paling barat wilayah Indonesia.", "Bedakan keterangan arah dengan batas provinsi.", SABANG_ZERO_POINT_SOURCE),
+    item("Peta pelayaran menempatkan Pulau Weh dekat pintu masuk Selat Malaka. Jalur perairan yang sesuai dengan keterangan itu adalah ...", "jalur masuk Selat Malaka", ["pintu masuk Selat Sunda", "pintu masuk Selat Makassar", "Laut Natuna Utara"], "Sumber lokasi menempatkan Pulau Weh dekat pintu masuk Selat Malaka. Kesimpulan ini mengikuti lokasi yang diberikan.", "Pilih perairan yang disebut dalam keterangan lokasi.", SABANG_WEH_SOURCE),
+    item("Saat snorkeling di Pulau Rubiah, pengunjung terutama mengamati ...", "kehidupan bawah laut dan terumbu karang", ["jalur trekking dan hutan pulau", "situs sejarah masa kolonial", "pantai dan panorama perbukitan"], "Terumbu karang dan ikan menjadi bagian dari lingkungan bawah laut Pulau Rubiah.", "Pilih daya tarik yang ada di bawah permukaan laut.", SABANG_RUBIAH_SOURCE),
+  ],
+  8: [
+    item("Sebuah peta menempatkan Kota Sabang pada Pulau Weh di wilayah Aceh. Jika data dikelompokkan menurut provinsi, Sabang masuk ke ...", "Aceh", ["Sumatera Utara", "Sumatera Barat", "Riau"], "Pulau Weh menjelaskan lokasi fisik Sabang, sedangkan Aceh adalah provinsinya. Kedua label itu menjawab pertanyaan peta yang berbeda.", "Tentukan dulu apakah yang dicari pulau atau provinsi.", SABANG_PROVINCE_SOURCE),
+    item("Banda Aceh berada di Pulau Sumatra, sedangkan Sabang berada di sebuah pulau lepas pantai utara Aceh. Label pulau yang tepat untuk Kota Sabang adalah ...", "Pulau Weh", ["Pulau Nias", "Pulau Simeulue", "Pulau Enggano"], "Sabang adalah kota di Pulau Weh. Keterangan lepas pantai membedakan pulau itu dari daratan utama Sumatra.", "Perhatikan keterangan bahwa Sabang berada di pulau lepas pantai.", SABANG_PROVINCE_SOURCE),
+    item("Pada peta Indonesia, label Kilometer Nol di Sabang pada sisi yang berlawanan dari Merauke mengacu pada ...", "titik acuan paling barat Indonesia", ["titik paling utara Indonesia", "titik paling selatan Indonesia", "titik paling timur Indonesia"], "Sabang menandai titik paling barat Indonesia dan Merauke berada di bagian timur. Keduanya membantu membaca rentang barat–timur kepulauan.", "Bandingkan posisi Sabang dan Merauke pada peta.", SABANG_ZERO_POINT_SOURCE),
+    item("Sumber menyebut Pulau Weh berada di pintu masuk Selat Malaka. Jalur perairan yang didukung oleh informasi itu adalah ...", "jalur masuk Selat Malaka", ["pintu masuk Selat Sunda", "pintu masuk Selat Makassar", "Laut Natuna Utara"], "Kedekatan Pulau Weh dengan pintu masuk Selat Malaka mendukung kesimpulan lokasi tersebut, bukan perpindahan Sabang ke selat lain.", "Pilih perairan yang sesuai dengan letak Pulau Weh.", SABANG_WEH_SOURCE),
+    item("Kegiatan menyelam di Pulau Rubiah memberi kesempatan untuk mengamati ...", "kehidupan bawah laut dan terumbu karang", ["jalur trekking dan hutan pulau", "situs sejarah masa kolonial", "pantai dan panorama perbukitan"], "Terumbu karang merupakan bagian dari lingkungan bawah laut yang menjadi daya tarik Pulau Rubiah. Kegiatan wisata perlu menjaga habitat itu.", "Hubungkan kegiatan menyelam dengan lingkungan yang diamati.", SABANG_RUBIAH_SOURCE),
+  ],
+  9: [
+    item("Sebuah laporan menyebut Kota Sabang berada di Pulau Weh. Untuk melengkapi identitas administratif kota tersebut, provinsi yang benar adalah ...", "Aceh", ["Sumatera Utara", "Sumatera Barat", "Riau"], "Keterangan Pulau Weh adalah lokasi fisik; keterangan Provinsi Aceh adalah identitas administratif Sabang. Keduanya tidak saling menggantikan.", "Bedakan keterangan geografis fisik dan administratif.", SABANG_PROVINCE_SOURCE),
+    item("Seorang pembuat peta menempatkan Sabang di Pulau Nias. Koreksi yang didukung informasi lokasi Sabang adalah memindahkannya ke Pulau ...", "Pulau Weh", ["Pulau Nias", "Pulau Simeulue", "Pulau Enggano"], "Kota Sabang berada di Pulau Weh, bukan Pulau Nias. Ketepatan nama pulau penting ketika membaca dan membuat peta.", "Cari pulau yang disebut sebagai lokasi Kota Sabang.", SABANG_PROVINCE_SOURCE),
+    item("Jika Kilometer Nol Sabang dipakai sebagai acuan paling barat, posisi yang ditandai adalah ...", "titik acuan paling barat Indonesia", ["titik paling utara Indonesia", "titik paling selatan Indonesia", "titik paling timur Indonesia"], "Sabang menandai titik paling barat Indonesia dan Merauke berada di sisi timur. Acuan ini menggambarkan rentang arah, bukan satu jalur perjalanan tunggal.", "Bandingkan letak kedua ujung pada peta, bukan memilih rute kapal tertentu.", SABANG_ZERO_POINT_SOURCE),
+    item("Pernyataan: “Sabang berada dekat pintu masuk Selat Malaka.” Jalur perairan yang dimaksud adalah ...", "jalur masuk Selat Malaka", ["pintu masuk Selat Sunda", "pintu masuk Selat Makassar", "Laut Natuna Utara"], "Sumber menyebut Pulau Weh berada dekat pintu masuk Selat Malaka. Penjelasan ini mempertahankan lokasi yang disebut tanpa mengalihkannya ke perairan lain.", "Uji apakah nama perairan sesuai dengan lokasi yang diberikan.", SABANG_WEH_SOURCE),
+    item("Kegiatan menyelam di Pulau Rubiah paling langsung menunjukkan daya tarik ...", "kehidupan bawah laut dan terumbu karang", ["jalur trekking dan hutan pulau", "situs sejarah masa kolonial", "pantai dan panorama perbukitan"], "Kegiatan menyelam memberi kesempatan menikmati lingkungan bawah laut Pulau Rubiah, termasuk terumbu karang dan ikan.", "Hubungkan kegiatan menyelam dengan lingkungan yang diamati.", SABANG_RUBIAH_SOURCE),
+  ],
+};
+
 const GRADE_OBJECTIVES: Readonly<Record<number, string>> = {
   4: "Peserta didik mengenali letak wilayah dan ciri lingkungan serta budaya Nusantara.",
   5: "Peserta didik menghubungkan kondisi wilayah dengan kehidupan masyarakat Nusantara.",
@@ -206,13 +251,15 @@ const GRADE_LEVELS = [4, 5, 6, 7, 8, 9] as const;
 
 function buildBankEntries(): BankEntry[] {
   return EXPEDITION_STOPS.flatMap((stop) => {
-    const questions = QUESTION_BANK[stop.id];
-    if (!questions || questions.length !== 5) {
-      throw new Error(`Bank ekspedisi untuk ${stop.id} harus berisi tepat lima soal.`);
-    }
+    return GRADE_LEVELS.flatMap((grade) => {
+      const questions = stop.id === "sabang"
+        ? SABANG_QUESTIONS_BY_GRADE[grade]
+        : QUESTION_BANK[stop.id];
+      if (!questions || questions.length !== 5) {
+        throw new Error(`Bank ekspedisi untuk ${stop.id}, kelas ${grade} harus berisi tepat lima soal.`);
+      }
 
-    return GRADE_LEVELS.flatMap((grade) =>
-      questions.map((spec, index) => {
+      return questions.map((spec, index) => {
         const id = `expedition-${stop.id}-g${grade}-${index + 1}`;
         const { options, correctId } = choices(
           createRng(id),
@@ -232,14 +279,22 @@ function buildBankEntries(): BankEntry[] {
           contextRef: `expedition-${stop.id}`,
           explanation: spec.explanation,
           hint: spec.hint,
+          ...(spec.sourceReference
+            ? {
+                editorialReview: {
+                  status: "pending_review" as const,
+                  sourceReference: spec.sourceReference,
+                },
+              }
+            : {}),
         };
 
         return {
           question,
           key: { questionId: id, correctOptionId: correctId },
         };
-      })
-    );
+      });
+    });
   });
 }
 

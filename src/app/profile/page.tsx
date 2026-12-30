@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { SUBJECTS } from "@/lib/curriculum/framework";
 import { readProfilePreferences } from "@/lib/profile/preferences";
 import { decideConsent, fetchConsentRecord } from "@/lib/privacy/consent.server";
+import { resolveAvatarDisplayUrl } from "@/lib/profile/avatar.server";
 
 export const metadata: Metadata = {
   title: "Profil Petualang",
@@ -29,6 +30,11 @@ export default async function ProfilePage() {
   const displayName =
     profile?.display_name ?? metadataName ?? user.email?.split("@")[0] ?? "Petualang";
   const preferences = readProfilePreferences(user.user_metadata);
+  const avatarDisplayUrl = await resolveAvatarDisplayUrl(
+    supabase,
+    user.id,
+    profile?.avatar_url
+  );
 
   // Keputusan consent dan catatannya dibaca terpisah: keputusan menentukan
   // apakah pemrosesan boleh berjalan, sedangkan catatannya ditampilkan agar
@@ -70,6 +76,7 @@ export default async function ProfilePage() {
             displayName={displayName}
             email={user.email ?? ""}
             avatarUrl={profile?.avatar_url ?? null}
+            avatarDisplayUrl={avatarDisplayUrl}
             preferredGrade={preferences.preferredGrade ?? 7}
             favoriteSubject={preferences.favoriteSubject}
             learningGoal={preferences.learningGoal}

@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { createContentSecurityPolicy } from "./src/lib/security/csp";
 
 const isDev = process.env.NODE_ENV === "development";
 
@@ -34,22 +35,10 @@ const isDev = process.env.NODE_ENV === "development";
  * dari domain mana pun (divalidasi di profil/actions.ts). Tanpa ini, avatar
  * pengguna akan gagal dimuat.
  */
-const cspDirectives = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' blob: data: https:",
-  "font-src 'self' data:",
-  "connect-src 'self'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-  // Hanya di produksi: di dev, memaksa HTTPS akan memutus localhost.
-  ...(isDev ? [] : ["upgrade-insecure-requests"]),
-];
-
-const contentSecurityPolicy = cspDirectives.join("; ");
+const contentSecurityPolicy = createContentSecurityPolicy(
+  process.env.NEXT_PUBLIC_SUPABASE_URL,
+  isDev
+);
 
 const securityHeaders = [
   { key: "Content-Security-Policy", value: contentSecurityPolicy },

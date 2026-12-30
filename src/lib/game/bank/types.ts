@@ -70,6 +70,20 @@ export interface BankQuestion {
    * pertama sebelum jawaban diungkap.
    */
   readonly hint: string;
+
+  /** Editorial provenance is optional until a real human review is recorded. */
+  readonly editorialReview?: EditorialReviewRecord;
+}
+
+export type EditorialReviewStatus = "pending_review" | "needs_revision" | "approved";
+
+/** Never fill reviewer/date/source automatically: these fields are attestations. */
+export interface EditorialReviewRecord {
+  readonly status: EditorialReviewStatus;
+  readonly sourceReference?: string;
+  readonly reviewerId?: string;
+  readonly reviewedAt?: string;
+  readonly notes?: string;
 }
 
 /** Kunci jawaban, disimpan terpisah dari soal. */

@@ -227,10 +227,7 @@ export function objectivePhrase(objectiveId: string): string | null {
   const description = OBJECTIVE_DESCRIPTIONS[objectiveId];
   if (!description) return null;
 
-  const prefix = "Peserta didik dapat ";
-  const phrase = description.startsWith(prefix)
-    ? description.slice(prefix.length)
-    : description;
+  const phrase = description.replace(/^Peserta didik (?:dapat )?/, "");
 
   // Buang titik di akhir: kalimat ini akan disisipkan ke kalimat lain.
   return phrase.replace(/\.$/, "");

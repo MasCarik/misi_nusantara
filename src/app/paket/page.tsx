@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AppHeader } from "@/components/layout/AppHeader";
+import { IconCheck } from "@/components/brand/Icons";
 
 const SALES_WHATSAPP = "6285291440402";
 
@@ -145,13 +146,13 @@ export default function PackagesPage() {
                   <li key={item} className="flex gap-2.5">
                     <span
                       aria-hidden="true"
-                      className={`mt-0.5 font-black ${
+                      className={`mt-0.5 ${
                         plan.featured
                           ? "text-lime-200"
                           : "text-emerald-600 dark:text-accent-200"
                       }`}
                     >
-                      ✓
+                      <IconCheck size={16} />
                     </span>
                     <span>{item}</span>
                   </li>

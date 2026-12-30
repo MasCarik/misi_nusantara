@@ -21,6 +21,7 @@ export function ProfileForm({
   displayName,
   email,
   avatarUrl,
+  avatarDisplayUrl,
   preferredGrade,
   favoriteSubject,
   learningGoal,
@@ -31,6 +32,7 @@ export function ProfileForm({
   displayName: string;
   email: string;
   avatarUrl: string | null;
+  avatarDisplayUrl: string | null;
   preferredGrade: number;
   favoriteSubject: SubjectId | null;
   learningGoal: LearningGoal;
@@ -55,11 +57,13 @@ export function ProfileForm({
     .map((part) => part.charAt(0).toLocaleUpperCase("id-ID"))
     .join("");
   let safeAvatarUrl: string | null = null;
-  if (avatarUrl) {
+  if (avatarDisplayUrl) {
     try {
-      const parsedUrl = new URL(avatarUrl);
+      const parsedUrl = new URL(avatarDisplayUrl);
       if (
-        parsedUrl.protocol === "https:" &&
+        (parsedUrl.protocol === "https:" ||
+          (parsedUrl.protocol === "http:" &&
+            ["localhost", "127.0.0.1"].includes(parsedUrl.hostname))) &&
         parsedUrl.hostname &&
         !parsedUrl.username &&
         !parsedUrl.password
@@ -141,7 +145,7 @@ export function ProfileForm({
         return;
       }
 
-      setAvatarValue(saved.avatarUrl);
+      setAvatarValue(saved.storedAvatarUrl ?? "");
       setAvatarPreview(saved.avatarUrl);
       setSelectedAvatar(null);
       if (previewObjectUrl.current) {

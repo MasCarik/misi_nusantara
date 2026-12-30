@@ -114,66 +114,127 @@ export async function gradeAnswer(
   return data === true;
 }
 
-/** Membuat sesi permainan baru dan mengembalikan id-nya. */
-export async function createSession(input: {
-  mode: string;
-  gradeLevel: number;
-  seed: number;
-  config: Record<string, unknown>;
-}): Promise<string | null> {
+/** Membaca jawaban tersimpan milik pengguna untuk membuat retry submit idempotent. */
+export async function fetchSessionAttempts(
+  sessionId: string,
+  userId: string
+): Promise<readonly {
+  questionId: string;
+  response: string;
+  isCorrect: boolean;
+  awardedPoints: number;
+}[]> {
   const supabase = await createClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return null;
-  }
-
   const { data, error } = await supabase
-    .from("game_sessions")
-    .insert({
-      user_id: user.id,
-      mode: input.mode,
-      grade_level: input.gradeLevel,
-      seed: input.seed,
-      config: input.config,
-      status: "in_progress",
-    })
-    .select("id")
-    .maybeSingle();
-
-  if (error || !data) {
-    return null;
-  }
-
-  return data.id;
+    .from("attempts")
+    .select("question_id, response, is_correct, awarded_points")
+    .eq("session_id", sessionId)
+    .eq("user_id", userId);
+  if (error) throw error;
+  return (data ?? []).map((row) => ({
+    questionId: row.question_id,
+    response: row.response,
+    isCorrect: row.is_correct,
+    awardedPoints: row.awarded_points,
+  }));
 }
 
-/** Membuat sesi ekspedisi melalui RPC yang memvalidasi urutan pos di database. */
-export async function createExpeditionSession(input: {
-  stopId: string;
+export interface StartedSession {
+  readonly sessionId: string;
+  readonly mode: string;
+  readonly gradeLevel: number;
+  readonly subjectId: string | null;
+  readonly seed: number;
+  readonly config: Record<string, unknown>;
+  readonly status: string;
+  readonly manifest: readonly { itemIndex: number; questionId: string }[];
+}
+
+/** Membuat sesi dan manifest atomik lewat authenticated RPC. */
+export async function createSession(input: {
+  requestId: string;
+  mode: string;
   gradeLevel: number;
-  seed: number;
-  config: Record<string, unknown>;
-}): Promise<string> {
+  subjectId?: string;
+  expeditionStopId?: string;
+}): Promise<StartedSession> {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("start_expedition_session", {
-    target_stop_id: input.stopId,
+  const { data, error } = await supabase.rpc("start_game_session", {
+    request_id: input.requestId,
+    target_mode: input.mode,
     target_grade_level: input.gradeLevel,
-    target_seed: input.seed,
-    base_config: input.config,
+    target_subject_id: input.subjectId ?? null,
+    target_expedition_stop_id: input.expeditionStopId ?? null,
   });
-
-  if (error) {
-    throw error;
+  if (error) throw error;
+  if (!Array.isArray(data) || data.length === 0) {
+    throw new Error("Database tidak mengembalikan manifest sesi.");
   }
-  if (typeof data !== "string") {
-    throw new Error("RPC sesi ekspedisi mengembalikan respons yang tidak valid.");
+  const rows = data as {
+    session_id: string; mode: string; grade_level: number; subject_id: string | null;
+    seed: number; config: Record<string, unknown>; status: string;
+    item_index: number; question_id: string;
+  }[];
+  const first = rows[0]!;
+  if (rows.some((row, index) => row.session_id !== first.session_id || row.item_index !== index)) {
+    throw new Error("Urutan manifest sesi tidak valid.");
   }
+  return {
+    sessionId: first.session_id,
+    mode: first.mode,
+    gradeLevel: first.grade_level,
+    subjectId: first.subject_id,
+    seed: first.seed,
+    config: first.config,
+    status: first.status,
+    manifest: rows.map((row) => ({ itemIndex: row.item_index, questionId: row.question_id })),
+  };
+}
 
-  return data;
+/** Membaca manifest sesi milik pengguna aktif; isi soal tetap mengikuti RLS. */
+export async function fetchOwnedSessionManifest(sessionId: string): Promise<StartedSession> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("get_session_manifest", { target_session: sessionId });
+  if (error) throw error;
+  if (!Array.isArray(data) || data.length === 0) throw new Error("Manifest sesi tidak ditemukan.");
+  const rows = data as {
+    session_id: string; mode: string; grade_level: number; subject_id: string | null;
+    config: Record<string, unknown>; status: string; item_index: number; question_id: string;
+  }[];
+  const first = rows[0]!;
+  if (rows.some((row, index) => row.session_id !== sessionId || row.item_index !== index)) {
+    throw new Error("Manifest sesi tidak valid.");
+  }
+  return {
+    sessionId, mode: first.mode, gradeLevel: first.grade_level,
+    subjectId: first.subject_id, seed: 0, config: first.config, status: first.status,
+    manifest: rows.map((row) => ({ itemIndex: row.item_index, questionId: row.question_id })),
+  };
+}
+
+/** Ambil detail soal persis dari manifest, lalu urutkan sesuai item_index. */
+export async function fetchManifestQuestions(
+  manifest: StartedSession["manifest"], grade: number
+): Promise<CurriculumQuestion[]> {
+  const ids = manifest.map((item) => item.questionId);
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("questions")
+    .select("id, prompt, options, question_type, difficulty, grade_level, subject_id, context_ref, objective_id")
+    .in("id", ids).eq("grade_level", grade).eq("is_published", true);
+  if (error) throw error;
+  const byId = new Map((data ?? []).map((row) => [row.id, row]));
+  if (byId.size !== ids.length) throw new Error("Sebagian soal manifest tidak dapat dibaca melalui RLS.");
+  return manifest.map(({ questionId }) => {
+    const row = byId.get(questionId)!;
+    return {
+      id: row.id, type: row.question_type as QuestionType,
+      difficulty: row.difficulty as DifficultyLevel, prompt: row.prompt,
+      options: Array.isArray(row.options) ? row.options as { id: string; text: string }[] : [],
+      objectiveId: row.objective_id, objectiveCode: row.objective_id,
+      subjectId: row.subject_id, grade: row.grade_level,
+      contextRef: row.context_ref ?? undefined,
+    };
+  });
 }
 
 /** Pos akun dibaca dari ledger yang hanya dapat ditulis RPC penyelesaian sesi. */
@@ -235,7 +296,6 @@ export async function recordAttempts(
   inputs: readonly {
     sessionId: string;
     questionId: string;
-    itemIndex: number;
     response: string;
     isCorrect: boolean;
     awardedPoints: number;
@@ -249,9 +309,8 @@ export async function recordAttempts(
   const supabase = await createClient();
   const { error } = await supabase.rpc("record_session_attempts", {
     target_session: sessionId,
-    submitted_attempts: inputs.map((input, index) => ({
+    submitted_attempts: inputs.map((input) => ({
       questionId: input.questionId,
-      itemIndex: index,
       response: input.response,
       elapsedMs: Math.max(0, Math.round(input.elapsedMs)),
     })),
@@ -268,6 +327,12 @@ export async function completeSession(sessionId: string): Promise<boolean> {
   });
   if (error) return false;
   return data === true;
+}
+
+export async function abandonSession(sessionId: string): Promise<boolean> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("abandon_game_session", { target_session: sessionId });
+  return !error && data === true;
 }
 
 /**

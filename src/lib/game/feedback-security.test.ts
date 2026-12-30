@@ -153,4 +153,11 @@ describe("objectivePhrase", () => {
   it("mengembalikan null untuk tujuan yang tidak dikenal", () => {
     expect(objectivePhrase("tujuan-yang-tidak-ada")).toBeNull();
   });
+
+  it("membersihkan deskripsi tujuan ekspedisi tanpa kata 'dapat'", () => {
+    const phrase = objectivePhrase("expedition-5-jelajah-wilayah");
+    expect(phrase).not.toBeNull();
+    expect(phrase).not.toContain("Peserta didik");
+    expect(phrase).toContain("menghubungkan");
+  });
 });

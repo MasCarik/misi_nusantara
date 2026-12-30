@@ -22,8 +22,12 @@ import { SEMUA_KUNCI_BANK } from "@/lib/game/bank/answer-keys.server";
 import {
   awardSessionXp,
   completeSession,
-  createExpeditionSession,
   createSession,
+  fetchOwnedSessionManifest,
+  fetchManifestQuestions,
+  fetchPlayerSummary,
+  abandonSession,
+  fetchSessionAttempts,
   fetchQuestionsForGrade,
   gradeAnswer,
   recordAttempts,
@@ -31,7 +35,8 @@ import {
 import { isKnownSubjectId, normalizeGrade } from "@/lib/curriculum/framework";
 import { getPlayableSubjects } from "@/lib/game/subject-options.server";
 import { getExpeditionStop } from "@/lib/expedition/itinerary";
-import type { GameModeId, Question, SubmittedAnswer } from "@/lib/game/types";
+import { getGameModeActivityAdapter } from "@/lib/activities/registry";
+import type { DifficultyLevel, GameModeId, Question, SubmittedAnswer } from "@/lib/game/types";
 
 /**
  * Server Actions untuk permainan.
@@ -82,6 +87,8 @@ export interface ScorePayload {
   readonly accuracy: number;
   readonly xpAwarded: number;
   readonly totalXp: number | null;
+  /** True only when every required item in this run was submitted and finalized. */
+  readonly sessionCompleted: boolean;
   readonly longestCombo: number;
   readonly answers: readonly {
     readonly questionId: string;
@@ -215,8 +222,12 @@ export async function startSessionAction(
   mode: GameModeId,
   subjectId?: string,
   requestedGrade?: number,
-  expeditionStopId?: string
+  expeditionStopId?: string,
+  requestId?: string
 ): Promise<SessionPayload> {
+  if (!getGameModeActivityAdapter(mode)) {
+    throw new Error("Jenis aktivitas belum tersedia.");
+  }
   const expeditionStop = expeditionStopId
     ? getExpeditionStop(expeditionStopId)
     : undefined;
@@ -273,66 +284,50 @@ export async function startSessionAction(
       ? requestedSubjectId
       : undefined;
 
-  const dbQuestions =
-    expeditionStop && !user
-      ? []
-      : await fetchQuestionsForGrade(grade, resolvedSubject, expeditionStop?.id);
-  const pool = selectQuestionPool(dbQuestions, {
-    grade,
-    subjectId: resolvedSubject,
-    expeditionStopId: expeditionStop?.id,
-  });
-
-  const { config, questions } = buildSession(mode, pool, SESSION_SEED, {
-    grade,
-    subjectId: resolvedSubject,
-  });
-
-  if (expeditionStop && questions.length !== 5) {
-    throw new Error(
-      "Pos ekspedisi membutuhkan lima soal. Bank soal jenjang ini belum cukup."
-    );
-  }
-
+  let config: ReturnType<typeof buildSession>["config"];
+  let questions: readonly Question[];
   let sessionId: string | null = null;
 
-  if (user && dbQuestions.length > 0) {
-    const sessionConfig = {
-      questionCount: config.questionCount,
-      timeLimitSeconds: config.timeLimitSeconds,
-      immediateFeedback: config.immediateFeedback,
-      // Mapel ikut disimpan. Tanpa ini, sesi tersimpan tidak dapat
-      // dibangun ulang dengan benar, dan penilaiannya akan menyaring
-      // jawaban terhadap soal dari mapel yang berbeda.
-      subjectId: resolvedSubject ?? null,
-    };
-
-    if (expeditionStop) {
-      try {
-        sessionId = await createExpeditionSession({
-          stopId: expeditionStop.id,
-          gradeLevel: grade,
-          seed: SESSION_SEED,
-          config: sessionConfig,
-        });
-      } catch (error) {
-        console.error("Gagal memulai sesi ekspedisi:", error);
-        throw new Error(
-          "Pos ekspedisi belum terbuka atau penyimpanan progres akun belum siap."
-        );
-      }
-    } else {
-      sessionId = await createSession({
-        mode: config.mode,
+  if (user) {
+    if (!requestId) throw new Error("ID permintaan sesi tidak tersedia. Silakan mulai ulang.");
+    try {
+      const started = await createSession({
+        requestId,
+        mode,
         gradeLevel: grade,
-        seed: SESSION_SEED,
-        config: sessionConfig,
+        subjectId: resolvedSubject,
+        expeditionStopId: expeditionStop?.id,
       });
+      const manifestQuestions = await fetchManifestQuestions(started.manifest, grade);
+      const cfg = started.config;
+      config = {
+        mode: started.mode as GameModeId,
+        questionCount: Number(cfg.questionCount ?? started.manifest.length),
+        difficulty: Number(cfg.targetDifficulty ?? 2) as DifficultyLevel,
+        timeLimitSeconds: typeof cfg.timeLimitSeconds === "number" ? cfg.timeLimitSeconds : null,
+        immediateFeedback: cfg.immediateFeedback === true,
+        lives: typeof cfg.lives === "number" ? cfg.lives : null,
+      };
+      questions = manifestQuestions;
+      sessionId = started.sessionId;
+    } catch (error) {
+      console.error("Gagal membuat sesi akun beserta manifest.", error);
+      if (expeditionStop) {
+        throw new Error("Pos ekspedisi belum terbuka atau penyimpanan progres akun belum siap.");
+      }
+      throw new Error("Sesi akun tidak dapat disimpan dengan aman.");
     }
-  } else if (user && expeditionStop) {
-    throw new Error(
-      "Misi ekspedisi akun membutuhkan bank soal dan penyimpanan sesi yang siap."
-    );
+  } else {
+    const dbQuestions = expeditionStop
+      ? []
+      : await fetchQuestionsForGrade(grade, resolvedSubject);
+    const pool = selectQuestionPool(dbQuestions, { grade, subjectId: resolvedSubject });
+    const guestSession = buildSession(mode, pool, SESSION_SEED, { grade, subjectId: resolvedSubject });
+    config = guestSession.config;
+    questions = guestSession.questions;
+    if (expeditionStop && questions.length !== 5) {
+      throw new Error("Pos ekspedisi membutuhkan lima soal. Bank soal belum cukup.");
+    }
   }
 
   return {
@@ -438,11 +433,11 @@ export async function submitSessionAction(
     throw new Error("Sesi akun ekspedisi tidak tersimpan.");
   }
 
-  const grade = normalizeGrade(
+  let grade = normalizeGrade(
     requestedGrade,
     await resolveGrade(user?.id ?? null)
   );
-  const requestedSubjectId = expeditionStop
+  let requestedSubjectId = expeditionStop
     ? grade <= 6
       ? "ipas"
       : "ips"
@@ -472,27 +467,42 @@ export async function submitSessionAction(
       ? requestedSubjectId
       : undefined;
 
-  const dbQuestions =
-    expeditionStop && !user
+  let canonicalMode = mode;
+  let pool: readonly Question[];
+  let submitted: SubmittedAnswer[];
+  let manifestCount: number | null = null;
+
+  if (user && sessionId) {
+    const saved = await fetchOwnedSessionManifest(sessionId);
+    if (saved.status !== "in_progress" && saved.status !== "completed" && saved.status !== "abandoned") {
+      throw new Error("Status sesi tidak dikenal.");
+    }
+    canonicalMode = saved.mode as GameModeId;
+    grade = saved.gradeLevel;
+    requestedSubjectId = saved.subjectId ?? undefined;
+    pool = await fetchManifestQuestions(saved.manifest, grade);
+    const manifestIds = new Set(saved.manifest.map((entry) => entry.questionId));
+    if (answers.some((answer) => !manifestIds.has(answer.questionId)) ||
+        new Set(answers.map((answer) => answer.questionId)).size !== answers.length) {
+      throw new Error("Jawaban tidak cocok dengan manifest sesi.");
+    }
+    const answerById = new Map(answers.map((answer) => [answer.questionId, answer]));
+    submitted = saved.manifest.flatMap(({ questionId }) => {
+      const answer = answerById.get(questionId);
+      return answer ? [{ questionId, response: answer.response,
+        elapsedMs: Number.isFinite(answer.elapsedMs) ? Math.max(0, answer.elapsedMs) : 0 }] : [];
+    });
+    manifestCount = saved.manifest.length;
+  } else {
+    const dbQuestions = expeditionStop && !user
       ? []
       : await fetchQuestionsForGrade(grade, mapelSah, expeditionStop?.id);
-  if (expeditionStop && user && dbQuestions.length === 0) {
-    throw new Error("Bank soal ekspedisi belum tersedia di penyimpanan akun.");
+    if (expeditionStop && user && dbQuestions.length === 0) {
+      throw new Error("Bank soal ekspedisi belum tersedia di penyimpanan akun.");
+    }
+    pool = selectQuestionPool(dbQuestions, { grade, subjectId: mapelSah, expeditionStopId: expeditionStop?.id });
+    submitted = orderAnswersBySession(mode, pool, grade, mapelSah, answers);
   }
-  const pool = selectQuestionPool(dbQuestions, {
-    grade,
-    subjectId: mapelSah,
-    expeditionStopId: expeditionStop?.id,
-  });
-
-  // Urutan jawaban ditentukan SERVER, bukan klien. Lihat orderAnswersBySession.
-  const submitted = orderAnswersBySession(
-    mode,
-    pool,
-    grade,
-    mapelSah,
-    answers
-  );
 
   // Penilaian mengikuti SUMBER SOAL, bukan selalu bank lokal.
   //
@@ -505,22 +515,36 @@ export async function submitSessionAction(
   const useDatabaseGrading = Boolean(user && sessionId);
 
   const graded = new Map<string, boolean>();
+  const storedAttemptByQuestion = new Map<
+    string,
+    { questionId: string; response: string; isCorrect: boolean; awardedPoints: number }
+  >();
 
   if (useDatabaseGrading) {
-    const gradingResults = await Promise.all(
-      submitted.map(async (answer) => {
-        return {
+    const stored = await fetchSessionAttempts(sessionId!, user!.id);
+    for (const item of stored) storedAttemptByQuestion.set(item.questionId, item);
+    const isExactRetry =
+      stored.length === submitted.length &&
+      submitted.every(
+        (answer) => storedAttemptByQuestion.get(answer.questionId)?.response === answer.response
+      );
+
+    if (isExactRetry) {
+      for (const item of stored) graded.set(item.questionId, item.isCorrect);
+    } else {
+      const gradingResults = await Promise.all(
+        submitted.map(async (answer) => ({
           questionId: answer.questionId,
           isCorrect: await gradeAnswer(
             answer.questionId,
             answer.response,
             sessionId ?? undefined
           ),
-        };
-      })
-    );
-    for (const item of gradingResults) {
-      graded.set(item.questionId, item.isCorrect);
+        }))
+      );
+      for (const item of gradingResults) {
+        graded.set(item.questionId, item.isCorrect);
+      }
     }
   }
 
@@ -533,10 +557,10 @@ export async function submitSessionAction(
   // dan PJOK selalu dinilai SALAH pada jalur tanpa database — anak menjawab
   // benar tetapi dihitung salah, tanpa cara apa pun untuk menyadarinya.
   const result = scoreSession(
-    BUILT_IN_QUESTIONS,
+    [...BUILT_IN_QUESTIONS, ...pool],
     Object.values(SEMUA_KUNCI_BANK),
     submitted,
-    mode
+    canonicalMode
   );
 
   // Untuk jalur database, pakai hasil dari RPC — bukan hasil bank lokal.
@@ -544,10 +568,11 @@ export async function submitSessionAction(
     if (!useDatabaseGrading) return a;
 
     const isCorrect = graded.get(a.questionId) ?? false;
-    const question = findBuiltInQuestion(a.questionId) ?? pool.find((item) => item.id === a.questionId);
-    const points = isCorrect && question
-      ? basePointsForDifficulty(question.difficulty)
-      : 0;
+    const question = pool.find((item) => item.id === a.questionId) ?? findBuiltInQuestion(a.questionId);
+    const savedAttempt = storedAttemptByQuestion?.get(a.questionId);
+    const points =
+      savedAttempt?.awardedPoints ??
+      (isCorrect && question ? basePointsForDifficulty(question.difficulty) : 0);
 
     return { ...a, isCorrect, awardedPoints: points };
   });
@@ -561,11 +586,14 @@ export async function submitSessionAction(
     answersWithGrading.length === 0 ? 0 : correctCount / answersWithGrading.length;
 
   let totalXp: number | null = null;
+  const expectedQuestionCount = manifestCount ?? pool.length;
+  let sessionCompleted =
+    expectedQuestionCount > 0 && submitted.length === expectedQuestionCount;
 
   if (user && sessionId) {
     // Catat seluruh jawaban dalam satu insert. attempts tetap append-only.
-    const attempts = submitted.flatMap((answer, index) => {
-      const question = findBuiltInQuestion(answer.questionId) ?? pool.find((item) => item.id === answer.questionId);
+    const attempts = submitted.flatMap((answer) => {
+      const question = pool.find((item) => item.id === answer.questionId) ?? findBuiltInQuestion(answer.questionId);
       if (!question) return [];
 
       const isCorrect = graded.get(answer.questionId) ?? false;
@@ -573,7 +601,6 @@ export async function submitSessionAction(
       return [{
         sessionId,
         questionId: answer.questionId,
-        itemIndex: index,
         response: answer.response,
         isCorrect,
         awardedPoints: isCorrect
@@ -585,12 +612,18 @@ export async function submitSessionAction(
     if (!(await recordAttempts(attempts))) {
       throw new Error("Jawaban sesi gagal disimpan.");
     }
-    if (!(await completeSession(sessionId))) {
-      throw new Error("Sesi gagal diselesaikan.");
+    if (manifestCount !== null && manifestCount > 0 && submitted.length === manifestCount) {
+      if (!(await completeSession(sessionId))) throw new Error("Sesi gagal diselesaikan.");
+      totalXp = await awardSessionXp(sessionId);
+      sessionCompleted = true;
+    } else if (!(await abandonSession(sessionId))) {
+      throw new Error("Sesi parsial gagal ditutup.");
+    } else {
+      totalXp = (await fetchPlayerSummary())?.xp ?? 0;
+      sessionCompleted = false;
     }
     // XP dihitung di database dari attempts yang baru dicatat — bukan dari
     // angka yang dikirim klien.
-    totalXp = await awardSessionXp(sessionId);
   }
 
   return {
@@ -598,9 +631,10 @@ export async function submitSessionAction(
     maxPoints: result.maxPoints,
     correctCount,
     accuracy,
-    mode: result.mode,
-    xpAwarded: result.xpAwarded,
+    mode: canonicalMode,
+    xpAwarded: user && sessionId && submitted.length !== manifestCount ? 0 : result.xpAwarded,
     totalXp,
+    sessionCompleted,
     longestCombo: result.longestCombo,
     answers: answersWithGrading.map((a) => ({
       questionId: a.questionId,
