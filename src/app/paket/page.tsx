@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AppHeader } from "@/components/layout/AppHeader";
 
-const SALES_EMAIL = "jrjoehero@gmail.com";
+const SALES_WHATSAPP = "6285291440402";
 
 export const metadata: Metadata = {
   title: "Paket dan Harga",
@@ -163,18 +163,18 @@ export default function PackagesPage() {
                 </Link>
               ) : (
                 <a
-                  href={`mailto:${SALES_EMAIL}?subject=${encodeURIComponent(
-                    `Minat ${plan.name} Misi Nusantara`
-                  )}&body=${encodeURIComponent(
-                    `Halo tim Misi Nusantara, saya ingin mendapat informasi tentang ${plan.name}. Mohon kabari saya saat paket ini siap.`
+                  href={`https://wa.me/${SALES_WHATSAPP}?text=${encodeURIComponent(
+                    `Halo Misi Nusantara, saya tertarik dengan ${plan.name} (${plan.price} ${plan.period}). Saya ingin bertanya tentang aktivasi dan cara pembayarannya.`
                   )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className={`mt-7 rounded-xl border px-4 py-3 text-center text-xs font-bold ${
                     plan.featured
                       ? "border-white/20 bg-white/8 text-white hover:bg-white/15"
                       : "border-emerald-950/10 bg-emerald-50/70 text-slate-700 hover:bg-emerald-100 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
                   }`}
                 >
-                  Tanyakan paket via email
+                  Tanyakan paket via WhatsApp
                 </a>
               )}
             </article>
@@ -183,12 +183,13 @@ export default function PackagesPage() {
 
         <p className="mx-auto mt-8 max-w-3xl text-center text-xs leading-5 text-slate-500 dark:text-slate-400">
           Harga perintis merupakan rekomendasi awal dan bisa berubah setelah
-          uji coba. Paket berbayar belum tersedia untuk dibeli; email di atas
-          hanya untuk bertanya atau menyatakan minat. Tidak ada biaya
+          uji coba. Paket berbayar masih disiapkan. Kamu bisa menanyakan
+          statusnya melalui WhatsApp; instruksi transfer BRI baru diberikan
+          setelah paket siap dan total biaya dikonfirmasi. Tidak ada biaya
           tersembunyi untuk permainan gratis.
         </p>
         <p className="mt-3 text-center text-xs text-slate-500 dark:text-slate-400">
-          Kontak: <a className="font-semibold underline underline-offset-2" href={`mailto:${SALES_EMAIL}`}>{SALES_EMAIL}</a>
+          WhatsApp: <a className="font-semibold underline underline-offset-2" href={`https://wa.me/${SALES_WHATSAPP}`} target="_blank" rel="noopener noreferrer">+{SALES_WHATSAPP}</a>
         </p>
       </div>
     </main>
