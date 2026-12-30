@@ -10,7 +10,7 @@ Tanggal pemeriksaan: 31 Desember 2026. Pemeriksaan ini mencakup working tree, te
 
 | Area | Bukti saat ini | Status |
 |---|---|---|
-| Kode dan build | `npm test`: 43 file/491 tes lulus; lint, typecheck, dan production build lulus. Build mengeluarkan peringatan konfigurasi worker Turbopack/Node. | PASS untuk pemeriksaan lokal ini |
+| Kode dan build | `npm test`: 43 file/493 tes lulus; lint, typecheck, dan production build lulus. Build mengeluarkan peringatan konfigurasi worker Turbopack/Node. | PASS untuk pemeriksaan lokal ini |
 | Dependency produksi | `npm audit --omit=dev` | 0 kerentanan dilaporkan oleh npm pada pemeriksaan ini; bukan audit aplikasi atau RLS. |
 | CSP dan header browser | `next.config.ts`, pure policy tests, unggah avatar browser memakai Supabase Storage | Local production server merespons HTTP 200 dengan CSP; origin Supabase terkonfigurasi diizinkan dan wildcard connect tidak ada. `script-src` masih memakai `unsafe-inline`; hardening lebih lanjut memerlukan nonce/dynamic rendering dan review regresi. |
 | Privasi avatar | Migration `20261231100000_private_profile_avatars.sql`, resolver signed URL, owner-only storage policy | Working tree mengubah bucket ke private dan menghapus public-read. Belum dijalankan di database remote; database yang belum menerima migration masih public. Perlu integration test sebelum menyatakan privasi avatar tertutup. |

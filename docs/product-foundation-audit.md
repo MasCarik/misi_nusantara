@@ -18,7 +18,7 @@ Produk belum layak dipromosikan secara luas ke sekolah. Consent wali belum terve
 | Server | Server Actions untuk auth, gameplay, profil, dashboard, dan paket; Supabase SSR client | Operasi sensitif wajib melakukan otorisasi server/database, bukan mengandalkan UI. |
 | Domain | Modul `auth`, `curriculum`, `game`, `expedition`, `learning`, `activities`, `missions`, `privacy`, dan `profile` | Session repository membungkus operasi Supabase; beberapa definisi konten masih berada di source lokal. |
 | Data | Migrasi Supabase/PostgreSQL di `supabase/migrations`, termasuk learning, game session, attempt, school, consent, privacy, paket, dan ekspedisi | Migration dan pgTAP ada di working tree; tidak diterapkan atau diuji pada DB remote dalam audit ini. |
-| Quality | Vitest, ESLint, TypeScript, GitHub Actions | 43 file test dan 491 test lulus pada pemeriksaan lokal. `npm audit --omit=dev` melaporkan 0 temuan pada pemeriksaan sebelumnya. Tidak ada browser E2E. |
+| Quality | Vitest, ESLint, TypeScript, GitHub Actions | 43 file test dan 493 test lulus pada pemeriksaan lokal. `npm audit --omit=dev` melaporkan 0 temuan pada pemeriksaan sebelumnya. Tidak ada browser E2E. |
 | Delivery | `npm run build` menghasilkan production build lokal | Tidak ada push, deploy, atau validasi deployment dalam audit ini. |
 
 ## 2. Fungsi yang sudah ada
@@ -65,7 +65,7 @@ Bank aktif belum memiliki sumber/reviewer yang tercatat, sehingga seluruhnya tet
 
 ## 7. Aksesibilitas dan rilis
 
-Quality gates lokal terbaru: `npm test` 43 file/491 test, lint lulus, `npx tsc --noEmit` lulus, dan build lulus dengan peringatan worker Turbopack/Node. `npm audit --omit=dev` pada pemeriksaan sebelumnya melaporkan 0 temuan. Ini bukan tes E2E, DB/RLS, penetrasi, screen reader, viewport, koneksi lambat, atau performa kelas.
+Quality gates lokal terbaru: `npm test` 43 file/493 test, lint lulus, `npx tsc --noEmit` lulus, dan build lulus dengan peringatan worker Turbopack/Node. `npm audit --omit=dev` pada pemeriksaan sebelumnya melaporkan 0 temuan. Ini bukan tes E2E, DB/RLS, penetrasi, screen reader, viewport, koneksi lambat, atau performa kelas.
 
 Header CSP telah dicek melalui production server lokal: respons halaman awal HTTP 200 memuat CSP, origin Supabase terkonfigurasi ada di `connect-src`, dan tidak ada wildcard connection source. Ini memvalidasi header yang dikirim, bukan perilaku upload di browser atau bukti keamanan penetrasi.
 
