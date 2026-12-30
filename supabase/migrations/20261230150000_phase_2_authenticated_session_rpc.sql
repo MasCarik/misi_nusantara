@@ -71,7 +71,7 @@ begin
   ) then raise exception 'Mata pelajaran tidak dikenal'; end if;
   if target_expedition_stop_id is not null then
     if target_mode <> 'quick_mission' then raise exception 'Ekspedisi hanya tersedia pada Misi Kilat'; end if;
-    if normalized_subject is distinct from case when target_grade_level <= 6 then 'ipas' else 'ips' end then
+    if normalized_subject is distinct from (case when target_grade_level <= 6 then 'ipas' else 'ips' end) then
       raise exception 'Mata pelajaran ekspedisi tidak sesuai jenjang';
     end if;
     select stop.sequence_number into expedition_sequence
