@@ -244,20 +244,65 @@ export function ExpeditionJourney() {
             strokeLinecap="round"
             className="drop-shadow-[0_0_5px_rgba(216,250,114,0.55)]"
           />
-          {stopPositions.map((point, index) => (
-            <circle
-              key={EXPEDITION_STOPS[index]?.id}
-              cx={point.x}
-              cy={point.y}
-              r={index === completedCount ? 5 : 3.5}
-              fill={index < completedCount ? "#d8fa72" : "#f7fbf4"}
-              stroke="#123d49"
-              strokeWidth="1.5"
-            />
-          ))}
           <circle cx="47.7" cy="31.2" r="6" fill="#d8fa72" />
           <circle cx="1128.8" cy="353.1" r="6" fill="#d8fa72" />
         </svg>
+
+        {stopPositions.map((point, index) => {
+          const stop = EXPEDITION_STOPS[index];
+          if (!stop) return null;
+
+          const isComplete = index < completedCount;
+          const isAvailable = index <= completedCount;
+          const marker = (
+            <span
+              aria-hidden="true"
+              className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
+                isAvailable ? "bg-[#123d49]/75 group-hover:bg-[#123d49]" : ""
+              }`}
+            >
+              <span
+                className={`rounded-full border-[1.5px] border-[#123d49] ${
+                  isComplete
+                    ? "h-3 w-3 bg-[#d8fa72]"
+                    : index === completedCount
+                      ? "h-4 w-4 bg-[#f7fbf4] ring-2 ring-[#d8fa72]/50"
+                      : "h-2 w-2 bg-white/75"
+                }`}
+              />
+            </span>
+          );
+          const position = {
+            left: `${(point.x / 1200) * 100}%`,
+            top: `${(point.y / 440) * 100}%`,
+          };
+
+          return isAvailable ? (
+            <Link
+              key={stop.id}
+              href={`/play?ekspedisi=${stop.id}`}
+              aria-label={`Pos ${stop.order}, ${stop.name}, ${stop.province}. ${
+                isComplete ? "Sudah tuntas, pilih untuk bermain ulang." : "Pos berikutnya, pilih untuk mulai."
+              }`}
+              aria-current={index === completedCount ? "step" : undefined}
+              title={`${stop.order}. ${stop.name} · ${isComplete ? "Mainkan ulang" : "Mulai pos"}`}
+              className="group absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#123d49]"
+              style={position}
+            >
+              {marker}
+            </Link>
+          ) : (
+            <span
+              key={stop.id}
+              aria-hidden="true"
+              title={`Pos ${stop.order} terkunci`}
+              className="pointer-events-none absolute z-[5] -translate-x-1/2 -translate-y-1/2"
+              style={position}
+            >
+              {marker}
+            </span>
+          );
+        })}
 
         <span className="pointer-events-none absolute left-[4%] top-3 z-10 text-[9px] font-extrabold tracking-[0.16em] text-white md:text-[10px]">
           SABANG
@@ -268,7 +313,7 @@ export function ExpeditionJourney() {
 
         <div
           aria-hidden="true"
-          className="traveler-marker absolute z-10"
+          className="traveler-marker pointer-events-none absolute z-10"
           style={{ left: `${travelerPosition.x}%`, top: `${travelerPosition.y}%` }}
         >
           <span className="absolute -inset-2 animate-pulse rounded-[1.2rem] bg-[#d8fa72]/20 blur-sm" />
@@ -296,7 +341,7 @@ export function ExpeditionJourney() {
         </p>
       ) : null}
       <p className="relative z-10 mt-2 text-[11px] leading-5 text-white/60">
-        24 pos pilihan mewakili perjalanan antarpulau dari Sabang hingga Merauke.
+        Pilih Sabang atau pos aktif pada peta untuk memulai. Pos yang sudah tuntas dapat dimainkan ulang.
       </p>
 
       <div className="relative z-10 mt-5 grid gap-4 lg:grid-cols-[minmax(240px,0.85fr)_minmax(0,1.15fr)]">
