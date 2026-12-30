@@ -188,7 +188,7 @@ export default function Home() {
                 </Link>
                 <Link
                   href="/paket"
-                  className="inline-flex items-center rounded-xl px-3 py-3.5 text-sm font-bold text-white/85 underline decoration-white/35 underline-offset-4 transition hover:text-white"
+                  className="inline-flex items-center rounded-xl border border-white/20 bg-white/8 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-white/15"
                 >
                   Paket &amp; harga
                 </Link>
