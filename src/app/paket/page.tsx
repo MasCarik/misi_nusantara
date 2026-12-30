@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AppHeader } from "@/components/layout/AppHeader";
 
+const SALES_EMAIL = "jrjoehero@gmail.com";
+
 export const metadata: Metadata = {
   title: "Paket dan Harga",
   description:
@@ -160,15 +162,20 @@ export default function PackagesPage() {
                   Main gratis sekarang
                 </Link>
               ) : (
-                <p
+                <a
+                  href={`mailto:${SALES_EMAIL}?subject=${encodeURIComponent(
+                    `Minat ${plan.name} Misi Nusantara`
+                  )}&body=${encodeURIComponent(
+                    `Halo tim Misi Nusantara, saya ingin mendapat informasi tentang ${plan.name}. Mohon kabari saya saat paket ini siap.`
+                  )}`}
                   className={`mt-7 rounded-xl border px-4 py-3 text-center text-xs font-bold ${
                     plan.featured
-                      ? "border-white/15 bg-white/5 text-white/75"
-                      : "border-emerald-950/10 bg-emerald-50/70 text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
+                      ? "border-white/20 bg-white/8 text-white hover:bg-white/15"
+                      : "border-emerald-950/10 bg-emerald-50/70 text-slate-700 hover:bg-emerald-100 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
                   }`}
                 >
-                  Belum tersedia untuk dibeli
-                </p>
+                  Tanyakan paket via email
+                </a>
               )}
             </article>
           ))}
@@ -176,8 +183,12 @@ export default function PackagesPage() {
 
         <p className="mx-auto mt-8 max-w-3xl text-center text-xs leading-5 text-slate-500 dark:text-slate-400">
           Harga perintis merupakan rekomendasi awal dan bisa berubah setelah
-          uji coba. Kami belum menerima pembayaran untuk paket keluarga maupun
-          sekolah. Tidak ada biaya tersembunyi untuk permainan gratis.
+          uji coba. Paket berbayar belum tersedia untuk dibeli; email di atas
+          hanya untuk bertanya atau menyatakan minat. Tidak ada biaya
+          tersembunyi untuk permainan gratis.
+        </p>
+        <p className="mt-3 text-center text-xs text-slate-500 dark:text-slate-400">
+          Kontak: <a className="font-semibold underline underline-offset-2" href={`mailto:${SALES_EMAIL}`}>{SALES_EMAIL}</a>
         </p>
       </div>
     </main>
