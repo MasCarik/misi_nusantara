@@ -25,7 +25,6 @@ interface RoutePoint {
   x: number;
   y: number;
 }
-
 export function ExpeditionJourney() {
   const [completedStopIds, setCompletedStopIds] = useState<string[]>([]);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -321,13 +320,14 @@ export function ExpeditionJourney() {
 
         <div
           aria-hidden="true"
-          className="traveler-marker pointer-events-none absolute z-10"
+          className="traveler-marker pointer-events-none absolute z-20"
           style={{ left: `${travelerPosition.x}%`, top: `${travelerPosition.y}%` }}
         >
-          <span className="absolute -inset-2 animate-pulse rounded-[1.2rem] bg-[#d8fa72]/20 blur-sm" />
-          <span className="relative flex h-9 w-8 items-center justify-center rounded-[0.8rem] border-2 border-[#d8fa72] bg-[#f7fbf4] shadow-[0_5px_18px_rgba(3,23,30,0.42)] md:h-10 md:w-9">
-            <ExplorerFlagIcon />
-          </span>
+          <span className="absolute bottom-1 left-1/2 h-4 w-9 -translate-x-1/2 rounded-full bg-[#d8fa72]/35 blur-md" />
+          <span
+            className="relative block h-16 w-16 bg-contain bg-center bg-no-repeat drop-shadow-[0_7px_8px_rgba(3,23,30,0.42)] sm:h-[4.5rem] sm:w-[4.5rem]"
+            style={{ backgroundImage: "url('/mission-icons/explorer-3d.webp')" }}
+          />
         </div>
       </div>
 
@@ -439,29 +439,5 @@ export function ExpeditionJourney() {
         {completedCount} dari {EXPEDITION_STOPS.length} pos selesai
       </div>
     </section>
-  );
-}
-
-function ExplorerFlagIcon() {
-  return (
-    <svg
-      viewBox="0 0 56 64"
-      className="h-8 w-7 overflow-visible md:h-9 md:w-8"
-      aria-hidden="true"
-    >
-      <path d="M39 6v19" stroke="#173b49" strokeWidth="2.6" strokeLinecap="round" />
-      <path d="M40 7h12v7H40Z" fill="#e44d46" />
-      <path d="M40 14h12v7H40Z" fill="#fff" />
-      <path d="M13 35c1-7 5-10 10-10h8c5 0 8 4 9 10l3 18H10l3-18Z" fill="#d8fa72" stroke="#173b49" strokeWidth="2" />
-      <path d="M14 34 8 40l5 5 6-5M35 34l6 5 3-7" fill="#efbd8f" stroke="#173b49" strokeWidth="2" strokeLinejoin="round" />
-      <path d="m18 51-2 9h8l3-9m2 0 2 9h8l-3-9" fill="#285264" stroke="#173b49" strokeWidth="2" strokeLinejoin="round" />
-      <path d="M14 35c-1-5 1-9 5-10 2-8 14-8 17 0 3 1 4 5 3 10l-5 6H19l-5-6Z" fill="#f2c79c" stroke="#173b49" strokeWidth="2" />
-      <path d="M14 27c1-9 7-14 14-14 8 0 13 5 14 14l-4 2c-2-3-7-5-12-5s-9 2-11 5l-1-2Z" fill="#17495a" stroke="#173b49" strokeWidth="2" strokeLinejoin="round" />
-      <path d="M12 29h31" stroke="#d8fa72" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="24" cy="32" r="1.2" fill="#173b49" />
-      <circle cx="34" cy="32" r="1.2" fill="#173b49" />
-      <path d="M26 37c2 2 4 2 6 0" stroke="#a74b42" strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M10 60h10m10 0h10" stroke="#173b49" strokeWidth="2.5" strokeLinecap="round" />
-    </svg>
   );
 }
