@@ -23,7 +23,7 @@ describe("misi ekspedisi pilot", () => {
     }
   });
 
-  it("menaikkan tuntutan berpikir secara bertahap di setiap jenjang", () => {
+  it("memberi arahan yang sesuai dengan informasi yang benar-benar ada di layar", () => {
     const stop = EXPEDITION_STOPS[0]!;
     const missions = Array.from({ length: 6 }, (_, index) =>
       createExpeditionMission(stop, index + 4)
@@ -36,14 +36,19 @@ describe("misi ekspedisi pilot", () => {
     );
 
     expect(discoveryPrompts).toEqual([
-      "Kenali satu fakta penting dari soal sebelum memilih jawaban.",
-      "Bandingkan dua petunjuk sederhana di soal untuk menemukan jawaban.",
-      "Hubungkan petunjuk tentang tempat dengan kehidupan sehari-hari masyarakat.",
-      "Jelaskan hubungan kondisi wilayah dengan kehidupan masyarakat berdasarkan soal.",
-      "Bandingkan beberapa informasi di soal, lalu pilih yang paling mendukung jawaban.",
-      "Uji kesimpulan dengan bukti dalam soal; bedakan fakta dari dugaan.",
+      "Baca pertanyaan dan cari fakta yang diminta.",
+      "Perhatikan kata kunci yang membantu menemukan jawaban.",
+      "Hubungkan fakta tentang tempat dengan informasi lain di pertanyaan.",
+      "Gunakan informasi yang tertulis di pertanyaan untuk memilih jawaban.",
+      "Cocokkan kata kunci pertanyaan dengan setiap pilihan jawaban.",
+      "Pilih jawaban yang paling sesuai dengan informasi dalam pertanyaan.",
     ]);
     expect(new Set(reflectionPrompts).size).toBe(6);
+    for (const purpose of [...discoveryPrompts, ...reflectionPrompts]) {
+      expect(purpose.toLowerCase()).not.toContain("sumber rujukan");
+      expect(purpose.toLowerCase()).not.toContain("bukti dalam soal");
+      expect(purpose.toLowerCase()).not.toContain("catatan perjalanan");
+    }
   });
 
   it("menautkan prasyarat ke pos sebelumnya tanpa mengunci pos pertama", () => {

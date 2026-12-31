@@ -28,6 +28,16 @@ describe("panduan belajar mata pelajaran", () => {
     }
   });
 
+  it("tidak meminta siswa memakai peta atau sumber yang tidak tersedia di soal", () => {
+    for (const subject of SUBJECTS) {
+      const guide = getSubjectLearningGuide(subject.id, 9);
+      const visibleInstructions = `${guide?.description} ${guide?.steps.join(" ")}`.toLowerCase();
+
+      expect(visibleInstructions, subject.id).not.toContain("sumber rujukan");
+      expect(visibleInstructions, subject.id).not.toContain("baca peta");
+    }
+  });
+
   it("menyediakan jalur campuran yang berbeda dan berjenjang", () => {
     const sdGuide = getSubjectLearningGuide(undefined, 6);
     const smpGuide = getSubjectLearningGuide(undefined, 7);

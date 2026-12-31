@@ -38,6 +38,10 @@ const EXPEDITION_CLEAR_PROMPTS_MIGRATION = readFileSync(
   join(process.cwd(), "supabase/migrations/20261231220000_expedition_clear_prompts_and_objectives.sql"),
   "utf8"
 );
+const EXPEDITION_DIRECT_PROMPTS_MIGRATION = readFileSync(
+  join(process.cwd(), "supabase/migrations/20261231230000_remove_unshown_evidence_prompts.sql"),
+  "utf8"
+);
 
 function rowIds(section: string, pattern: RegExp): string[] {
   return [...section.matchAll(pattern)].map((match) => match[1]!);
@@ -197,23 +201,25 @@ describe("seed bank ekspedisi", () => {
     expect(BANDA_ACEH_MIGRATION).toContain("updated_count <> 30");
   });
 
-  it("mempertahankan 440 prompt kelas 4-7 dari migration progresi awal", () => {
-    const expected = EXPEDITION_BANK_ENTRIES
+  it("mencatat pembungkus lama tanpa menganggapnya variasi belajar", () => {
+    const expectedIds = EXPEDITION_BANK_ENTRIES
       .filter(({ question }) =>
         question.contextRef?.startsWith("expedition-") &&
         question.contextRef !== "expedition-sabang" &&
         question.contextRef !== "expedition-banda-aceh" &&
         question.grade < 8
       )
-      .map(({ question }) => [question.id, question.prompt]);
+      .map(({ question }) => question.id);
     const revised = [...ALL_STOPS_PROGRESSION_MIGRATION.matchAll(
       /^\s+\('([^']+)', '((?:''|[^'])*)'\),?$/gm
     )]
-      .map((match) => [match[1]!, match[2]!.replace(/''/g, "'")])
-      .filter(([questionId]) => !questionId.includes("-g8-") && !questionId.includes("-g9-"));
+      .map((match) => match[1]!)
+      .filter((questionId) => !questionId.includes("-g8-") && !questionId.includes("-g9-"));
 
-    expect(expected).toHaveLength(440);
-    expect(revised).toEqual(expected);
+    expect(expectedIds).toHaveLength(440);
+    expect(revised).toEqual(expectedIds);
+    expect(ALL_STOPS_PROGRESSION_MIGRATION).toContain("Kartu fakta:");
+    expect(ALL_STOPS_PROGRESSION_MIGRATION).toContain("catatan perjalanan");
     expect(ALL_STOPS_PROGRESSION_MIGRATION).toContain("updated_count <> 660");
     expect(ALL_STOPS_PROGRESSION_MIGRATION).not.toContain("public.question_keys");
   });
@@ -254,27 +260,24 @@ describe("seed bank ekspedisi", () => {
     expect(EXPEDITION_SOURCE_REVIEW_MIGRATION).not.toContain("public.question_keys");
   });
 
-  it("menyinkronkan 240 pertanyaan kelas 8-9 yang ringkas dan enam tujuan belajar yang sesuai", () => {
-    const expected = EXPEDITION_BANK_ENTRIES
-      .filter(({ question }) =>
-        question.contextRef?.startsWith("expedition-") &&
-        (question.grade === 8 || question.grade === 9)
-      )
-      .map(({ question }) => [question.id, question.prompt]);
+  it("membuat migrasi koreksi menghapus tugas semu dan menyelaraskan tujuan belajar", () => {
     const questionSection = EXPEDITION_CLEAR_PROMPTS_MIGRATION.split("  ), updated as (")[0]!;
-    const revised = [...questionSection.matchAll(
+    const previousIds = [...questionSection.matchAll(
       /^\s+\(\$\$([^$]+)\$\$, \$\$([^$]*)\$\$\),?$/gm
-    )].map((match) => [match[1]!, match[2]!]);
+    )].map((match) => match[1]!);
 
-    expect(expected).toHaveLength(240);
-    expect(revised).toEqual(expected);
+    expect(previousIds).toHaveLength(240);
     expect(EXPEDITION_CLEAR_PROMPTS_MIGRATION).toContain("updated_questions <> 240");
     expect(EXPEDITION_CLEAR_PROMPTS_MIGRATION).toContain("updated_objectives <> 6");
+    expect(EXPEDITION_DIRECT_PROMPTS_MIGRATION).toContain("regexp_replace(");
+    expect(EXPEDITION_DIRECT_PROMPTS_MIGRATION).toContain("updated_questions <> 660");
+    expect(EXPEDITION_DIRECT_PROMPTS_MIGRATION).toContain("updated_objectives <> 6");
+    expect(EXPEDITION_DIRECT_PROMPTS_MIGRATION).toContain("Periksa informasi pada sumber rujukan Pos");
     for (const objective of EXPEDITION_OBJECTIVES) {
-      expect(EXPEDITION_CLEAR_PROMPTS_MIGRATION).toContain(
-        `(${"$$"}${objective.id}${"$$"}, ${"$$"}${objective.description}${"$$"})`
-      );
+      expect(EXPEDITION_DIRECT_PROMPTS_MIGRATION).toContain(objective.id);
+      expect(EXPEDITION_DIRECT_PROMPTS_MIGRATION).toContain(objective.description);
     }
     expect(EXPEDITION_CLEAR_PROMPTS_MIGRATION).not.toContain("public.question_keys");
+    expect(EXPEDITION_DIRECT_PROMPTS_MIGRATION).not.toContain("public.question_keys");
   });
 });

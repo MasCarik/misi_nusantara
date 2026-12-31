@@ -4,28 +4,28 @@ import { pathwayForGrade, type MissionDefinition } from "./definition";
 
 const GRADE_SCAFFOLDING = {
   4: {
-    discover: "Kenali satu fakta penting dari soal sebelum memilih jawaban.",
-    reflect: "Sebutkan satu fakta baru yang kamu ingat dari soal.",
+    discover: "Baca pertanyaan dan cari fakta yang diminta.",
+    reflect: "Baca pembahasan untuk mengingat fakta yang baru kamu pelajari.",
   },
   5: {
-    discover: "Bandingkan dua petunjuk sederhana di soal untuk menemukan jawaban.",
-    reflect: "Petunjuk mana yang paling membantu? Apa bedanya dengan petunjuk lain?",
+    discover: "Perhatikan kata kunci yang membantu menemukan jawaban.",
+    reflect: "Perhatikan kata kunci yang membuat jawaban itu tepat.",
   },
   6: {
-    discover: "Hubungkan petunjuk tentang tempat dengan kehidupan sehari-hari masyarakat.",
-    reflect: "Bagaimana satu kondisi tempat berhubungan dengan kegiatan masyarakat?",
+    discover: "Hubungkan fakta tentang tempat dengan informasi lain di pertanyaan.",
+    reflect: "Pikirkan hubungan antara fakta dan konteks yang kamu temukan.",
   },
   7: {
-    discover: "Jelaskan hubungan kondisi wilayah dengan kehidupan masyarakat berdasarkan soal.",
-    reflect: "Jelaskan satu hubungan antara tempat, sejarah, atau kehidupan yang kamu pelajari.",
+    discover: "Gunakan informasi yang tertulis di pertanyaan untuk memilih jawaban.",
+    reflect: "Periksa alasan pada pembahasan dan bandingkan dengan pilihanmu.",
   },
   8: {
-    discover: "Bandingkan beberapa informasi di soal, lalu pilih yang paling mendukung jawaban.",
-    reflect: "Informasi mana yang paling kuat mendukung jawabanmu? Jelaskan alasannya.",
+    discover: "Cocokkan kata kunci pertanyaan dengan setiap pilihan jawaban.",
+    reflect: "Tinjau alasan pada pembahasan untuk melihat hubungan informasinya.",
   },
   9: {
-    discover: "Uji kesimpulan dengan bukti dalam soal; bedakan fakta dari dugaan.",
-    reflect: "Kesimpulan apa yang didukung bukti dalam soal, dan informasi apa yang masih kurang?",
+    discover: "Pilih jawaban yang paling sesuai dengan informasi dalam pertanyaan.",
+    reflect: "Gunakan pembahasan untuk menilai alasan di balik jawabanmu.",
   },
 } as const;
 

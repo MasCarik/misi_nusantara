@@ -93,7 +93,7 @@ describe("bank soal ekspedisi", () => {
     }
   });
 
-  it("memberi progresi kelas, pembahasan, petunjuk, dan sumber pada semua pos lain", () => {
+  it("menjaga pertanyaan, petunjuk, dan pembahasan tetap konsisten untuk semua jenjang pos lain", () => {
     for (const stop of EXPEDITION_STOPS.filter(
       ({ id }) => id !== "sabang" && id !== "banda-aceh"
     )) {
@@ -108,7 +108,7 @@ describe("bank soal ekspedisi", () => {
         expect(
           new Set(entries.map((entry) => entry?.question.prompt)).size,
           `${stop.id}, butir ${itemIndex} lintas kelas`
-        ).toBe(6);
+        ).toBe(1);
 
         for (const entry of entries) {
           expect(entry?.question.explanation.trim().length).toBeGreaterThanOrEqual(12);
@@ -120,26 +120,39 @@ describe("bank soal ekspedisi", () => {
     }
   });
 
-  it("menggunakan pertanyaan kelas 8-9 yang ringkas dan terhubung ke rujukan pos", () => {
+  it("tidak meminta siswa memeriksa bahan bukti yang tidak ditampilkan", () => {
     const posLain = EXPEDITION_BANK_ENTRIES.filter(({ question }) =>
       question.contextRef?.startsWith("expedition-") &&
       question.contextRef !== "expedition-sabang" &&
       question.contextRef !== "expedition-banda-aceh"
     );
-    const audit = posLain.filter(({ question }) => question.grade === 8);
-    const klaim = posLain.filter(({ question }) => question.grade === 9);
-    expect(audit).toHaveLength(22 * 5);
-    expect(klaim).toHaveLength(22 * 5);
-    for (const { question } of audit) {
-      expect(question.prompt, question.id).toContain("Gunakan sumber rujukan Pos");
-      expect(question.prompt, question.id).not.toContain("jawaban draf");
-      expect(question.explanation, question.id).not.toContain("draf");
+    const unsupportedTaskPhrases = [
+      "kartu fakta:",
+      "lengkapi kartu perjalanan",
+      "mengelompokkan data wilayah",
+      "memeriksa peta dan catatan perjalanan",
+      "gunakan sumber rujukan pos",
+      "periksa informasi pada sumber rujukan pos",
+      "editor menguji klaim",
+      "jawaban draf",
+    ];
+    for (const { question } of posLain) {
+      for (const phrase of unsupportedTaskPhrases) {
+        expect(question.prompt.toLowerCase(), `${question.id}: ${phrase}`).not.toContain(phrase);
+        expect(question.explanation.toLowerCase(), `${question.id}: ${phrase}`).not.toContain(phrase);
+      }
     }
-    for (const { question } of klaim) {
-      expect(question.prompt, question.id).toContain("Periksa informasi pada sumber rujukan Pos");
-      expect(question.prompt, question.id).not.toContain("klaim draf");
-      expect(question.explanation, question.id).not.toContain("klaim draf");
-    }
+  });
+
+  it("menampilkan pertanyaan Palembang secara langsung dengan pembahasan yang menjawabnya", () => {
+    const entry = EXPEDITION_BANK_ENTRIES.find(({ question }) =>
+      question.id === "expedition-palembang-g9-2"
+    );
+    expect(entry?.question.prompt).toBe(
+      "Pos Palembang: Sungai besar yang membelah Palembang adalah Sungai ..."
+    );
+    expect(entry?.question.explanation).toContain("Sungai Musi");
+    expect(entry?.question.hint).toContain("Selat Bangka");
   });
 
   it("memetakan soal ke mapel dan tujuan pembelajaran sesuai jenjang", () => {

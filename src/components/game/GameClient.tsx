@@ -673,6 +673,9 @@ export function GameClient({
                     </li>
                   ))}
                 </ol>
+                <p className="mt-3 text-[11px] leading-5 text-sand-600 dark:text-emerald-100/70">
+                  Setelah menjawab, baca pembahasan untuk memahami alasan di balik jawaban.
+                </p>
               </section>
             ) : null}
           </div>

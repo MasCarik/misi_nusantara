@@ -46,33 +46,33 @@ const SUBJECT_GUIDES: Readonly<Record<SubjectId, SubjectLearningGuide>> = {
     title: "Alam dan kehidupan manusia",
     description: {
       sd: "Amati lingkungan sekitar dan hubungkan perubahan alam dengan kehidupan sehari-hari.",
-      smp: "Gunakan pengamatan dan informasi untuk menjelaskan hubungan alam dan masyarakat.",
+      smp: "Gunakan informasi pada soal untuk menjelaskan hubungan alam dan masyarakat.",
     },
     steps: {
       sd: ["Amati lingkungan", "Cari hubungan", "Jelaskan temuan"],
-      smp: ["Amati informasi", "Uji hubungan", "Tarik simpulan"],
+      smp: ["Pahami pertanyaan", "Hubungkan informasinya", "Jelaskan alasan"],
     },
   },
   ipa: {
     title: "Sains dan penyelidikan",
     description: {
       sd: "Perhatikan gejala alam, cari petunjuk, lalu jelaskan apa yang mungkin terjadi.",
-      smp: "Hubungkan konsep dan bukti untuk menguji penjelasan tentang gejala alam.",
+      smp: "Hubungkan konsep dengan informasi pada soal untuk menjelaskan gejala alam.",
     },
     steps: {
       sd: ["Amati gejala", "Cari petunjuk", "Jelaskan sebab"],
-      smp: ["Baca bukti", "Uji penjelasan", "Tarik simpulan"],
+      smp: ["Pahami gejala", "Gunakan informasi soal", "Periksa penjelasan"],
     },
   },
   ips: {
     title: "Tempat, sejarah, dan masyarakat",
     description: {
       sd: "Kenali tempat dan peristiwa, lalu hubungkan dengan kehidupan masyarakat.",
-      smp: "Bandingkan informasi wilayah dan sejarah sebelum menyusun kesimpulan.",
+      smp: "Pahami informasi wilayah dan sejarah pada soal sebelum menyusun jawaban.",
     },
     steps: {
       sd: ["Kenali tempat", "Hubungkan peristiwa", "Jelaskan dampak"],
-      smp: ["Baca peta/sumber", "Bandingkan bukti", "Tarik simpulan"],
+      smp: ["Pahami pertanyaan", "Hubungkan informasi", "Jelaskan simpulan"],
     },
   },
   "pendidikan-pancasila": {
