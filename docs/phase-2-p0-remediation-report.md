@@ -121,3 +121,15 @@ Tidak tersedia executable Supabase CLI, Docker, atau `psql`; tidak ada database 
 | Quality gates aplikasi | PASS |
 | Kesiapan penerapan migration | NOT VERIFIED |
 | Layak lanjut P1 | **NO — tunggu tes integrasi dan review laporan ini terlebih dahulu** |
+
+## Addendum validasi PostgreSQL lokal — 31 Desember 2026
+
+Status lingkungan berubah sejak laporan awal dibuat. Docker, Supabase CLI, `psql`, dan WSL masih tidak tersedia, tetapi pengujian integrasi lokal kini dijalankan memakai PGlite yang melaporkan PostgreSQL 17.5. Harness menerapkan migration `20261230130000_phase_2_p0_integrity.sql`, `20261230150000_phase_2_authenticated_session_rpc.sql`, dan `20261231100000_private_profile_avatars.sql` secara verbatim pada baseline Supabase minimal yang dibuat dari awal.
+
+**Hasil: 34 assertion PostgreSQL lulus.** Pengujian mencakup grant RPC dan manifest, konfigurasi `SECURITY DEFINER`/`search_path`, request idempotency, pembuatan dan urutan manifest, validasi attempt, retry, completion, pemisahan evidence dua siswa melalui RLS, otorisasi target guru, serta aturan bucket/avatar. Jalankan ulang dengan `npm run test:p0:postgres`.
+
+Hasil ini membuktikan perilaku migration tersebut pada PostgreSQL dan fixture yang disediakan, tetapi **tidak mengubah keputusan P0 menjadi PASS penuh**. Harness tidak menjalankan seluruh sejarah migration + seed, PostgREST/GoTrue, Supabase Storage sebenarnya, query dashboard guru end-to-end, atau request bersamaan dari koneksi berbeda. `auth.uid()` berasal dari stub fixture. Uji clean reset lokal lewat Supabase CLI dan uji concurrency tetap diperlukan sebelum menyatakan integrasi Supabase lengkap.
+
+Perlu koreksi juga pada laporan sebelumnya: bagian yang menyebut pembuatan sesi berbasis service role sudah bukan jalur aktual. Migration RPC authenticated `20261230150000_phase_2_authenticated_session_rpc.sql` kini membuat sesi/manifest memakai `auth.uid()` dan grant `authenticated`. PGlite menjalankan dan memvalidasi definisi RPC terbaru tersebut; test fixture tidak memakai service-role key.
+
+File yang ditambahkan untuk harness adalah `scripts/test-phase-2-p0-postgres.mjs` dan `supabase/tests/phase_2_p0_postgres_bootstrap.sql`; dependency PGlite dan script npm ditambahkan pada `package.json`/`package-lock.json`. Detail batas uji dan langkah tersisa ada di `docs/p0-integration-test-readiness.md`.

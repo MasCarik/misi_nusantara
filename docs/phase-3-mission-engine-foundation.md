@@ -18,6 +18,10 @@
 
 Definisi pilot dan tahap ringkas sudah terlihat di alur ekspedisi, dengan scaffolding cara berpikir yang berubah di tiap kelas. RPC start dan completion tetap menegakkan urutan pos melalui tabel progress, tetapi belum membaca MissionDefinition sebagai sumber aturan tunggal. Lima butir Sabang memiliki prompt soal progresif kelas 4–9 dengan sumber tercatat; pos lain belum memiliki provenance formal. Prompt refleksi tidak disimpan. Aktivitas scavenger hunt, investigasi, logic/pattern puzzle, simulasi, dan creative project tetap planned.
 
+## Jalur belajar mata pelajaran
+
+Pemilih mata pelajaran sekarang menyediakan pilihan eksplisit untuk soal campuran dan panduan fokus belajar untuk seluruh sepuluh mata pelajaran kurikulum. Panduan menyesuaikan bahasa dan tiga langkah berpikir untuk jalur SD/MI kelas 4–6 serta SMP/MTs kelas 7–9. Ini membantu siswa memahami arah belajarnya sebelum memilih mode sesi soal; panduan tersebut bukan klaim bahwa semua mapel telah memiliki aktivitas non-kuis atau asesmen transfer.
+
 Empat mode yang berjalan adalah format sesi soal. Mereka belum otomatis memiliki objective tunggal atau outcome penerapan yang sah untuk semua kemungkinan soal. Karena itu registry memetakan runtime yang benar-benar ada, tetapi tidak membuat klaim pedagogis palsu bahwa setiap mode sudah merupakan misi lengkap.
 
 ## Pengujian dan batas validasi

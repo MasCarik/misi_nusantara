@@ -42,6 +42,7 @@ import { TrophyCrestIcon } from "@/components/ui/GameOrnaments";
 import type { SubjectOption } from "@/lib/game/types";
 import { publishMissionCompleted } from "@/lib/expedition/progress";
 import { getSubjectTagline } from "@/lib/game/subject-taglines";
+import { getSubjectLearningGuide } from "@/lib/game/subject-learning-guide";
 import {
   getGuestStatsServerSnapshot,
   getGuestStatsSnapshot,
@@ -78,10 +79,10 @@ const MODES: {
   {
     id: "random_practice",
     title: "Latihan Acak",
-    description: "Soalnya berubah-ubah dan menyesuaikan kemampuanmu.",
+    description: "Berlatih dengan soal yang diacak dari pelajaran pilihanmu.",
     Icon: IconPath,
     tone: "bg-brand-100 text-brand-700",
-    meta: "10 soal · adaptif",
+    meta: "10 soal · urutan acak",
   },
   {
     id: "academy_exam",
@@ -444,6 +445,7 @@ export function GameClient({
     const expeditionMission = expeditionStop
       ? createExpeditionMission(expeditionStop, grade)
       : null;
+    const learningGuide = getSubjectLearningGuide(subjectId, grade);
     return (
       <div>
         <div className="max-w-2xl">
@@ -573,13 +575,31 @@ export function GameClient({
         {!expeditionStop && subjects.length > 1 ? (
           <div className="mt-7">
             <p className="text-2xs font-extrabold uppercase tracking-wider text-sand-600">
-              Mau belajar apa?
+              Pilih fokus belajarmu
+            </p>
+            <p className="mt-1 text-xs leading-5 text-sand-500 dark:text-emerald-100/65">
+              Pilih satu pelajaran atau jelajahi soal campuran dari semua pelajaran.
             </p>
             <div
               role="radiogroup"
               aria-label="Pilih mata pelajaran"
               className="mt-3 flex flex-wrap gap-2"
             >
+              <button
+                type="button"
+                role="radio"
+                aria-checked={subjectId === undefined}
+                disabled={isPending}
+                onClick={() => setSubjectId(undefined)}
+                className={`choice-capsule inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 ${
+                  subjectId === undefined
+                    ? "border-brand-900 bg-brand-900 text-white shadow-[0_3px_10px_rgb(12_38_33/0.16)]"
+                    : "border-brand-900/12 bg-white/80 text-brand-900 hover:border-brand-600/40 hover:bg-white dark:border-emerald-100/15 dark:bg-[#102f25] dark:text-[#f4f0e2] dark:hover:border-accent-300/40 dark:hover:bg-[#184332]"
+                }`}
+              >
+                <IconSpark size={17} />
+                Semua pelajaran
+              </button>
               {subjects.map((option) => {
                 const dipilih = option.id === subjectId;
                 return (
@@ -589,9 +609,7 @@ export function GameClient({
                     role="radio"
                     aria-checked={dipilih}
                     disabled={isPending}
-                    onClick={() =>
-                      setSubjectId(dipilih ? undefined : option.id)
-                    }
+                    onClick={() => setSubjectId(option.id)}
                     className={`choice-capsule min-h-11 rounded-full border px-4 py-2.5 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 ${
                       dipilih
                         ? "border-brand-900 bg-brand-900 text-white shadow-[0_3px_10px_rgb(12_38_33/0.16)]"
@@ -611,11 +629,52 @@ export function GameClient({
                 );
               })}
             </div>
-            <p className="mt-3 text-xs font-semibold leading-6 text-brand-700">
-              {subjectId
-                ? "Kamu memilih pelajaran ini. Ketuk lagi kalau mau belajar semuanya."
-                : "Pilih satu pelajaran atau mainkan soal dari semua pelajaran."}
-            </p>
+            {learningGuide ? (
+              <section
+                aria-live="polite"
+                aria-labelledby="subject-learning-focus"
+                className="mt-4 rounded-2xl border border-brand-900/10 bg-white/65 p-4 shadow-sm dark:border-emerald-100/10 dark:bg-[#0c251e]/65"
+              >
+                <div className="flex items-start gap-3">
+                  {subjectId ? (
+                    <SubjectMark subjectId={subjectId} />
+                  ) : (
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-accent-300/35 bg-accent-100/70 text-brand-800 dark:bg-accent-300/10 dark:text-accent-200">
+                      <IconSpark size={22} />
+                    </span>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[10px] font-black uppercase tracking-[0.15em] text-brand-600 dark:text-accent-300">
+                      Fokus belajar · {learningGuide.pathway === "sd" ? "SD/MI" : "SMP/MTs"}
+                    </p>
+                    <h2
+                      id="subject-learning-focus"
+                      className="mt-1 text-base font-extrabold text-brand-950 dark:text-[#f4f0e2]"
+                    >
+                      {learningGuide.title}
+                    </h2>
+                    <p className="mt-1 text-xs leading-5 text-sand-600 dark:text-emerald-100/75">
+                      {learningGuide.description}
+                    </p>
+                  </div>
+                </div>
+                <ol className="mt-3 grid gap-2 sm:grid-cols-3" aria-label="Langkah belajar">
+                  {learningGuide.steps.map((step, index) => (
+                    <li
+                      key={step}
+                      className="rounded-xl border border-brand-900/8 bg-brand-50/75 px-2.5 py-2 text-center dark:border-emerald-100/10 dark:bg-[#14372b]"
+                    >
+                      <span className="block text-[9px] font-black uppercase tracking-wider text-brand-500 dark:text-accent-300">
+                        Langkah {index + 1}
+                      </span>
+                      <span className="mt-0.5 block text-[11px] font-bold leading-4 text-brand-900 dark:text-emerald-50">
+                        {step}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ) : null}
           </div>
         ) : null}
 
