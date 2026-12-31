@@ -50,7 +50,9 @@ export function auditQuestionBank(
       }
     } else {
       const optionIds = question.options.map((option) => option.id);
-      const optionTexts = question.options.map((option) => option.text.trim().toLowerCase());
+      // Capitalization is itself the learning target in some spelling items,
+      // so differently cased options must remain distinguishable here.
+      const optionTexts = question.options.map((option) => option.text.trim());
       if (optionIds.length < 2 || new Set(optionIds).size !== optionIds.length ||
           optionTexts.some((text) => !text) || new Set(optionTexts).size !== optionTexts.length) {
         report("invalid_options", "Pilihan kosong, kurang, atau duplikat.");

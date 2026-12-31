@@ -27,6 +27,7 @@ import { BAHASA_INDONESIA_K4_K6_FAMILIES } from "./families/bahasa-indonesia-k4-
 import { BAHASA_INDONESIA_K7_K9_FAMILIES } from "./families/bahasa-indonesia-k7-k9";
 import { BAHASA_INDONESIA_K4_ANTONIM_FAMILIES } from "./families/bahasa-indonesia-k4-antonim";
 import { BAHASA_INDONESIA_K4_KETERAMPILAN_FAMILIES } from "./families/bahasa-indonesia-k4-keterampilan";
+import { BAHASA_INDONESIA_K5_K9_KETERAMPILAN_FAMILIES } from "./families/bahasa-indonesia-k5-k9-keterampilan";
 import { SESSION_COVERAGE_FAMILIES } from "./families/session-coverage";
 import { MAPEL_SUMBER_LANJUTAN_FAMILIES } from "./families/mapel-sumber-lanjutan";
 import type { BankQuestion, BankEntry } from "./types";
@@ -38,6 +39,7 @@ export const BAHASA_INDONESIA_FAMILIES = [
   ...BAHASA_INDONESIA_K7_K9_FAMILIES,
   ...BAHASA_INDONESIA_K4_ANTONIM_FAMILIES,
   ...BAHASA_INDONESIA_K4_KETERAMPILAN_FAMILIES,
+  ...BAHASA_INDONESIA_K5_K9_KETERAMPILAN_FAMILIES,
   ...SESSION_COVERAGE_FAMILIES.filter((family) => family.subjectId === "bahasa-indonesia"),
   ...MAPEL_SUMBER_LANJUTAN_FAMILIES.filter((family) => family.subjectId === "bahasa-indonesia"),
 ] as const;

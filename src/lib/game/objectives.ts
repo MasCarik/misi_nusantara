@@ -99,6 +99,46 @@ export const OBJECTIVE_DESCRIPTIONS: Readonly<Record<string, string>> = {
     "Peserta didik dapat mengidentifikasi unsur dan ciri teks berita.",
   "bi-9-teks-pidato":
     "Peserta didik dapat menganalisis struktur dan ciri teks pidato persuasif.",
+  "bi-5-cerita-dan-puisi":
+    "Peserta didik dapat memahami unsur, urutan peristiwa, dan pesan dalam cerita serta puisi.",
+  "bi-5-prosedur-dan-laporan":
+    "Peserta didik dapat membaca urutan petunjuk dan menyampaikan hasil pengamatan sesuai bukti.",
+  "bi-5-saran-dan-pendapat":
+    "Peserta didik dapat menyampaikan saran dan pendapat yang santun dengan alasan yang relevan.",
+  "bi-5-penyuntingan-teks":
+    "Peserta didik dapat menyunting ejaan, hubungan antarkalimat, dan kejelasan gagasan.",
+  "bi-6-cerita-nusantara":
+    "Peserta didik dapat menafsirkan tokoh, peristiwa, dan pesan cerita dengan petunjuk teks.",
+  "bi-6-teks-eksplanasi":
+    "Peserta didik dapat menjelaskan proses dan hubungan sebab-akibat dalam teks.",
+  "bi-6-informasi-visual":
+    "Peserta didik dapat membaca tabel dan infografik dengan memperhatikan data, satuan, serta sumber.",
+  "bi-6-penyuntingan-dan-presentasi":
+    "Peserta didik dapat menyusun dan menyajikan informasi secara runtut, jelas, dan sesuai bukti.",
+  "bi-7-teks-deskripsi":
+    "Peserta didik dapat menganalisis rincian dan pilihan kata dalam teks deskripsi.",
+  "bi-7-puisi-dan-narasi":
+    "Peserta didik dapat menafsirkan unsur puisi rakyat dan narasi berdasarkan teks.",
+  "bi-7-teks-prosedur":
+    "Peserta didik dapat menganalisis tujuan, urutan, dan keamanan dalam teks prosedur.",
+  "bi-7-informasi-dan-berita":
+    "Peserta didik dapat membedakan informasi, pendapat, dan klaim yang perlu diverifikasi.",
+  "bi-8-laporan-observasi":
+    "Peserta didik dapat menyusun dan menilai laporan berdasarkan pengamatan yang terbatas dan jelas.",
+  "bi-8-iklan-dan-slogan":
+    "Peserta didik dapat menilai tujuan, sasaran, pilihan kata, serta bukti pada iklan dan slogan.",
+  "bi-8-artikel-ilmiah-populer":
+    "Peserta didik dapat memahami gagasan dan menilai batas klaim dalam artikel populer.",
+  "bi-8-ulasan-dan-pidato":
+    "Peserta didik dapat mendukung ulasan dan pidato dengan alasan serta bukti yang relevan.",
+  "bi-9-rekon-faktual":
+    "Peserta didik dapat menyusun peristiwa faktual secara runtut dan membedakan urutan dari sebab.",
+  "bi-9-literasi-digital":
+    "Peserta didik dapat memeriksa sumber, konteks, waktu, dan bukti pada informasi digital.",
+  "bi-9-argumen-dan-bukti":
+    "Peserta didik dapat mengevaluasi hubungan antara klaim, alasan, bukti, dan kesimpulan.",
+  "bi-9-pidato-persuasif":
+    "Peserta didik dapat menyusun ajakan yang sesuai audiens dan didukung alasan yang dapat diperiksa.",
   "eng-7-greetings":
     "Peserta didik dapat menggunakan ungkapan sapaan dan perkenalan.",
   "eng-7-grammar":

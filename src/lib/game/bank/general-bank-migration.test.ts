@@ -36,6 +36,10 @@ const INDONESIAN_K4_REBALANCE_MIGRATION = readFileSync(
   join(process.cwd(), "supabase/migrations/20270101000500_rebalance_indonesian_k4_curriculum_bank.sql"),
   "utf8"
 );
+const INDONESIAN_K5_K9_MIGRATION = readFileSync(
+  join(process.cwd(), "supabase/migrations/20270101000600_expand_indonesian_k5_k9_curriculum_bank.sql"),
+  "utf8"
+);
 const GENERAL_QUESTIONS = BANK_ENTRIES.filter(
   ({ question }) => !question.contextRef?.startsWith("expedition-")
 );
@@ -96,10 +100,14 @@ describe("seed bank umum untuk sesi akun", () => {
         insert into public.game_sessions (id, status)
         values ('00000000-0000-0000-0000-000000000004', 'in_progress');
         insert into public.session_question_manifest (session_id, question_id)
-        values ('00000000-0000-0000-0000-000000000004', 'bi4-kosakata-antonim-d1-9');
+        values
+          ('00000000-0000-0000-0000-000000000004', 'bi4-kosakata-antonim-d1-9'),
+          ('00000000-0000-0000-0000-000000000004', 'coverage-bi5-1');
       `);
       await db.exec(INDONESIAN_K4_REBALANCE_MIGRATION);
       await db.exec(INDONESIAN_K4_REBALANCE_MIGRATION);
+      await db.exec(INDONESIAN_K5_K9_MIGRATION);
+      await db.exec(INDONESIAN_K5_K9_MIGRATION);
 
       const counts = await db.query<{ questions: number; keys: number; objectives: number }>(`
         select
@@ -109,8 +117,8 @@ describe("seed bank umum untuk sesi akun", () => {
           (select count(*)::int from public.learning_objectives) as objectives
       `);
       expect(counts.rows[0]).toEqual({
-        questions: GENERAL_QUESTIONS.length + 1,
-        keys: GENERAL_QUESTIONS.length + 1,
+        questions: GENERAL_QUESTIONS.length + 2,
+        keys: GENERAL_QUESTIONS.length + 2,
         objectives: new Set(GENERAL_QUESTIONS.map(({ question }) => question.objectiveId)).size,
       });
 
@@ -211,6 +219,48 @@ describe("seed bank umum untuk sesi akun", () => {
           and question.id = 'bi4-kosakata-antonim-d1-9'
       `);
       expect(unfinishedSessionQuestion.rows).toEqual([{ is_published: true }]);
+
+      const unfinishedLegacyQuestion = await db.query<{ is_published: boolean }>(`
+        select question.is_published
+        from public.questions question
+        join public.session_question_manifest manifest on manifest.question_id = question.id
+        join public.game_sessions session on session.id = manifest.session_id
+        where session.status = 'in_progress'
+          and question.id = 'coverage-bi5-1'
+      `);
+      expect(unfinishedLegacyQuestion.rows).toEqual([{ is_published: true }]);
+
+      const retiredCoverage = await db.query<{ grade_level: number; published: number }>(`
+        select grade_level, count(*) filter (where is_published)::int as published
+        from public.questions
+        where id ~ '^coverage-bi[5-9]-'
+        group by grade_level order by grade_level
+      `);
+      expect(retiredCoverage.rows).toEqual([
+        { grade_level: 5, published: 1 },
+        { grade_level: 6, published: 0 },
+        { grade_level: 7, published: 0 },
+        { grade_level: 8, published: 0 },
+        { grade_level: 9, published: 0 },
+      ]);
+
+      const indonesianK5K9 = await db.query<{ grade_level: number; count: number; keyed: number }>(`
+        select q.grade_level, count(*)::int as count,
+          count(k.question_id)::int as keyed
+        from public.questions q
+        left join public.question_keys k on k.question_id = q.id
+        where q.id like 'bi%' and q.grade_level between 5 and 9
+          and q.objective_id like 'bi-%'
+          and q.objective_id not in ('bi-5-kalimat-efektif', 'bi-6-kata-baku', 'bi-7-jenis-teks', 'bi-8-teks-berita', 'bi-9-teks-pidato')
+        group by q.grade_level order by q.grade_level
+      `);
+      expect(indonesianK5K9.rows).toEqual([
+        { grade_level: 5, count: 40, keyed: 40 },
+        { grade_level: 6, count: 40, keyed: 40 },
+        { grade_level: 7, count: 40, keyed: 40 },
+        { grade_level: 8, count: 40, keyed: 40 },
+        { grade_level: 9, count: 40, keyed: 40 },
+      ]);
 
       const skillSupplements = await db.query<{ objective_id: string; count: number; keyed: number }>(`
         select q.objective_id, count(*)::int as count, count(k.question_id)::int as keyed

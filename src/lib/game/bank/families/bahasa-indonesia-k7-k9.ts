@@ -86,17 +86,22 @@ const JENIS_TEKS: readonly Butir[] = [
   },
   {
     tanya:
-      "Teks yang berisi perbandingan dua hal untuk menunjukkan persamaan dan perbedaannya disebut?",
-    jawab: "teks perbandingan",
+      "Teks yang menyajikan ciri objek berdasarkan pengamatan secara tersusun disebut?",
+    jawab: "teks laporan hasil observasi",
     alasan:
-      "Ciri teks perbandingan adalah menyandingkan dua hal, biasanya memakai kata 'sedangkan' dan 'berbeda dengan'.",
+      "Laporan hasil observasi menyusun ciri dan informasi tentang objek berdasarkan pengamatan.",
   },
   {
     tanya:
-      "Teks berita termasuk jenis teks?",
-    jawab: "teks laporan",
+      "Teks deskripsi membantu pembaca membayangkan objek melalui?",
+    jawab: "rincian ciri yang dapat ditangkap pancaindra",
     alasan:
-      "Berita melaporkan peristiwa yang benar-benar terjadi secara objektif, sehingga tergolong teks laporan.",
+      "Teks deskripsi memakai rincian seperti warna, bentuk, bunyi, atau aroma agar objek dapat dibayangkan.",
+    pengecoh: [
+      "urutan langkah untuk menyelesaikan pekerjaan",
+      "ajakan agar pembaca melakukan sesuatu",
+      "daftar angka tanpa keterangan objek",
+    ],
   },
   {
     tanya:

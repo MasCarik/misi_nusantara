@@ -74,46 +74,6 @@ export const SESSION_COVERAGE_FAMILIES: readonly QuestionFamily[] = [
     b("Sikap yang tepat saat mempelajari tembang dari daerah lain adalah?", "menghargai makna dan cara penyampaiannya", "Menghargai konteks budaya membuat pembelajaran tradisi lebih cermat dan santun."),
   ]),
 
-  // Bahasa Indonesia: tiap paket menambah latihan yang sesuai tujuan kelasnya.
-  keluarga("coverage-bi5", "bahasa-indonesia", 5, "bi-5-kalimat-efektif", [
-    b("Kalimat yang paling efektif adalah?", "Siswa membaca buku di perpustakaan.", "Kalimat efektif menyampaikan satu gagasan dengan susunan yang jelas dan tidak berlebihan."),
-    b("Perbaikan kalimat ‘Para siswa-siswa sedang belajar’ adalah?", "Para siswa sedang belajar.", "Kata ‘para’ sudah menyatakan jamak, sehingga kata ‘siswa’ tidak perlu diulang."),
-    b("Kalimat ‘Ibu pergi ke pasar untuk membeli sayur’ menjadi efektif karena?", "subjek, tindakan, dan tujuan tersampaikan jelas", "Kalimat efektif memiliki hubungan yang jelas antara pelaku, tindakan, dan keterangan."),
-    b("Kata yang sebaiknya dihapus dari ‘Ia naik ke atas tangga’ agar hemat adalah?", "ke atas", "Kata ‘naik’ sudah menunjukkan gerak ke tempat lebih tinggi; ‘ke atas’ mengulang makna."),
-    b("Kalimat ‘Buku itu saya sudah baca’ lebih efektif menjadi?", "Saya sudah membaca buku itu.", "Susunan subjek dan predikat yang jelas membuat informasi mudah dipahami."),
-    b("Mengapa kalimat efektif menghindari pengulangan kata yang tidak perlu?", "agar gagasan lebih ringkas dan mudah dipahami", "Pengulangan yang tidak menambah makna dapat membuat kalimat bertele-tele."),
-  ]),
-  keluarga("coverage-bi6", "bahasa-indonesia", 6, "bi-6-kata-baku", [
-    b("Bentuk baku dari ‘apotik’ adalah?", "apotek", "Bentuk baku yang tercatat dalam bahasa Indonesia ialah ‘apotek’."),
-    b("Bentuk baku dari ‘ijin’ adalah?", "izin", "Kata baku yang digunakan ialah ‘izin’, bukan ‘ijin’."),
-    b("Bentuk baku dari ‘resiko’ adalah?", "risiko", "Penulisan baku kata tersebut adalah ‘risiko’."),
-    b("Bentuk baku dari ‘aktifitas’ adalah?", "aktivitas", "Kata baku ditulis ‘aktivitas’ dengan huruf v."),
-  ]),
-  keluarga("coverage-bi7", "bahasa-indonesia", 7, "bi-7-jenis-teks", [
-    b("Teks yang menyampaikan langkah melakukan sesuatu secara berurutan disebut teks?", "prosedur", "Teks prosedur memandu pembaca melalui tahapan untuk mencapai tujuan."),
-    b("Teks yang menggambarkan ciri suatu tempat atau benda secara rinci disebut?", "teks deskripsi", "Teks deskripsi melukiskan objek agar pembaca dapat membayangkan cirinya."),
-    b("Tujuan utama teks narasi adalah?", "menceritakan rangkaian peristiwa", "Teks narasi menyusun peristiwa, biasanya dengan tokoh dan urutan waktu."),
-    b("Teks yang memaparkan alasan untuk meyakinkan pembaca disebut teks?", "persuasi", "Teks persuasi mengajak pembaca melalui alasan atau ajakan yang mendukung pendapat."),
-    b("Teks laporan hasil pengamatan sebaiknya berisi?", "informasi berdasarkan hasil pengamatan", "Laporan pengamatan menyajikan fakta yang ditemukan, bukan dugaan yang tidak diuji."),
-    b("Apa pembeda utama teks eksplanasi dari teks deskripsi?", "teks eksplanasi menjelaskan proses atau sebab terjadinya fenomena", "Teks eksplanasi menerangkan bagaimana atau mengapa suatu fenomena terjadi."),
-  ]),
-  keluarga("coverage-bi8", "bahasa-indonesia", 8, "bi-8-teks-berita", [
-    b("Unsur berita yang menjawab pertanyaan ‘di mana’ adalah?", "tempat kejadian", "Unsur ‘di mana’ menunjukkan lokasi peristiwa yang diberitakan."),
-    b("Informasi ‘kapan peristiwa terjadi’ dalam berita disebut unsur?", "waktu", "Unsur waktu menjelaskan kapan suatu peristiwa berlangsung."),
-    b("Bagian awal berita yang merangkum informasi terpenting disebut?", "teras berita", "Teras berita merangkum pokok informasi agar pembaca segera memahami inti peristiwa."),
-    b("Mengapa berita perlu membedakan fakta dari pendapat?", "agar pembaca mengetahui informasi dan penilaian secara jelas", "Fakta dapat diperiksa, sedangkan pendapat menyatakan penilaian atau sudut pandang."),
-    b("Sebelum menerbitkan berita, informasi penting sebaiknya?", "diperiksa melalui sumber yang dapat dipercaya", "Pemeriksaan sumber membantu mencegah informasi keliru tersebar sebagai berita."),
-    b("Judul berita yang baik seharusnya?", "mewakili isi berita secara jelas", "Judul perlu sesuai isi agar pembaca tidak mendapat gambaran yang menyesatkan."),
-  ]),
-  keluarga("coverage-bi9", "bahasa-indonesia", 9, "bi-9-teks-pidato", [
-    b("Bagian pidato yang menyapa hadirin dan membuka pembicaraan disebut?", "pembukaan", "Pembukaan memperkenalkan topik dan membangun kesiapan pendengar."),
-    b("Bagian pidato yang memuat alasan dan uraian utama disebut?", "isi", "Isi pidato mengembangkan gagasan, alasan, dan bukti yang mendukung topik."),
-    b("Ajakan dalam pidato persuasif sebaiknya disertai?", "alasan yang relevan", "Alasan membantu pendengar memahami mengapa ajakan itu patut dipertimbangkan."),
-    b("Mengapa pidato perlu menyesuaikan bahasa dengan pendengarnya?", "agar pesan mudah dipahami dan sesuai situasi", "Pilihan bahasa yang sesuai membantu pesan diterima oleh pendengar yang dituju."),
-    b("Pernyataan yang dapat memperkuat pidato persuasif adalah?", "data yang relevan dan dapat diperiksa", "Data yang relevan memberi dasar yang lebih kuat daripada klaim tanpa bukti."),
-    b("Bagian akhir pidato biasanya berisi?", "simpulan, harapan, atau ajakan penutup", "Penutup merangkum pesan dan mengakhiri pidato dengan jelas."),
-  ]),
-
   // Bahasa Inggris: kosakata dan tata bahasa dasar sesuai tahap belajar.
   keluarga("coverage-en4", "bahasa-inggris", 4, "eng-4-kosakata-dasar", [
     b("What is the English word for ‘merah’?", "red", "‘Red’ is the English color word for merah."),

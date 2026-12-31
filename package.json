@@ -18,6 +18,7 @@
     "generate:other-sourced-bank": "vite-node --config vitest.config.mts scripts/generate-mapel-sumber-lanjutan-migration.ts",
     "generate:math-400-supplement": "vite-node --config vitest.config.mts scripts/generate-math-400-supplement-migration.ts",
     "generate:indonesian-k4-balanced-bank": "vite-node --config vitest.config.mts scripts/generate-indonesian-k4-balanced-migration.ts",
+    "generate:indonesian-k5-k9-bank": "vite-node --config vitest.config.mts scripts/generate-indonesian-k5-k9-migration.ts",
     "audit:question-bank-coverage": "vite-node --config vitest.config.mts scripts/audit-question-bank-coverage.ts"
   },
   "dependencies": {

@@ -262,6 +262,11 @@ const KALIMAT_EFEKTIF: readonly Butir[] = [
     jawab: "Aku belajar tekun agar lulus ujian.",
     alasan:
       "'Agar' dan 'supaya' bermakna sama, sehingga memakai keduanya sekaligus adalah pemborosan. Cukup salah satu.",
+    pengecoh: [
+      "Aku belajar tekun agar supaya lulus ujian.",
+      "Aku belajar agar supaya dengan tekun lulus ujian.",
+      "Aku belajar tekun demi agar lulus ujian.",
+    ],
   },
   {
     tanya:
@@ -269,6 +274,11 @@ const KALIMAT_EFEKTIF: readonly Butir[] = [
     jawab: "Mereka tolong-menolong di sekolah.",
     alasan:
       "'Saling' sudah terkandung dalam kata 'tolong-menolong', sehingga menambahkan 'saling' membuat maknanya berulang.",
+    pengecoh: [
+      "Mereka saling tolong-menolong di sekolah.",
+      "Mereka saling tolong dan saling menolong di sekolah.",
+      "Mereka saling tolong-menolong satu sama lain di sekolah.",
+    ],
   },
   {
     tanya:
@@ -276,6 +286,11 @@ const KALIMAT_EFEKTIF: readonly Butir[] = [
     jawab: "Ia naik ke lantai dua.",
     alasan:
       "'Naik' sudah berarti menuju tempat yang lebih tinggi, sehingga menambahkan 'ke atas' mengulang makna yang sama.",
+    pengecoh: [
+      "Ia naik ke atas lantai dua.",
+      "Ia naik ke atas menuju lantai dua.",
+      "Ia naik naik ke lantai dua.",
+    ],
   },
   {
     tanya:
@@ -283,6 +298,11 @@ const KALIMAT_EFEKTIF: readonly Butir[] = [
     jawab: "Kami turun melalui tangga.",
     alasan:
       "'Turun' sudah berarti menuju tempat yang lebih rendah, sehingga 'ke bawah' hanya mengulang maknanya.",
+    pengecoh: [
+      "Kami turun ke bawah melalui tangga.",
+      "Kami turun ke bawah menuruni tangga.",
+      "Kami turun turun melalui tangga.",
+    ],
   },
   {
     tanya:
@@ -290,6 +310,11 @@ const KALIMAT_EFEKTIF: readonly Butir[] = [
     jawab: "Pemandangan di sana indah sekali.",
     alasan:
       "'Sangat' dan 'sekali' sama-sama menyatakan tingkat paling tinggi, sehingga memakai keduanya sekaligus berlebihan.",
+    pengecoh: [
+      "Pemandangan di sana sangat indah sekali.",
+      "Pemandangan di sana amat sangat indah sekali.",
+      "Pemandangan di sana sangat sekali indah.",
+    ],
   },
   {
     tanya:
@@ -297,6 +322,11 @@ const KALIMAT_EFEKTIF: readonly Butir[] = [
     jawab: "Para siswa berkumpul di lapangan.",
     alasan:
       "'Para' sudah berarti jamak (banyak), sehingga menambahkan 'semua' membuat maknanya berulang.",
+    pengecoh: [
+      "Para semua siswa berkumpul di lapangan.",
+      "Para siswa-siswa berkumpul di lapangan.",
+      "Para semua siswa-siswa berkumpul di lapangan.",
+    ],
   },
   {
     tanya:
@@ -304,6 +334,11 @@ const KALIMAT_EFEKTIF: readonly Butir[] = [
     jawab: "Mobil itu mundur perlahan.",
     alasan:
       "'Mundur' sudah berarti bergerak ke belakang, sehingga 'ke belakang' mengulang maknanya.",
+    pengecoh: [
+      "Mobil itu mundur ke belakang perlahan.",
+      "Mobil itu mundur kembali ke belakang perlahan.",
+      "Mobil itu bergerak mundur ke belakang.",
+    ],
   },
   {
     tanya:
@@ -311,6 +346,11 @@ const KALIMAT_EFEKTIF: readonly Butir[] = [
     jawab: "Rumah tempat aku lahir sudah dijual.",
     alasan:
       "Pemakaian 'di mana' sebagai penghubung adalah pengaruh bahasa asing dan membuat kalimat berbelit. Kata 'tempat' lebih ringkas dan lebih Indonesiawi.",
+    pengecoh: [
+      "Rumah di mana aku lahir sudah dijual.",
+      "Rumah yang di mana aku dilahirkan sudah dijual.",
+      "Rumah tempat di mana aku lahir sudah dijual.",
+    ],
   },
   {
     tanya:
@@ -318,6 +358,11 @@ const KALIMAT_EFEKTIF: readonly Butir[] = [
     jawab: "Membaca merupakan kebiasaan yang baik.",
     alasan:
       "'Adalah' dan 'merupakan' bermakna sama. Memakai keduanya sekaligus adalah pemborosan.",
+    pengecoh: [
+      "Membaca adalah merupakan kebiasaan yang baik.",
+      "Membaca merupakan adalah kebiasaan yang baik.",
+      "Membaca adalah merupakan sebuah kebiasaan yang baik.",
+    ],
   },
   {
     tanya:
@@ -325,6 +370,11 @@ const KALIMAT_EFEKTIF: readonly Butir[] = [
     jawab: "Banjir disebabkan oleh sampah yang menumpuk.",
     alasan:
       "'Disebabkan' dan 'karena' bermakna sama. Memakai keduanya sekaligus mengulang makna.",
+    pengecoh: [
+      "Banjir disebabkan karena sampah yang menumpuk.",
+      "Banjir disebabkan oleh karena sampah yang menumpuk.",
+      "Banjir disebabkan karena oleh sampah yang menumpuk.",
+    ],
   },
   {
     tanya:
@@ -332,6 +382,11 @@ const KALIMAT_EFEKTIF: readonly Butir[] = [
     jawab: "Anak-anak bermain di halaman.",
     alasan:
       "Pengulangan kata yang tidak perlu membuat kalimat panjang tanpa menambah makna. Bentuk jamak sudah cukup dinyatakan sekali.",
+    pengecoh: [
+      "Para anak-anak bermain di halaman.",
+      "Anak-anak semua bermain bersama-sama di halaman.",
+      "Semua anak-anak bermain bersama di halaman.",
+    ],
   },
   {
     tanya:
@@ -339,6 +394,11 @@ const KALIMAT_EFEKTIF: readonly Butir[] = [
     jawab: "Aku hanya membawa dua buku.",
     alasan:
       "'Hanya' dan 'saja' sama-sama membatasi, sehingga memakai keduanya sekaligus berlebihan.",
+    pengecoh: [
+      "Aku hanya membawa dua buku saja.",
+      "Aku cuma hanya membawa dua buku.",
+      "Aku hanya membawa dua buku saja untuk dibawa.",
+    ],
   },
   {
     tanya:
@@ -346,6 +406,11 @@ const KALIMAT_EFEKTIF: readonly Butir[] = [
     jawab: "Ia berlatih keras demi meraih juara.",
     alasan:
       "'Demi' dan 'untuk' bermakna sama. Cukup salah satu.",
+    pengecoh: [
+      "Ia berlatih keras demi untuk meraih juara.",
+      "Ia berlatih keras untuk demi meraih juara.",
+      "Ia berlatih demi untuk bisa meraih juara.",
+    ],
   },
   {
     tanya:
@@ -353,6 +418,11 @@ const KALIMAT_EFEKTIF: readonly Butir[] = [
     jawab: "Ia membaca ulang catatannya.",
     alasan:
       "Kata 'ulang' sudah menyatakan pengulangan, sehingga menambahkan 'kembali' mengulang maknanya.",
+    pengecoh: [
+      "Ia membaca ulang kembali catatannya.",
+      "Ia membaca berulang-ulang kembali catatannya.",
+      "Ia membaca kembali ulang catatannya.",
+    ],
   },
 ];
 
