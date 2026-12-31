@@ -111,7 +111,7 @@ Rujukan per butir lainnya dicatat di `editorialReview.sourceReference`. Sumber d
 - Commit implementasi: `c7c432b` (`Improve expedition question progression across all stops`), sudah dipush ke `origin/main`.
 - Deployment produksi Vercel: Ready pada `https://misinusantara.vercel.app`.
 - Migration `20261231190000_expedition_grade_progression_all_stops.sql` diterapkan ke Supabase produksi setelah deployment.
-- Verifikasi `supabase migration list --remote` menunjukkan migration lokal dan remote sama-sama tercatat sampai `20261231210000`.
+- Verifikasi `supabase migration list --remote` menunjukkan migration lokal dan remote sama-sama tercatat sampai `20261231220000`.
 
 ## Tambahan Sabang dan Banda Aceh
 
@@ -132,5 +132,8 @@ Pembahasan sekarang tetap menjelaskan fakta inti dari butir. Tujuan belajar tiap
 
 Migration `20261231220000_expedition_clear_prompts_and_objectives.sql` memperbarui 240 prompt kelas 8-9 dan enam deskripsi tujuan belajar tanpa menyentuh opsi atau kunci. Quality gates: 504 tes lulus, lint lulus, typecheck lulus, dan build lulus.
 
-- Commit perbaikan dan laporan: menunggu rollout di turn ini.
+- Commit perbaikan: `dd3521f` (`Clarify expedition questions and grading feedback`), sudah dipush ke `origin/main`.
+- Deployment production Vercel berstatus Ready pada `https://misinusantara.vercel.app`.
+- Migration `20261231220000_expedition_clear_prompts_and_objectives.sql` diterapkan setelah deploy; blok migration memastikan 240 prompt dan enam tujuan belajar diperbarui.
+- Verifikasi migration menunjukkan lokal dan remote sama-sama tercatat sampai `20261231220000`.
 - Source reference tampil sebagai tautan. Status editorial tetap `pending_review` sampai review faktual dilakukan.
