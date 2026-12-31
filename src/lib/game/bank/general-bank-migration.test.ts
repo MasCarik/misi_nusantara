@@ -28,6 +28,10 @@ const MATH_400_SUPPLEMENT_MIGRATION = readFileSync(
   join(process.cwd(), "supabase/migrations/20270101000300_add_math_400_supplement.sql"),
   "utf8"
 );
+const INDONESIAN_K4_ANTONIM_MIGRATION = readFileSync(
+  join(process.cwd(), "supabase/migrations/20270101000400_add_indonesian_k4_antonim_questions.sql"),
+  "utf8"
+);
 const GENERAL_QUESTIONS = BANK_ENTRIES.filter(
   ({ question }) => !question.contextRef?.startsWith("expedition-")
 );
@@ -74,6 +78,8 @@ describe("seed bank umum untuk sesi akun", () => {
       await db.exec(OTHER_SOURCED_MIGRATION);
       await db.exec(MATH_400_SUPPLEMENT_MIGRATION);
       await db.exec(MATH_400_SUPPLEMENT_MIGRATION);
+      await db.exec(INDONESIAN_K4_ANTONIM_MIGRATION);
+      await db.exec(INDONESIAN_K4_ANTONIM_MIGRATION);
 
       const counts = await db.query<{ questions: number; keys: number; objectives: number }>(`
         select
@@ -152,6 +158,28 @@ describe("seed bank umum untuk sesi akun", () => {
         { grade_level: 7, easy: 3, medium: 69, hard: 43 },
         { grade_level: 8, easy: 3, medium: 69, hard: 43 },
         { grade_level: 9, easy: 0, medium: 66, hard: 43 },
+      ]);
+
+      const indonesianSupplements = await db.query<{ count: number; keyed: number }>(`
+        select count(*)::int as count, count(k.question_id)::int as keyed
+        from public.questions q
+        left join public.question_keys k on k.question_id = q.id
+        where q.id like 'bi4-kosakata-antonim-%'
+      `);
+      expect(indonesianSupplements.rows).toEqual([{ count: 190, keyed: 190 }]);
+
+      const indonesianDifficulty = await db.query<{ difficulty: number; count: number }>(`
+        select difficulty, count(*)::int as count
+        from public.questions
+        where id like 'bi4-kosakata-antonim-%'
+        group by difficulty order by difficulty
+      `);
+      expect(indonesianDifficulty.rows).toEqual([
+        { difficulty: 1, count: 38 },
+        { difficulty: 2, count: 38 },
+        { difficulty: 3, count: 66 },
+        { difficulty: 4, count: 24 },
+        { difficulty: 5, count: 24 },
       ]);
     } finally {
       await db.close();
