@@ -32,11 +32,7 @@ if (maskInfo.width !== terrainInfo.width || maskInfo.height !== terrainInfo.heig
 
 for (let pixel = 0; pixel < terrainInfo.width * terrainInfo.height; pixel += 1) {
   const offset = pixel * 4;
-  const red = terrainPixels[offset];
-  const green = terrainPixels[offset + 1];
-  const blue = terrainPixels[offset + 2];
-  const isSeaColor = blue > green + 12 && blue > red + 35;
-  terrainPixels[offset + 3] = isSeaColor ? 0 : maskPixels[offset + 3];
+  terrainPixels[offset + 3] = maskPixels[offset + 3];
 }
 
 await sharp(terrainPixels, { raw: terrainInfo })

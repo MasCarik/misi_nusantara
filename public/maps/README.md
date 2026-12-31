@@ -4,8 +4,10 @@
 for Indonesia. The project adds the Sabang-to-Merauke route, endpoint labels,
 and presentation styling.
 
-`indonesia-topography.webp` is a crop of Natural Earth II 1:50m shaded relief
-for the map extent 93.3°E–143.8°E and 7.3°N–12.4°S. The crop keeps the live
+`indonesia-topography.webp` is a crop of Natural Earth 1:50m cross-blended
+hypsometric tints with shaded relief for the map extent 93.3°E–143.8°E and
+7.3°N–12.4°S. Elevation colors distinguish lowlands from highlands while the
+shaded relief preserves local terrain texture. The crop keeps the live
 expedition route aligned with the island geography.
 
 `indonesia-topography-islands.webp` uses the same terrain crop with an alpha
@@ -18,4 +20,4 @@ coastline geometry.
 transparent outline layer above the relief image.
 
 Source: https://github.com/nvkelso/natural-earth-vector/tree/master/geojson
-Relief source: https://www.naturalearthdata.com/downloads/50m-raster-data/50m-natural-earth-ii-with-shaded-relief/
+Relief source: https://www.naturalearthdata.com/downloads/50m-raster-data/50m-cross-blend-hypso/
