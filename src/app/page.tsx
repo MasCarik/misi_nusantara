@@ -2,6 +2,7 @@
 import { AppHeader } from "@/components/layout/AppHeader";
 import { SubjectMark } from "@/components/brand/SubjectMark";
 import { MissionActivitySprite } from "@/components/brand/MissionActivitySprite";
+import { CompassMedallion } from "@/components/brand/CompassMedallion";
 import { ExpeditionJourney } from "@/components/expedition/ExpeditionJourney";
 import { getSubjectTagline } from "@/lib/game/subject-taglines";
 import { GuestProgressCard } from "@/components/game/GuestProgressCard";
@@ -9,7 +10,6 @@ import { getPlayableSubjects } from "@/lib/game/subject-options.server";
 import {
   AdventureMapCanvas,
   CoinTokenIcon,
-  ExplorerMedallion,
   HudBadgeIcon,
   ArchipelagoMapBackdrop,
   LevelShieldIcon,
@@ -179,7 +179,7 @@ export default function Home() {
             </div>
 
             <div className="flex min-h-64 items-center justify-center py-3 md:min-h-0 md:py-0">
-              <ExplorerMedallion />
+              <CompassMedallion />
             </div>
           </div>
         </section>
