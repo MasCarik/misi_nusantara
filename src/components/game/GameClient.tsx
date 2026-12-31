@@ -771,23 +771,27 @@ export function GameClient({
             {question.prompt}
           </h2>
 
-          {question.sourceUrl ? (
-            <a
-              href={question.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Buka sumber rujukan soal ${current + 1} di tab baru`}
-              className="mt-4 inline-flex min-h-10 items-center rounded-xl border border-brand-900/10 bg-white/70 px-3.5 py-2 text-sm font-bold text-brand-800 underline decoration-brand-500/40 underline-offset-4 transition hover:border-brand-700/30 hover:bg-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-600/20"
-            >
-              Lihat sumber rujukan ↗
-            </a>
-          ) : null}
+          {question.sourceUrl || question.contextRef ? (
+            <div className="mt-4 flex flex-wrap items-center gap-2.5">
+              {question.sourceUrl ? (
+                <a
+                  href={question.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Buka sumber rujukan soal ${current + 1} di tab baru`}
+                  className="inline-flex min-h-10 items-center rounded-xl border border-brand-400/35 bg-brand-900 px-3.5 py-2 text-sm font-extrabold text-white underline decoration-white/45 underline-offset-4 transition hover:border-brand-300/60 hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/30"
+                >
+                  Lihat sumber rujukan ↗
+                </a>
+              ) : null}
 
-          {question.contextRef ? (
-            <p className="mt-4 inline-flex items-center gap-2 rounded-xl border border-accent-300/25 bg-brand-900 px-3.5 py-2 text-xs font-bold text-white">
-              <IconBatik size={14} />
-              Pos ekspedisi: {formatQuestionContext(question.contextRef)}
-            </p>
+              {question.contextRef ? (
+                <p className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-brand-400/25 bg-brand-900/60 px-3.5 py-2 text-xs font-bold text-white">
+                  <IconBatik size={14} />
+                  Pos ekspedisi: {formatQuestionContext(question.contextRef)}
+                </p>
+              ) : null}
+            </div>
           ) : null}
 
           {question.type === "short_answer" ? (

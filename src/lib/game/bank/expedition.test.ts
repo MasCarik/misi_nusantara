@@ -183,6 +183,18 @@ describe("bank soal ekspedisi", () => {
     }
   });
 
+  it("memastikan kunci soal Kilometer Nol Sabang kelas 4 adalah titik acuan paling barat", () => {
+    const entry = EXPEDITION_BANK_ENTRIES.find(
+      ({ question }) => question.id === "expedition-sabang-g4-3"
+    );
+
+    expect(entry).toBeDefined();
+    const correctOption = entry?.question.options.find(
+      ({ id }) => id === entry.key.correctOptionId
+    );
+    expect(correctOption?.text).toBe("titik acuan paling barat Indonesia");
+  });
+
   it("memisahkan soal pos dari latihan bebas", () => {
     const practice = selectQuestionPool([], { grade: 4, subjectId: "ipas" });
     expect(practice.some((question) => question.contextRef?.startsWith("expedition-"))).toBe(false);
