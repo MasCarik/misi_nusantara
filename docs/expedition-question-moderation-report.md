@@ -109,7 +109,7 @@ Rujukan per butir lainnya dicatat di `editorialReview.sourceReference`. Sumber d
 - Commit implementasi: `c7c432b` (`Improve expedition question progression across all stops`), sudah dipush ke `origin/main`.
 - Deployment produksi Vercel: Ready pada `https://misinusantara.vercel.app`.
 - Migration `20261231190000_expedition_grade_progression_all_stops.sql` diterapkan ke Supabase produksi setelah deployment.
-- Verifikasi `supabase migration list --remote` menunjukkan migration lokal dan remote sama-sama tercatat sampai `20261231190000`.
+- Verifikasi `supabase migration list --remote` menunjukkan migration lokal dan remote sama-sama tercatat sampai `20261231210000`.
 
 ## Tambahan Sabang dan Banda Aceh
 
@@ -126,4 +126,9 @@ Quality gates setelah tambahan: 497 tes lulus, lint lulus, typecheck lulus, dan 
 
 Audit implementasi menemukan bahwa 22 pos lain membungkus soal kelas 8-9 dengan skenario audit, tetapi tautan rujukan tidak tersedia pada layar bermain. Kini semua 720 soal ekspedisi membawa tautan HTTPS dari registry sumber editorial ke layar permainan. Pada 220 soal kelas 8-9 di 22 pos, rumusan audit dan uji klaim dibersihkan agar siswa dapat membuka rujukan lalu membandingkan catatan dengan sumber. ID soal, pilihan, dan kunci tetap.
 
-Quality gates setelah tambahan: 502 tes lulus, lint lulus, typecheck lulus, dan build lulus. Migration `20261231210000_expedition_source_review_prompts.sql` mengubah 220 prompt database; menunggu deploy sebelum penerapan.
+Quality gates setelah tambahan: 502 tes lulus, lint lulus, typecheck lulus, dan build lulus.
+
+- Commit tambahan: `361b45f` (`Expose expedition references and strengthen source checks`), sudah dipush ke `origin/main`.
+- Deployment production Vercel berstatus Ready pada `https://misinusantara.vercel.app`.
+- Migration `20261231210000_expedition_source_review_prompts.sql` diterapkan ke Supabase production setelah deployment; blok migration memastikan tepat 220 soal terbarui.
+- Verifikasi migration menunjukkan lokal dan remote sama-sama tercatat sampai `20261231210000`.
