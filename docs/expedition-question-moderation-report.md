@@ -93,4 +93,10 @@ Sebagian butir berisi praktik keselamatan atau pelestarian yang bersifat rekomen
 - `src/lib/game/bank/expedition.server.ts`: koreksi isi, tautan rujukan seluruh pos, dan validasi bahwa tiap butir umum memiliki sumber editorial.
 - `supabase/migrations/20261231180000_expedition_bank_moderation_corrections.sql`: satu migration koreksi untuk 30 record soal aktif.
 
-Migration ini belum mengubah data remote sampai perubahan aplikasi dipush dan deployment selesai.
+## Rilis dan database
+
+- Commit kode moderasi: `9ffc48a`.
+- Push ke `main`: berhasil.
+- Deployment produksi Vercel: **Ready**, `https://misinusantara.vercel.app`.
+- Migration `20261231180000_expedition_bank_moderation_corrections.sql`: berhasil diterapkan ke project Supabase produksi setelah deployment siap.
+- Pemeriksaan daftar migration sesudahnya menunjukkan migration lokal dan remote sama.
