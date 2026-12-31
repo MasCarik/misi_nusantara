@@ -495,6 +495,9 @@ export function GameClient({
                       <span className="mt-0.5 block text-xs font-bold text-white">
                         {stage.title}
                       </span>
+                      <span className="mt-1 block text-[11px] leading-5 text-white/70">
+                        {stage.purpose}
+                      </span>
                     </li>
                   ))}
                 </ol>

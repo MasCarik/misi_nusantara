@@ -10,13 +10,13 @@
 - `src/lib/missions/definition.ts` memberikan kontrak mission dengan jenjang/jalur usia, domain, topik, objective, outcome, prasyarat, tahap, aktivitas, kriteria asesmen, completion condition, dan reward terpisah.
 - Validator menolak objective/outcome kosong, aktivitas yang belum tersedia, adaptasi jenjang salah, kriteria rubrik tanpa reviewer, referensi tahap/completion yang putus, dan reward negatif.
 - `src/lib/missions/expedition.ts` menyusun definisi untuk 24 pos pada kelas 4–9. Kelas 4–6 memakai jalur SD/MI dan IPAS; kelas 7–9 memakai jalur SMP/MTs dan IPS. Setiap definisi menghubungkan sesi lima soal server-scored dengan objective pos yang sudah ada.
-- Setup pos menampilkan fokus, outcome, dan tiga tahap ringkas: Temukan, Jelajahi, Refleksikan. Refleksi adalah prompt pribadi yang tidak dikumpulkan, disimpan, atau dinilai.
+- Setup pos menampilkan fokus, outcome, dan tiga tahap ringkas: Temukan, Jelajahi, Refleksikan. Cara berpikir dan prompt refleksi berubah per kelas 4–9 di seluruh 24 pos: dari mengenali fakta, membandingkan petunjuk, dan menghubungkan wilayah dengan kehidupan hingga menguji kesimpulan memakai bukti yang tersedia di soal. Prompt tampil sebelum bermain dan setelah sesi penuh; refleksi tidak dikumpulkan, disimpan, atau dinilai.
 - Hasil sesi memakai `sessionCompleted` eksplisit. Hanya sesi penuh yang mengirim sinyal penyelesaian dan menawarkan pos berikutnya; sesi parsial meminta pemain mengulang pos.
 - Tes memvalidasi semua kombinasi 24 pos × enam kelas dan hubungan prasyarat dalam definisi.
 
 ## Batas pilot
 
-Definisi pilot dan tahap ringkas sudah terlihat di alur ekspedisi. RPC start dan completion yang ada menegakkan urutan pos melalui tabel progress, tetapi belum membaca `MissionDefinition` sebagai sumber aturan tunggal. Lima butir Sabang kini memiliki prompt progresif kelas 4–9 dengan sumber tercatat; pos lain belum memiliki provenance formal. Refleksi tidak disimpan. Aktivitas scavenger hunt, investigasi, logic/pattern puzzle, simulasi, dan creative project tetap `planned` dan tidak boleh dipilih UI.
+Definisi pilot dan tahap ringkas sudah terlihat di alur ekspedisi, dengan scaffolding cara berpikir yang berubah di tiap kelas. RPC start dan completion tetap menegakkan urutan pos melalui tabel progress, tetapi belum membaca MissionDefinition sebagai sumber aturan tunggal. Lima butir Sabang memiliki prompt soal progresif kelas 4–9 dengan sumber tercatat; pos lain belum memiliki provenance formal. Prompt refleksi tidak disimpan. Aktivitas scavenger hunt, investigasi, logic/pattern puzzle, simulasi, dan creative project tetap planned.
 
 Empat mode yang berjalan adalah format sesi soal. Mereka belum otomatis memiliki objective tunggal atau outcome penerapan yang sah untuk semua kemungkinan soal. Karena itu registry memetakan runtime yang benar-benar ada, tetapi tidak membuat klaim pedagogis palsu bahwa setiap mode sudah merupakan misi lengkap.
 

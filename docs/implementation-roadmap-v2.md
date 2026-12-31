@@ -31,7 +31,7 @@ Dokumen menetapkan identitas education-first adventure, jalur SD/MI dan SMP/MTs,
 - Activity registry memetakan empat mode lama ke `question_session` dan menolak mode yang belum tersedia.
 - Mission definitions divalidasi dan pilot mencakup 24 pos × kelas 4–9.
 - Setup menampilkan tujuan dan tahap ringkas Temukan/Jelajahi/Refleksikan. Sesi parsial tidak memajukan pos; sesi penuh memakai flow completion yang ada.
-- Scaffolding SD/SMP masih tipis; misi belum menjadi sumber aturan tunggal untuk peta/progres. Review konten belum tercatat.
+- Scaffolding cara berpikir untuk seluruh 24 pos kini meningkat per kelas 4–9 dan tampil sebelum bermain serta pada refleksi opsional. MissionDefinition belum menjadi sumber aturan tunggal untuk peta/progres. Review konten pos di luar Sabang dan Banda Aceh belum tercatat.
 - Scavenger hunt, investigasi, logic/pattern puzzle, simulasi, proyek, dan bentuk asesmen lain tetap planned.
 
 ## Fase 4 — Character and habit integration

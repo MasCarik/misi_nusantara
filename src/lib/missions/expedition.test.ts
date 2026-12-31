@@ -15,8 +15,35 @@ describe("misi ekspedisi pilot", () => {
         expect(mission.completion.requiredActivityIds).toEqual([
           `question-session-${stop.id}`,
         ]);
+        expect(mission.stages.find((stage) => stage.id === "discover")?.purpose)
+          .toBeTruthy();
+        expect(mission.stages.find((stage) => stage.id === "reflect")?.purpose)
+          .toBeTruthy();
       }
     }
+  });
+
+  it("menaikkan tuntutan berpikir secara bertahap di setiap jenjang", () => {
+    const stop = EXPEDITION_STOPS[0]!;
+    const missions = Array.from({ length: 6 }, (_, index) =>
+      createExpeditionMission(stop, index + 4)
+    );
+    const discoveryPrompts = missions.map(
+      (mission) => mission.stages.find((stage) => stage.id === "discover")!.purpose
+    );
+    const reflectionPrompts = missions.map(
+      (mission) => mission.stages.find((stage) => stage.id === "reflect")!.purpose
+    );
+
+    expect(discoveryPrompts).toEqual([
+      "Kenali satu fakta penting dari soal sebelum memilih jawaban.",
+      "Bandingkan dua petunjuk sederhana di soal untuk menemukan jawaban.",
+      "Hubungkan petunjuk tentang tempat dengan kehidupan sehari-hari masyarakat.",
+      "Jelaskan hubungan kondisi wilayah dengan kehidupan masyarakat berdasarkan soal.",
+      "Bandingkan beberapa informasi di soal, lalu pilih yang paling mendukung jawaban.",
+      "Uji kesimpulan dengan bukti dalam soal; bedakan fakta dari dugaan.",
+    ]);
+    expect(new Set(reflectionPrompts).size).toBe(6);
   });
 
   it("menautkan prasyarat ke pos sebelumnya tanpa mengunci pos pertama", () => {

@@ -2,6 +2,33 @@ import { objectivePhrase } from "@/lib/game/objectives";
 import { EXPEDITION_STOPS, type ExpeditionStop } from "@/lib/expedition/itinerary";
 import { pathwayForGrade, type MissionDefinition } from "./definition";
 
+const GRADE_SCAFFOLDING = {
+  4: {
+    discover: "Kenali satu fakta penting dari soal sebelum memilih jawaban.",
+    reflect: "Sebutkan satu fakta baru yang kamu ingat dari soal.",
+  },
+  5: {
+    discover: "Bandingkan dua petunjuk sederhana di soal untuk menemukan jawaban.",
+    reflect: "Petunjuk mana yang paling membantu? Apa bedanya dengan petunjuk lain?",
+  },
+  6: {
+    discover: "Hubungkan petunjuk tentang tempat dengan kehidupan sehari-hari masyarakat.",
+    reflect: "Bagaimana satu kondisi tempat berhubungan dengan kegiatan masyarakat?",
+  },
+  7: {
+    discover: "Jelaskan hubungan kondisi wilayah dengan kehidupan masyarakat berdasarkan soal.",
+    reflect: "Jelaskan satu hubungan antara tempat, sejarah, atau kehidupan yang kamu pelajari.",
+  },
+  8: {
+    discover: "Bandingkan beberapa informasi di soal, lalu pilih yang paling mendukung jawaban.",
+    reflect: "Informasi mana yang paling kuat mendukung jawabanmu? Jelaskan alasannya.",
+  },
+  9: {
+    discover: "Uji kesimpulan dengan bukti dalam soal; bedakan fakta dari dugaan.",
+    reflect: "Kesimpulan apa yang didukung bukti dalam soal, dan informasi apa yang masih kurang?",
+  },
+} as const;
+
 /** Build the honest pilot definition for one existing five-question expedition stop. */
 export function createExpeditionMission(
   stop: ExpeditionStop,
@@ -35,7 +62,7 @@ export function createExpeditionMission(
       {
         id: "discover",
         title: "Temukan",
-        purpose: stop.focus,
+        purpose: GRADE_SCAFFOLDING[grade as keyof typeof GRADE_SCAFFOLDING].discover,
         activityIds: [],
       },
       {
@@ -47,7 +74,7 @@ export function createExpeditionMission(
       {
         id: "reflect",
         title: "Refleksikan",
-        purpose: "Ingat satu hal baru yang kamu pelajari dan satu hal yang ingin kamu cari tahu lagi.",
+        purpose: GRADE_SCAFFOLDING[grade as keyof typeof GRADE_SCAFFOLDING].reflect,
         activityIds: [],
       },
     ],
