@@ -20,7 +20,7 @@ Rujukan dipakai untuk memeriksa ruang lingkup kompetensi dan konsep. Soal, skena
 - Setiap soal memiliki satu kunci, empat pilihan unik, petunjuk, dan pembahasan konseptual.
 - Soal memakai situasi pengamatan dan keputusan sederhana selain mengingat istilah, termasuk variabel percobaan, interpretasi hasil, dan perhitungan langsung.
 - Kelas 7 berfokus pada suhu dan kalor; kelas 8 pada fotosintesis; kelas 9 pada rangkaian listrik. Ketiganya mengikuti objective IPA yang tersedia pada bank.
-- Catatan sumber dicatat pada metadata editorial dengan status `pending_review`. Pencatatan sumber tidak diklaim sebagai pengesahan reviewer manusia.
+- Seluruh 60 soal baru telah melalui pemeriksaan editorial di sesi ini dan berstatus `editor_checked`. Status tersebut mencatat pemeriksaan editor tanpa mengarang identitas atau pengesahan reviewer manusia.
 - Migration lokal diuji dua kali pada PostgreSQL embedded PGlite untuk memastikan insert soal dan kunci idempoten serta 20 soal per kelas memiliki kunci.
 
 ## Stok setelah ekspansi
@@ -42,6 +42,12 @@ Total bank: 4.545 soal, termasuk soal ekspedisi yang dihitung pada mapel terkait
 
 Test bank sekarang menjaga agar tidak ada mapel aktif yang turun di bawah ambang agregat 120.
 
+## Hasil penyuntingan lanjutan
+
+- Soal perbandingan kalor jenis diperjelas agar membandingkan dua cairan berbeda; versi sebelumnya menyebut dua sampel air tetapi menarik kesimpulan bahwa kalor jenisnya berbeda.
+- Desain percobaan fotosintesis diperjelas dengan faktor yang dikendalikan. Pengamatan gelembung tidak lagi menyebut gas sebagai oksigen sebelum identifikasi.
+- Status `editor_checked` menandai soal yang sudah diperiksa untuk kejelasan konteks, satu jawaban terbaik, kesesuaian objective, dan alasan jawaban.
+
 ## Batas verifikasi
 
-Pemeriksaan struktur dan kunci otomatis lulus, dan isi baru telah diperiksa terhadap rujukan yang disebutkan. Status editorial tetap pending; tes otomatis tidak membuktikan mutu pedagogis atau menggantikan uji pemahaman siswa.
+Pemeriksaan editor dan tes struktur/kunci lulus. Tes otomatis tidak menggantikan uji pemahaman siswa; status `editor_checked` juga tidak mengaku sebagai attestation reviewer manusia.

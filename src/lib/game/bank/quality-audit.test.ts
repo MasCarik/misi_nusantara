@@ -18,7 +18,8 @@ describe("quality gate seluruh bank aktif", () => {
     expect(coverage.expertReviewed).toBe(0);
     expect(coverage.pendingProvenance).toBe(coverage.total - 780);
     expect(coverage.pendingExpertReview).toBe(coverage.total);
-    expect(coverage.pendingReview).toBe(coverage.total);
+    expect(coverage.editorChecked).toBe(60);
+    expect(coverage.pendingReview).toBe(coverage.total - 60);
     expect(coverage.approved).toBe(0);
     expect(auditEditorialReviews(BANK_ENTRIES)).toHaveLength(
       BANK_ENTRIES.filter(({ question }) => !question.editorialReview).length
@@ -35,6 +36,28 @@ describe("quality gate seluruh bank aktif", () => {
       .map((subject) => ({ name: subject.name, count: counts.get(subject.id) ?? 0 }))
       .filter(({ count }) => count < 120);
     expect(belowMinimum).toEqual([]);
+  });
+
+  it("mencatat pemeriksaan editor IPA tanpa mengatasnamakan reviewer manusia", () => {
+    const sourceQuestions = BANK_ENTRIES.filter(({ question }) => question.id.startsWith("ipa-sumber-"));
+    expect(sourceQuestions).toHaveLength(60);
+    expect(sourceQuestions.every(({ question }) =>
+      question.editorialReview?.status === "editor_checked" &&
+      question.editorialReview.editorCheckedAt === "2026-12-31" &&
+      question.editorialReview.reviewerId === undefined &&
+      question.editorialReview.reviewedAt === undefined
+    )).toBe(true);
+
+    const heatCapacityQuestion = sourceQuestions.find(({ question }) =>
+      question.prompt.includes("Dua cairan berbeda bermassa sama")
+    );
+    expect(heatCapacityQuestion?.question.explanation).toContain("kalor jenis lebih kecil");
+    expect(heatCapacityQuestion?.key.correctOptionId).toBeTruthy();
+
+    const gasObservation = sourceQuestions.find(({ question }) =>
+      question.prompt.startsWith("Dua tanaman air sejenis")
+    );
+    expect(gasObservation?.question.prompt.toLowerCase()).not.toContain("gelembung oksigen");
   });
 
   it("menolak status disetujui tanpa sumber, reviewer, dan tanggal sah", () => {
@@ -55,6 +78,13 @@ describe("quality gate seluruh bank aktif", () => {
       status: "approved", sourceReference: "Buku geografi edisi 2025, halaman 12",
       reviewerId: "reviewer-edu-01", reviewedAt: "2026-12-30T09:00:00Z",
     })])).toEqual([]);
+    expect(auditEditorialReviews([entry({
+      status: "editor_checked", sourceReference: "https://example.org/rujukan",
+      editorCheckedAt: "2026-12-31",
+    })])).toEqual([]);
+    expect(auditEditorialReviews([entry({ status: "editor_checked" })]).map((issue) => issue.code)).toEqual([
+      "editor_checked_missing_source", "editor_check_invalid_date",
+    ]);
   });
 
   it("menemukan kunci salah, pilihan ganda duplikat, dan penjelasan kosong", () => {

@@ -16,6 +16,10 @@ const IPA_SOURCE_MIGRATION = readFileSync(
   join(process.cwd(), "supabase/migrations/20261231235900_add_sourced_ipa_bank.sql"),
   "utf8"
 );
+const IPA_EDITORIAL_MIGRATION = readFileSync(
+  join(process.cwd(), "supabase/migrations/20270101000100_editorial_ipa_content_corrections.sql"),
+  "utf8"
+);
 const GENERAL_QUESTIONS = BANK_ENTRIES.filter(
   ({ question }) => !question.contextRef?.startsWith("expedition-")
 );
@@ -56,6 +60,8 @@ describe("seed bank umum untuk sesi akun", () => {
       await db.exec(COVERAGE_MIGRATION);
       await db.exec(IPA_SOURCE_MIGRATION);
       await db.exec(IPA_SOURCE_MIGRATION);
+      await db.exec(IPA_EDITORIAL_MIGRATION);
+      await db.exec(IPA_EDITORIAL_MIGRATION);
 
       const counts = await db.query<{ questions: number; keys: number; objectives: number }>(`
         select

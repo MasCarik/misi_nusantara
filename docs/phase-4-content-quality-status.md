@@ -8,11 +8,11 @@
 
 ## Kontrak review editorial
 
-`BankQuestion.editorialReview` kini menyediakan status `pending_review`, `needs_revision`, atau `approved`, serta kolom sumber, reviewer, tanggal, dan catatan. Metadata kosong tetap berarti belum ditinjau; tidak ada reviewer atau sumber yang diisi otomatis.
+`BankQuestion.editorialReview` menyediakan status `pending_review`, `editor_checked`, `needs_revision`, atau `approved`. `editor_checked` mencatat tanggal dan sumber pemeriksaan editor tanpa mengisi attestation reviewer manusia. `approved` dan `needs_revision` tetap memerlukan sumber, reviewer, dan tanggal review.
 
-`auditEditorialReviews()` menolak status review selesai tanpa referensi sumber, identitas reviewer, dan tanggal valid. `getContentReviewCoverage()` melaporkan jumlah approved, needs revision, pending, provenance, serta attestation yang tidak lengkap. Audit tersebut memeriksa kelengkapan catatan, bukan kredibilitas reviewer atau kebenaran sumber.
+`auditEditorialReviews()` memastikan pemeriksaan editor punya sumber dan tanggal, dan menolak status review manusia selesai tanpa sumber, identitas reviewer, dan tanggal valid. `getContentReviewCoverage()` melaporkan jumlah editor checked, approved, needs revision, pending, provenance, serta attestation yang tidak lengkap. Audit tersebut memeriksa kelengkapan catatan, bukan kredibilitas reviewer atau kebenaran sumber.
 
-Hasil saat ini: 60 dari seluruh soal aktif memiliki URL sumber yang dicatat; soal di pos lain masih tanpa provenance. Telaah Sabang tercatat di `phase-4-sabang-pedagogical-review.md`, dan telaah Banda Aceh di `phase-4-banda-aceh-pedagogical-review.md`. Status editorial terstruktur tetap tidak mengarang reviewer atau tanggal attestasi.
+Hasil saat ini: 780 dari 4.545 soal aktif memiliki URL sumber yang dicatat: 720 butir ekspedisi dan 60 butir IPA tambahan. Sebagian besar soal umum lain masih belum memiliki provenance. Telaah Sabang tercatat di `phase-4-sabang-pedagogical-review.md`, dan telaah Banda Aceh di `phase-4-banda-aceh-pedagogical-review.md`. Status editorial tidak mengarang reviewer manusia atau tanggal attestasinya.
 
 ## Gate lanjutan sebelum rilis sekolah
 

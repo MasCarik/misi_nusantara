@@ -4,7 +4,7 @@ import { BANK_ENTRIES } from "../src/lib/game/bank/catalog.server";
 
 const outputPath = resolve(
   process.cwd(),
-  "supabase/migrations/20261231235900_add_sourced_ipa_bank.sql"
+  "supabase/migrations/20270101000100_editorial_ipa_content_corrections.sql"
 );
 const entries = BANK_ENTRIES.filter(({ question }) => question.id.startsWith("ipa-sumber-"));
 

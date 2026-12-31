@@ -74,6 +74,7 @@ export interface ContentReviewCoverage {
   readonly provenanceRecorded: number;
   readonly expertReviewed: number;
   readonly pendingProvenance: number;
+  readonly editorChecked: number;
   readonly pendingExpertReview: number;
   readonly approved: number;
   readonly needsRevision: number;
@@ -85,6 +86,8 @@ export interface EditorialReviewIssue {
   readonly questionId: string;
   readonly code:
     | "missing_review_record"
+    | "editor_checked_missing_source"
+    | "editor_check_invalid_date"
     | "approved_missing_source"
     | "review_missing_reviewer"
     | "review_invalid_date";
@@ -99,7 +102,7 @@ function hasReviewAttestation(review: EditorialReviewRecord | undefined): boolea
   );
 }
 
-/** Human-review governance checks; these do not claim that a review is correct. */
+/** Editorial governance checks; these validate records without claiming a review is correct. */
 export function auditEditorialReviews(entries: readonly BankEntry[]): EditorialReviewIssue[] {
   const issues: EditorialReviewIssue[] = [];
   for (const { question } of entries) {
@@ -108,6 +111,15 @@ export function auditEditorialReviews(entries: readonly BankEntry[]): EditorialR
       issues.push({ questionId: question.id, code, detail });
     if (!review) {
       report("missing_review_record", "Status review editorial belum dicatat.");
+      continue;
+    }
+    if (review.status === "editor_checked") {
+      if (!review.sourceReference?.trim()) {
+        report("editor_checked_missing_source", "Pemeriksaan editor harus mencantumkan sumber rujukan.");
+      }
+      if (!review.editorCheckedAt || !Number.isFinite(Date.parse(review.editorCheckedAt))) {
+        report("editor_check_invalid_date", "Tanggal pemeriksaan editor harus berupa tanggal yang valid.");
+      }
       continue;
     }
     if (review.status === "approved" || review.status === "needs_revision") {
@@ -134,6 +146,7 @@ export function getContentReviewCoverage(
     return Boolean(entry.question.editorialReview?.sourceReference?.trim());
   }).length;
   const approved = entries.filter((entry) => entry.question.editorialReview?.status === "approved").length;
+  const editorChecked = entries.filter((entry) => entry.question.editorialReview?.status === "editor_checked").length;
   const needsRevision = entries.filter((entry) => entry.question.editorialReview?.status === "needs_revision").length;
   const pendingReview = entries.filter((entry) =>
     !entry.question.editorialReview || entry.question.editorialReview.status === "pending_review"
@@ -146,6 +159,7 @@ export function getContentReviewCoverage(
     provenanceRecorded,
     expertReviewed: reviewed,
     pendingProvenance: entries.length - provenanceRecorded,
+    editorChecked,
     pendingExpertReview: entries.length - reviewed,
     approved,
     needsRevision,

@@ -71,16 +71,18 @@ export interface BankQuestion {
    */
   readonly hint: string;
 
-  /** Editorial provenance is optional until a real human review is recorded. */
+  /** Editorial status and source record; editor checks are distinct from human approval. */
   readonly editorialReview?: EditorialReviewRecord;
 }
 
-export type EditorialReviewStatus = "pending_review" | "needs_revision" | "approved";
+export type EditorialReviewStatus = "pending_review" | "editor_checked" | "needs_revision" | "approved";
 
-/** Never fill reviewer/date/source automatically: these fields are attestations. */
+/** Human reviewer fields are attestations; editorCheckedAt records a separate editorial pass. */
 export interface EditorialReviewRecord {
   readonly status: EditorialReviewStatus;
   readonly sourceReference?: string;
+  /** Date of an explicitly recorded editorial pass; this is not a human attestation. */
+  readonly editorCheckedAt?: string;
   readonly reviewerId?: string;
   readonly reviewedAt?: string;
   readonly notes?: string;
