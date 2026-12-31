@@ -12,16 +12,20 @@
 
 import { assembleBank } from "./assemble";
 import { BAHASA_INGGRIS_FAMILIES } from "./families/bahasa-inggris";
+import { SESSION_COVERAGE_FAMILIES } from "./families/session-coverage";
 import type { BankQuestion, BankEntry } from "./types";
 import type { Question } from "@/lib/game/types";
 
 /** Seluruh keluarga soal Bahasa Inggris. */
-export const BAHASA_INGGRIS_FAMILIES_ALL = [...BAHASA_INGGRIS_FAMILIES] as const;
+export const BAHASA_INGGRIS_FAMILIES_ALL = [
+  ...BAHASA_INGGRIS_FAMILIES,
+  ...SESSION_COVERAGE_FAMILIES.filter((family) => family.subjectId === "bahasa-inggris"),
+] as const;
 
 /** Jenjang yang banknya sudah terisi. */
 export const BAHASA_INGGRIS_GRADES = [4, 5, 6, 7, 8, 9] as const;
 
-const BANK = assembleBank(BAHASA_INGGRIS_FAMILIES);
+const BANK = assembleBank(BAHASA_INGGRIS_FAMILIES_ALL);
 
 /** Jumlah soal seluruh bank Bahasa Inggris. */
 export const BAHASA_INGGRIS_COUNT = BANK.entries.length;

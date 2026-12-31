@@ -8,6 +8,10 @@ const MIGRATION = readFileSync(
   join(process.cwd(), "supabase/migrations/20261231233000_seed_general_question_bank.sql"),
   "utf8"
 );
+const COVERAGE_MIGRATION = readFileSync(
+  join(process.cwd(), "supabase/migrations/20261231235000_complete_full_exam_coverage.sql"),
+  "utf8"
+);
 const GENERAL_QUESTIONS = BANK_ENTRIES.filter(
   ({ question }) => !question.contextRef?.startsWith("expedition-")
 );
@@ -44,6 +48,8 @@ describe("seed bank umum untuk sesi akun", () => {
 
       await db.exec(MIGRATION);
       await db.exec(MIGRATION);
+      await db.exec(COVERAGE_MIGRATION);
+      await db.exec(COVERAGE_MIGRATION);
 
       const counts = await db.query<{ questions: number; keys: number; objectives: number }>(`
         select
@@ -65,7 +71,11 @@ describe("seed bank umum untuk sesi akun", () => {
       expect(byCell.rows).toHaveLength(
         new Set(GENERAL_QUESTIONS.map(({ question }) => `${question.subjectId}:${question.grade}`)).size
       );
-      expect(byCell.rows.every(({ count }) => count > 0)).toBe(true);
+      expect(byCell.rows.every(({ count }) => count >= 20)).toBe(true);
+      const supplements = await db.query<{ count: number }>(
+        "select count(*)::int as count from public.questions where id like 'coverage-%'"
+      );
+      expect(supplements.rows[0]?.count).toBe(161);
     } finally {
       await db.close();
     }

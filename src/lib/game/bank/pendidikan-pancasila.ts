@@ -11,16 +11,18 @@
 
 import { susunBank } from "./susun-mapel";
 import { PENDIDIKAN_PANCASILA_FAMILIES } from "./families/pendidikan-pancasila";
+import { SESSION_COVERAGE_FAMILIES } from "./families/session-coverage";
 
 /** Seluruh keluarga soal Pendidikan Pancasila. */
 export const PENDIDIKAN_PANCASILA_FAMILIES_ALL = [
   ...PENDIDIKAN_PANCASILA_FAMILIES,
+  ...SESSION_COVERAGE_FAMILIES.filter((family) => family.subjectId === "pendidikan-pancasila"),
 ] as const;
 
 /** Jenjang yang banknya sudah terisi. */
 export const PENDIDIKAN_PANCASILA_GRADES = [4, 5, 6, 7, 8, 9] as const;
 
-const BANK = susunBank(PENDIDIKAN_PANCASILA_FAMILIES, PENDIDIKAN_PANCASILA_GRADES);
+const BANK = susunBank(PENDIDIKAN_PANCASILA_FAMILIES_ALL, PENDIDIKAN_PANCASILA_GRADES);
 
 /** Seluruh soal, tanpa kunci jawaban. */
 export const PENDIDIKAN_PANCASILA_QUESTIONS = BANK.questions;

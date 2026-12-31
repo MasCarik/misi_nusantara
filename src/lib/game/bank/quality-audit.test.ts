@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { BANK_ENTRIES } from "./catalog.server";
 import { auditEditorialReviews, auditQuestionBank, getContentReviewCoverage } from "./quality-audit";
 import type { BankEntry } from "./types";
+import { isSubjectValidForGrade, SUBJECTS, type SubjectId } from "@/lib/curriculum/framework";
 
 describe("quality gate seluruh bank aktif", () => {
   it("memiliki kelas, mapel, tujuan, pembahasan, petunjuk, dan kunci yang valid", () => {
@@ -78,5 +79,20 @@ describe("quality gate seluruh bank aktif", () => {
     const entry = BANK_ENTRIES[0]!;
     const issues = auditQuestionBank([entry, entry]);
     expect(issues.filter((issue) => issue.code === "duplicate_id")).toHaveLength(1);
+  });
+
+  it("menyediakan sedikitnya 20 soal umum untuk setiap mapel dan kelas yang aktif", () => {
+    const general = BANK_ENTRIES.filter(
+      ({ question }) => !question.contextRef?.startsWith("expedition-")
+    );
+    for (const subject of SUBJECTS) {
+      for (let grade = 4; grade <= 9; grade += 1) {
+        if (!isSubjectValidForGrade(subject.id as SubjectId, grade)) continue;
+        const count = general.filter(
+          ({ question }) => question.subjectId === subject.id && question.grade === grade
+        ).length;
+        expect(count, `${subject.id} kelas ${grade} hanya memiliki ${count} soal umum`).toBeGreaterThanOrEqual(20);
+      }
+    }
   });
 });

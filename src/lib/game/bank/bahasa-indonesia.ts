@@ -25,6 +25,7 @@
 import { assembleBank } from "./assemble";
 import { BAHASA_INDONESIA_K4_K6_FAMILIES } from "./families/bahasa-indonesia-k4-k6";
 import { BAHASA_INDONESIA_K7_K9_FAMILIES } from "./families/bahasa-indonesia-k7-k9";
+import { SESSION_COVERAGE_FAMILIES } from "./families/session-coverage";
 import type { BankQuestion, BankEntry } from "./types";
 import type { Question } from "@/lib/game/types";
 
@@ -32,6 +33,7 @@ import type { Question } from "@/lib/game/types";
 export const BAHASA_INDONESIA_FAMILIES = [
   ...BAHASA_INDONESIA_K4_K6_FAMILIES,
   ...BAHASA_INDONESIA_K7_K9_FAMILIES,
+  ...SESSION_COVERAGE_FAMILIES.filter((family) => family.subjectId === "bahasa-indonesia"),
 ] as const;
 
 /** Jenjang yang banknya sudah terisi. */

@@ -11,14 +11,18 @@
 
 import { susunBank } from "./susun-mapel";
 import { IPS_FAMILIES } from "./families/ips";
+import { SESSION_COVERAGE_FAMILIES } from "./families/session-coverage";
 
 /** Seluruh keluarga soal IPS. */
-export const IPS_FAMILIES_ALL = [...IPS_FAMILIES] as const;
+export const IPS_FAMILIES_ALL = [
+  ...IPS_FAMILIES,
+  ...SESSION_COVERAGE_FAMILIES.filter((family) => family.subjectId === "ips"),
+] as const;
 
 /** Jenjang yang banknya sudah terisi. */
 export const IPS_GRADES = [7, 8, 9] as const;
 
-const BANK = susunBank(IPS_FAMILIES, IPS_GRADES);
+const BANK = susunBank(IPS_FAMILIES_ALL, IPS_GRADES);
 
 /** Seluruh soal IPS, tanpa kunci jawaban. */
 export const IPS_QUESTIONS = BANK.questions;

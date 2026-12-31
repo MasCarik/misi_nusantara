@@ -24,6 +24,7 @@ import {
   PJOK_K9_FAMILIES,
 } from "./families/pjok-lanjutan";
 import { PJOK_TAMBAHAN_FAMILIES } from "./families/pjok-tambahan";
+import { SESSION_COVERAGE_FAMILIES } from "./families/session-coverage";
 
 /**
  * Seluruh keluarga soal Bahasa Daerah, Seni Budaya, dan PJOK.
@@ -43,6 +44,9 @@ export const MAPEL_LAIN_FAMILIES_ALL = [
   ...PJOK_K8_FAMILIES,
   ...PJOK_K9_FAMILIES,
   ...PJOK_TAMBAHAN_FAMILIES,
+  ...SESSION_COVERAGE_FAMILIES.filter((family) =>
+    family.subjectId === "bahasa-daerah" || family.subjectId === "seni-budaya"
+  ),
 ] as const;
 
 /** Jenjang yang banknya sudah terisi, per mata pelajaran. */
