@@ -32,7 +32,7 @@ const ASEAN: readonly Butir[] = [
     tanya: "Negara ASEAN yang tidak pernah dijajah oleh bangsa Eropa adalah?",
     jawab: "Thailand",
     alasan:
-      "Thailand tidak pernah dijajah, sehingga sering menjadi tempat berdirinya kerja sama regional.",
+      "Thailand tidak pernah berada di bawah pemerintahan kolonial Eropa secara formal. Negara ini tetap menghadapi tekanan dan harus membuat konsesi wilayah dalam persaingan kolonial di kawasan.",
   },
   {
     tanya: "Kerja sama negara ASEAN di bidang pendidikan diwujudkan melalui?",
@@ -44,7 +44,7 @@ const ASEAN: readonly Butir[] = [
     tanya: "Kerja sama ASEAN di bidang ekonomi yang paling dikenal adalah?",
     jawab: "Masyarakat Ekonomi ASEAN (MEA)",
     alasan:
-      "MEA membuka perdagangan barang dan jasa antarnegara ASEAN secara bebas.",
+      "MEA mendorong integrasi ekonomi dan mengurangi hambatan perdagangan. Aturan nasional dan sejumlah hambatan tetap ada, jadi perdagangan tidak sepenuhnya bebas.",
   },
   {
     tanya: "Kerja sama ASEAN di bidang sosial budaya diwujudkan melalui?",
@@ -74,7 +74,7 @@ const ASEAN: readonly Butir[] = [
     tanya: "Negara yang bergabung dengan ASEAN pada tahun 1999 adalah?",
     jawab: "Kamboja",
     alasan:
-      "Kamboja adalah negara terakhir yang bergabung dengan ASEAN, yaitu pada 1999.",
+      "Kamboja bergabung dengan ASEAN pada 1999. Tahun itu adalah fakta sejarah; keanggotaan ASEAN kemudian bertambah lagi.",
   },
   {
     tanya: "Kerja sama ASEAN di bidang pangan diwujudkan melalui?",

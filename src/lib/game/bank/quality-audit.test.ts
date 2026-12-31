@@ -57,4 +57,26 @@ describe("quality gate seluruh bank aktif", () => {
       "missing_explanation", "missing_hint", "invalid_options", "invalid_answer_key",
     ]));
   });
+
+  it("memastikan fakta ASEAN dan habitat komodo tidak memakai klaim lama", () => {
+    const cambodia = BANK_ENTRIES.find(({ question }) => question.id === "ips7-asean-9");
+    const mea = BANK_ENTRIES.find(({ question }) =>
+      question.objectiveId === "ips-7-kerja-sama-asean" && question.prompt.includes("bidang ekonomi")
+    );
+    const komodo = BANK_ENTRIES.find(({ question }) =>
+      question.objectiveId === "ipas-5-flora-fauna-nusantara" && question.prompt.includes("beberapa pulau")
+    );
+
+    expect(cambodia?.question.explanation).toContain("keanggotaan ASEAN kemudian bertambah lagi");
+    expect(cambodia?.question.explanation).not.toContain("negara terakhir");
+    expect(mea?.question.explanation).toContain("tidak sepenuhnya bebas");
+    expect(komodo?.question.prompt).not.toContain("hanya hidup di Pulau Komodo");
+    expect(komodo?.question.explanation).toContain("beberapa pulau");
+  });
+
+  it("menandai ID soal ganda dalam katalog", () => {
+    const entry = BANK_ENTRIES[0]!;
+    const issues = auditQuestionBank([entry, entry]);
+    expect(issues.filter((issue) => issue.code === "duplicate_id")).toHaveLength(1);
+  });
 });

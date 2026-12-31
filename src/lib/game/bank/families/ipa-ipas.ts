@@ -140,10 +140,10 @@ const SIKLUS_AIR: readonly Butir[] = [
 
 const FLORA_FAUNA: readonly Butir[] = [
   {
-    tanya: "Hewan endemik Indonesia yang hanya hidup di Pulau Komodo adalah?",
+    tanya: "Hewan endemik yang hidup alami di beberapa pulau di Nusa Tenggara Timur adalah?",
     jawab: "komodo",
     alasan:
-      "Komodo hanya hidup alami di Pulau Komodo dan sekitarnya, sehingga disebut hewan ENDEMIK Indonesia.",
+      "Komodo hidup alami di beberapa pulau di Nusa Tenggara Timur, termasuk Komodo dan Rinca. Endemik berarti berasal dari wilayah tertentu, bukan hanya dari satu pulau.",
   },
   {
     tanya: "Hewan endemik yang hidup di Pulau Sumatra dan terancam punah adalah?",

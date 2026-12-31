@@ -1,0 +1,73 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { PGlite } from "@electric-sql/pglite";
+import { describe, expect, it } from "vitest";
+import { BANK_ENTRIES } from "./catalog.server";
+
+const MIGRATION = readFileSync(
+  join(process.cwd(), "supabase/migrations/20261231233000_seed_general_question_bank.sql"),
+  "utf8"
+);
+const GENERAL_QUESTIONS = BANK_ENTRIES.filter(
+  ({ question }) => !question.contextRef?.startsWith("expedition-")
+);
+
+describe("seed bank umum untuk sesi akun", () => {
+  it("menerapkan soal, tujuan, dan kunci secara idempoten pada PostgreSQL", async () => {
+    const db = new PGlite();
+    try {
+      await db.exec(`
+        create table public.subjects (
+          id text primary key, name text not null, phases text[] not null,
+          is_integrated_sd boolean not null default false
+        );
+        create table public.topics (
+          id uuid primary key default gen_random_uuid(), subject_id text not null references public.subjects(id),
+          name text not null, description text, grade_level smallint not null,
+          unique(subject_id, grade_level, name)
+        );
+        create table public.learning_objectives (
+          id text primary key, topic_id uuid not null references public.topics(id),
+          code text not null unique, description text not null, pancasila_dimensions text[] not null
+        );
+        create table public.questions (
+          id text primary key, objective_id text not null references public.learning_objectives(id),
+          subject_id text not null references public.subjects(id), grade_level smallint not null,
+          difficulty smallint not null, question_type text not null, prompt text not null,
+          options jsonb not null, context_ref text, is_published boolean not null default false
+        );
+        create table public.question_keys (
+          question_id text primary key references public.questions(id), correct_option_id text,
+          accepted_answers text[] not null default '{}'
+        );
+      `);
+
+      await db.exec(MIGRATION);
+      await db.exec(MIGRATION);
+
+      const counts = await db.query<{ questions: number; keys: number; objectives: number }>(`
+        select
+          (select count(*)::int from public.questions where is_published) as questions,
+          (select count(*)::int from public.question_keys) as keys,
+          (select count(*)::int from public.learning_objectives) as objectives
+      `);
+      expect(counts.rows[0]).toEqual({
+        questions: GENERAL_QUESTIONS.length,
+        keys: GENERAL_QUESTIONS.length,
+        objectives: new Set(GENERAL_QUESTIONS.map(({ question }) => question.objectiveId)).size,
+      });
+
+      const byCell = await db.query<{ subject_id: string; grade_level: number; count: number }>(`
+        select subject_id, grade_level, count(*)::int as count
+        from public.questions where is_published
+        group by subject_id, grade_level order by subject_id, grade_level
+      `);
+      expect(byCell.rows).toHaveLength(
+        new Set(GENERAL_QUESTIONS.map(({ question }) => `${question.subjectId}:${question.grade}`)).size
+      );
+      expect(byCell.rows.every(({ count }) => count > 0)).toBe(true);
+    } finally {
+      await db.close();
+    }
+  }, 30_000);
+});

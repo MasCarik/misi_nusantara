@@ -3,6 +3,7 @@ import type { BankEntry, EditorialReviewRecord } from "./types";
 export interface ContentQualityIssue {
   readonly questionId: string;
   readonly code:
+    | "duplicate_id"
     | "invalid_grade"
     | "missing_subject"
     | "missing_objective"
@@ -21,10 +22,15 @@ export function auditQuestionBank(
 ): ContentQualityIssue[] {
   const issues: ContentQualityIssue[] = [];
   const seenPrompts = new Set<string>();
+  const seenIds = new Set<string>();
 
   for (const { question, key } of entries) {
     const report = (code: ContentQualityIssue["code"], detail: string) =>
       issues.push({ questionId: question.id, code, detail });
+    if (seenIds.has(question.id)) {
+      report("duplicate_id", "ID soal dipakai lebih dari sekali.");
+    }
+    seenIds.add(question.id);
     if (question.grade < 4 || question.grade > 9) {
       report("invalid_grade", `Kelas ${question.grade} di luar rentang produk 4–9.`);
     }
