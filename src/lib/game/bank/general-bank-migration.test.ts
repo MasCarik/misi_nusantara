@@ -24,6 +24,10 @@ const OTHER_SOURCED_MIGRATION = readFileSync(
   join(process.cwd(), "supabase/migrations/20270101000200_sourced_questions_for_other_subjects.sql"),
   "utf8"
 );
+const MATH_400_SUPPLEMENT_MIGRATION = readFileSync(
+  join(process.cwd(), "supabase/migrations/20270101000300_add_math_400_supplement.sql"),
+  "utf8"
+);
 const GENERAL_QUESTIONS = BANK_ENTRIES.filter(
   ({ question }) => !question.contextRef?.startsWith("expedition-")
 );
@@ -68,6 +72,8 @@ describe("seed bank umum untuk sesi akun", () => {
       await db.exec(IPA_EDITORIAL_MIGRATION);
       await db.exec(OTHER_SOURCED_MIGRATION);
       await db.exec(OTHER_SOURCED_MIGRATION);
+      await db.exec(MATH_400_SUPPLEMENT_MIGRATION);
+      await db.exec(MATH_400_SUPPLEMENT_MIGRATION);
 
       const counts = await db.query<{ questions: number; keys: number; objectives: number }>(`
         select
@@ -114,6 +120,39 @@ describe("seed bank umum untuk sesi akun", () => {
         where q.id like 'mapel-sumber-%'
       `);
       expect(otherSupplements.rows[0]).toEqual({ count: 108, keyed: 108 });
+
+      const mathSupplements = await db.query<{ grade_level: number; count: number; keyed: number }>(`
+        select q.grade_level, count(*)::int as count,
+          count(k.question_id)::int as keyed
+        from public.questions q
+        left join public.question_keys k on k.question_id = q.id
+        where q.id like 'mn400-%'
+        group by q.grade_level order by q.grade_level
+      `);
+      expect(mathSupplements.rows).toEqual([
+        { grade_level: 5, count: 125, keyed: 125 },
+        { grade_level: 6, count: 115, keyed: 115 },
+        { grade_level: 7, count: 115, keyed: 115 },
+        { grade_level: 8, count: 115, keyed: 115 },
+        { grade_level: 9, count: 109, keyed: 109 },
+      ]);
+
+      const mathDifficulty = await db.query<{ grade_level: number; easy: number; medium: number; hard: number }>(`
+        select grade_level,
+          count(*) filter (where difficulty <= 2)::int as easy,
+          count(*) filter (where difficulty = 3)::int as medium,
+          count(*) filter (where difficulty >= 4)::int as hard
+        from public.questions
+        where id like 'mn400-%'
+        group by grade_level order by grade_level
+      `);
+      expect(mathDifficulty.rows).toEqual([
+        { grade_level: 5, easy: 8, medium: 72, hard: 45 },
+        { grade_level: 6, easy: 3, medium: 69, hard: 43 },
+        { grade_level: 7, easy: 3, medium: 69, hard: 43 },
+        { grade_level: 8, easy: 3, medium: 69, hard: 43 },
+        { grade_level: 9, easy: 0, medium: 66, hard: 43 },
+      ]);
     } finally {
       await db.close();
     }
