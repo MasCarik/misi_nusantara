@@ -22,7 +22,7 @@ const missions = [
   {
     number: "01",
     region: "Pos 01 · Lembah Kilat",
-    cultureIcon: <MissionActivitySprite variant="explorer" className="h-44 w-44" />,
+    cultureIcon: <MissionActivitySprite variant="explorer" className="h-28 w-28 sm:h-36 sm:w-36" />,
     title: "Misi Kilat",
     badge: "Cepat & ringan",
     description: "Lima soal ringan tanpa timer. Pas buat mulai petualangan!",
@@ -39,7 +39,7 @@ const missions = [
   {
     number: "02",
     region: "Pos 02 · Rimba Acak",
-    cultureIcon: <MissionActivitySprite variant="hornbill" className="h-44 w-44" />,
+    cultureIcon: <MissionActivitySprite variant="hornbill" className="h-28 w-28 sm:h-36 sm:w-36" />,
     title: "Latihan Acak",
     badge: "Adaptif",
     description: "Soalnya berubah-ubah, jadi tiap latihan terasa berbeda.",
@@ -57,7 +57,7 @@ const missions = [
   {
     number: "03",
     region: "Pos 03 · Benteng Akademi",
-    cultureIcon: <MissionActivitySprite variant="academy" className="h-44 w-44" />,
+    cultureIcon: <MissionActivitySprite variant="academy" className="h-28 w-28 sm:h-36 sm:w-36" />,
     title: "Ujian Akademi",
     badge: "Terstruktur",
     description: "Tantang dirimu dengan 20 soal dan lihat hasil di akhir.",
@@ -74,7 +74,7 @@ const missions = [
   {
     number: "04",
     region: "Pos 04 · Pulau Duel",
-    cultureIcon: <MissionActivitySprite variant="shield" className="h-44 w-44" />,
+    cultureIcon: <MissionActivitySprite variant="shield" className="h-28 w-28 sm:h-36 sm:w-36" />,
     title: "Arena Duel",
     badge: "Kompetitif",
     description: "Pecahkan soal secepat dan setepat mungkin sebelum waktu habis.",
@@ -248,20 +248,13 @@ export default function Home() {
 
           <div className="relative overflow-hidden rounded-[1.5rem] border border-brand-900/12 bg-[#e5e9e4] p-5 shadow-inner dark:border-brand-200/10 dark:bg-[#10232b] md:p-7">
             <AdventureMapCanvas />
-            <div className="relative z-10 grid gap-5 sm:grid-cols-2">
+            <div className="relative z-10 grid gap-5 lg:grid-cols-2">
             {missions.map((mission) => (
               <article
                 key={mission.number}
-                className={`card-premium group relative overflow-hidden rounded-3xl border border-[#6e795e]/15 bg-[#fffdf8] p-6 dark:bg-[#0f2922]/95 ${mission.ring}`}
+                className={`card-premium group relative flex min-h-[310px] flex-col overflow-hidden rounded-3xl border border-[#6e795e]/15 bg-[#fffdf8] p-5 sm:p-6 dark:bg-[#0f2922]/95 ${mission.ring}`}
               >
                 <NusantaraCornerOrnament className="absolute right-0 top-0 h-28 w-28 text-emerald-900 dark:text-amber-300" />
-                {/* Landmark budaya Nusantara sebagai latar khas tiap pos */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -bottom-5 -right-4 drop-shadow-[0_12px_12px_rgba(15,35,42,.22)] opacity-95 transition duration-300 group-hover:scale-105"
-                >
-                  {mission.cultureIcon}
-                </div>
                 <div className="relative z-10 flex items-start justify-between gap-4">
                   <div
                     className={`flex h-14 w-14 items-center justify-center rounded-2xl border shadow-xs ${mission.surface}`}
@@ -278,26 +271,33 @@ export default function Home() {
                   </div>
                 </div>
 
-                <div className="relative z-10 mt-5 max-w-[68%]">
-                  <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-emerald-700/80 dark:text-amber-300/80">
-                    {mission.region}
-                  </p>
-                  <h3 className="font-display mt-1 text-2xl font-extrabold text-emerald-950">
-                    {mission.title}
-                  </h3>
-                  <p className="mt-2 min-h-12 text-sm leading-6 text-slate-600">
-                    {mission.description}
-                  </p>
+                <div className="relative z-10 mt-4 grid flex-1 grid-cols-[minmax(0,1fr)_7rem] items-center gap-2 sm:mt-5 sm:grid-cols-[minmax(0,1fr)_9rem] sm:gap-4">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-extrabold uppercase tracking-[0.13em] text-emerald-700/80 sm:text-[11px] sm:tracking-[0.18em] dark:text-amber-300/80">
+                      {mission.region}
+                    </p>
+                    <h3 className="font-display mt-1 text-xl font-extrabold text-emerald-950 sm:text-2xl dark:text-white">
+                      {mission.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                      {mission.description}
+                    </p>
+                  </div>
+                  <div
+                    aria-hidden="true"
+                    className="justify-self-end drop-shadow-[0_10px_10px_rgba(15,35,42,.2)] transition-transform duration-300 group-hover:scale-105"
+                  >
+                    {mission.cultureIcon}
+                  </div>
                 </div>
 
-                <div className="mt-5 flex items-center justify-between gap-3 border-t border-emerald-950/8 pt-4 dark:border-emerald-300/10">
-                  <span className="text-[11px] font-semibold text-slate-500">Lihat detail misi</span>
+                <div className="relative z-10 mt-5 border-t border-emerald-950/8 pt-4 dark:border-emerald-300/10">
                   <Link
                     href="/play"
-                    className={`inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider transition group-hover:translate-x-1 ${mission.accent}`}
+                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#d4ee70] bg-gradient-to-r from-[#d8fa72] to-[#c1ed56] px-4 text-sm font-black uppercase tracking-wide text-[#102b36] shadow-[0_4px_0_#91b833,0_8px_16px_rgba(16,43,54,.12)] transition hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/25"
                   >
                     {mission.cta}
-                    <span aria-hidden="true">→</span>
+                    <span aria-hidden="true" className="text-base">→</span>
                   </Link>
                 </div>
               </article>
