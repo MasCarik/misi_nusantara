@@ -122,14 +122,14 @@ export default function Home() {
 
       <div id="beranda" className="mx-auto max-w-7xl px-5 py-7 md:py-11">
         {/* HERO */}
-        <section className="bg-atlas-glow relative overflow-hidden rounded-[2rem] border border-[#d9ad55]/25 bg-gradient-to-br from-[#0d2c23] via-[#164334] to-[#25513d] p-6 text-white shadow-2xl shadow-emerald-950/20 md:p-10 lg:p-12">
+        <section className="bg-atlas-glow relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] border border-[#d9ad55]/25 bg-gradient-to-br from-[#0d2c23] via-[#164334] to-[#25513d] p-5 text-white shadow-2xl shadow-emerald-950/20 sm:p-6 md:p-8 lg:p-9">
           <ArchipelagoMapBackdrop />
           <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full border-[40px] border-amber-200/[0.06]" />
           <div className="pointer-events-none absolute -bottom-32 left-1/3 h-80 w-80 rounded-full bg-amber-300/10 blur-3xl" />
 
-          <div className="relative z-10 grid gap-8 md:grid-cols-[minmax(0,1.15fr)_minmax(270px,0.85fr)] md:items-center md:gap-10">
-            <div className="py-2 md:py-5">
-              <div className="mb-5 flex flex-wrap items-center gap-2.5">
+          <div className="relative z-10 grid gap-5 md:grid-cols-[minmax(0,1.3fr)_minmax(190px,0.7fr)] md:items-center md:gap-7">
+            <div className="py-1 md:py-2">
+              <div className="mb-4 flex flex-wrap items-center gap-2.5">
                 <span className="inline-flex items-center gap-2 rounded-full border border-slate-100/25 bg-gradient-to-r from-white/10 to-white/5 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.14em] text-slate-100 shadow-[inset_0_1px_0_rgb(255_255_255/0.13)]">
                   <span className="h-1.5 w-1.5 rounded-full bg-slate-200 shadow-[0_0_10px_rgb(226_232_240/0.85)]" />
                   JURNAL EKSPEDISI · EDISI NUSANTARA
@@ -139,18 +139,18 @@ export default function Home() {
                 </span>
               </div>
 
-              <h1 className="font-display max-w-2xl text-4xl font-extrabold leading-[1.06] tracking-tight md:text-5xl xl:text-6xl">
+              <h1 className="font-display max-w-3xl text-3xl font-extrabold leading-[1.08] tracking-tight md:text-4xl xl:text-5xl">
                 <span className="hero-platinum-title">Belajar jadi petualangan.</span>
                 <br />
                 <span className="text-[#d8fa72]">Mulai dari satu misi!</span>
               </h1>
 
-              <p className="mt-5 max-w-xl text-sm leading-7 text-[#e7eee5] md:text-base md:leading-8">
+              <p className="mt-4 max-w-xl text-sm leading-6 text-[#e7eee5] md:text-base md:leading-7">
                 Jawab 5 soal, kumpulkan poin, lalu jelajahi ilmu dan cerita dari
                 seluruh Nusantara. Pilih kelasmu dan mulai kapan saja.
               </p>
 
-              <div className="mt-7 flex flex-wrap items-center gap-3">
+              <div className="mt-5 flex flex-wrap items-center gap-2.5">
                 <Link
                   href="/play"
                   className="btn-tactile-gold inline-flex items-center gap-2 rounded-xl bg-[#d8fa72] px-6 py-3.5 text-sm font-extrabold tracking-wide text-[#102b36] hover:bg-[#e9ff9c]"
@@ -178,7 +178,7 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="flex min-h-64 items-center justify-center py-3 md:min-h-0 md:py-0">
+            <div className="flex min-h-52 items-center justify-center py-2 md:min-h-0 md:py-0">
               <CompassMedallion />
             </div>
           </div>

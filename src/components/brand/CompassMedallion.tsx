@@ -3,7 +3,7 @@ import Image from "next/image";
 /** Hero emblem built from the same premium compass used by the main logo. */
 export function CompassMedallion() {
   return (
-    <div className="animate-float-slow relative flex h-60 w-60 items-center justify-center rounded-[2.25rem] border border-amber-200/30 bg-[radial-gradient(circle_at_50%_42%,rgba(34,112,81,.92),rgba(5,48,39,.97)_72%)] p-4 shadow-[0_28px_65px_rgba(0,0,0,.4),inset_0_1px_0_rgba(255,255,255,.13)] md:h-72 md:w-72 md:p-5">
+    <div className="animate-float-slow relative flex h-48 w-48 items-center justify-center rounded-[1.75rem] border border-amber-200/30 bg-[radial-gradient(circle_at_50%_42%,rgba(34,112,81,.92),rgba(5,48,39,.97)_72%)] p-3 shadow-[0_20px_44px_rgba(0,0,0,.34),inset_0_1px_0_rgba(255,255,255,.13)] sm:h-52 sm:w-52 sm:p-4 md:h-56 md:w-56">
       <span aria-hidden="true" className="pointer-events-none absolute inset-5 rounded-full border border-amber-200/15" />
       <span aria-hidden="true" className="pointer-events-none absolute inset-10 rounded-full bg-amber-200/10 blur-2xl" />
       <Image
