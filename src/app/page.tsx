@@ -122,12 +122,12 @@ export default function Home() {
 
       <div id="beranda" className="mx-auto max-w-7xl px-5 py-7 md:py-11">
         {/* HERO */}
-        <section className="bg-atlas-glow relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] border border-[#d9ad55]/25 bg-gradient-to-br from-[#0d2c23] via-[#164334] to-[#25513d] p-5 text-white shadow-2xl shadow-emerald-950/20 sm:p-6 md:p-8 lg:p-9">
+        <section className="bg-atlas-glow relative w-full overflow-hidden rounded-[2rem] border border-[#d9ad55]/25 bg-gradient-to-br from-[#0d2c23] via-[#164334] to-[#25513d] p-5 text-white shadow-2xl shadow-emerald-950/20 sm:p-6 md:p-7 lg:p-8">
           <ArchipelagoMapBackdrop />
           <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full border-[40px] border-amber-200/[0.06]" />
           <div className="pointer-events-none absolute -bottom-32 left-1/3 h-80 w-80 rounded-full bg-amber-300/10 blur-3xl" />
 
-          <div className="relative z-10 grid gap-5 md:grid-cols-[minmax(0,1.3fr)_minmax(190px,0.7fr)] md:items-center md:gap-7">
+          <div className="relative z-10 grid gap-4 md:grid-cols-[minmax(0,1.3fr)_minmax(190px,0.7fr)] md:items-center md:gap-6">
             <div className="py-1 md:py-2">
               <div className="mb-4 flex flex-wrap items-center gap-2.5">
                 <span className="inline-flex items-center gap-2 rounded-full border border-slate-100/25 bg-gradient-to-r from-white/10 to-white/5 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.14em] text-slate-100 shadow-[inset_0_1px_0_rgb(255_255_255/0.13)]">
