@@ -85,7 +85,7 @@ Rujukan per butir lainnya dicatat di `editorialReview.sourceReference`. Sumber d
 
 ## Quality gate
 
-- `npm test`: 494 tes lulus.
+- `npm test`: 495 tes lulus.
 - `npm run lint`: lulus.
 - `npx tsc --noEmit`: lulus.
 - `npm run build`: lulus.
@@ -101,4 +101,7 @@ Rujukan per butir lainnya dicatat di `editorialReview.sourceReference`. Sumber d
 
 ## Rilis dan database
 
-Status rilis dan migration akan dicatat setelah commit, deployment produksi, dan penerapan migration selesai.
+- Commit implementasi: `c7c432b` (`Improve expedition question progression across all stops`), sudah dipush ke `origin/main`.
+- Deployment produksi Vercel: Ready pada `https://misinusantara.vercel.app`.
+- Migration `20261231190000_expedition_grade_progression_all_stops.sql` diterapkan ke Supabase produksi setelah deployment.
+- Verifikasi `supabase migration list --remote` menunjukkan migration lokal dan remote sama-sama tercatat sampai `20261231190000`.
