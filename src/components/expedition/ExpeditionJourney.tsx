@@ -177,7 +177,7 @@ export function ExpeditionJourney() {
   return (
     <section
       id="jalur-ekspedisi"
-      className="relative mt-7 min-w-0 overflow-hidden rounded-[1.75rem] border border-white/15 bg-[#0e3440]/85 p-5 text-white shadow-xl shadow-slate-950/15 md:mt-9 md:rounded-[2rem] md:p-7"
+      className="relative mt-7 min-w-0 overflow-hidden rounded-[1.75rem] border border-white/15 bg-[#0e3440]/85 p-4 text-white shadow-xl shadow-slate-950/15 md:mt-9 md:rounded-[2rem] md:p-5"
       aria-labelledby="expedition-journey-title"
     >
       <div
@@ -209,18 +209,18 @@ export function ExpeditionJourney() {
         </div>
       </div>
 
-      <div className="relative mt-4 aspect-[1200/440] min-h-40 overflow-hidden rounded-[1.25rem] border border-white/10 bg-[#123d49] md:mt-5 md:min-h-0">
+      <div className="relative mt-3 aspect-[1200/440] min-h-40 overflow-hidden bg-transparent md:mt-4 md:min-h-0">
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-center bg-no-repeat opacity-65"
+          className="absolute inset-0 bg-center bg-no-repeat opacity-90"
           style={{
-            backgroundImage: "url('/maps/indonesia-topography.webp')",
+            backgroundImage: "url('/maps/indonesia-topography-islands.webp')",
             backgroundSize: "100% 100%",
           }}
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-center bg-no-repeat opacity-60"
+          className="pointer-events-none absolute inset-0 bg-center bg-no-repeat opacity-45"
           style={{
             backgroundImage: "url('/maps/indonesia-coastlines.svg')",
             backgroundSize: "100% 100%",
