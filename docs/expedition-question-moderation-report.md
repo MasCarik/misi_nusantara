@@ -112,4 +112,9 @@ Rujukan per butir lainnya dicatat di `editorialReview.sourceReference`. Sumber d
 
 Kedua pos sudah memiliki variasi tugas kelas 4–8. Untuk melengkapi progresi, seluruh 10 soal kelas 9 kini meminta siswa memeriksa jawaban draf terhadap sumber pos. Kunci pilihan tetap, dan pembahasan serta petunjuk memberi alasan untuk menguji klaim tersebut. Migration baru hanya mengubah prompt karena pembahasan dan petunjuk berasal dari bank aplikasi, bukan kolom tabel `questions`.
 
-Quality gates setelah tambahan: 497 tes lulus, lint lulus, typecheck lulus, dan build lulus. Migration `20261231200000` masih menunggu commit, deployment, lalu penerapan database.
+Quality gates setelah tambahan: 497 tes lulus, lint lulus, typecheck lulus, dan build lulus.
+
+- Commit tambahan: `4f78728` (`Add source claim checks to Sabang and Banda Aceh`), sudah dipush ke `origin/main`.
+- Deployment production Vercel berstatus Ready pada `https://misinusantara.vercel.app`.
+- Migration `20261231200000_sabang_banda_source_claim_review.sql` diterapkan ke Supabase production setelah deployment.
+- Verifikasi migration menunjukkan lokal dan remote sama-sama tercatat sampai `20261231200000`.
