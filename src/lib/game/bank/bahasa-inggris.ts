@@ -13,6 +13,7 @@
 import { assembleBank } from "./assemble";
 import { BAHASA_INGGRIS_FAMILIES } from "./families/bahasa-inggris";
 import { SESSION_COVERAGE_FAMILIES } from "./families/session-coverage";
+import { MAPEL_SUMBER_LANJUTAN_FAMILIES } from "./families/mapel-sumber-lanjutan";
 import type { BankQuestion, BankEntry } from "./types";
 import type { Question } from "@/lib/game/types";
 
@@ -20,6 +21,7 @@ import type { Question } from "@/lib/game/types";
 export const BAHASA_INGGRIS_FAMILIES_ALL = [
   ...BAHASA_INGGRIS_FAMILIES,
   ...SESSION_COVERAGE_FAMILIES.filter((family) => family.subjectId === "bahasa-inggris"),
+  ...MAPEL_SUMBER_LANJUTAN_FAMILIES.filter((family) => family.subjectId === "bahasa-inggris"),
 ] as const;
 
 /** Jenjang yang banknya sudah terisi. */

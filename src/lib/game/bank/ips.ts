@@ -12,11 +12,13 @@
 import { susunBank } from "./susun-mapel";
 import { IPS_FAMILIES } from "./families/ips";
 import { SESSION_COVERAGE_FAMILIES } from "./families/session-coverage";
+import { MAPEL_SUMBER_LANJUTAN_FAMILIES } from "./families/mapel-sumber-lanjutan";
 
 /** Seluruh keluarga soal IPS. */
 export const IPS_FAMILIES_ALL = [
   ...IPS_FAMILIES,
   ...SESSION_COVERAGE_FAMILIES.filter((family) => family.subjectId === "ips"),
+  ...MAPEL_SUMBER_LANJUTAN_FAMILIES.filter((family) => family.subjectId === "ips"),
 ] as const;
 
 /** Jenjang yang banknya sudah terisi. */

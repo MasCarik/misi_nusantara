@@ -20,6 +20,10 @@ const IPA_EDITORIAL_MIGRATION = readFileSync(
   join(process.cwd(), "supabase/migrations/20270101000100_editorial_ipa_content_corrections.sql"),
   "utf8"
 );
+const OTHER_SOURCED_MIGRATION = readFileSync(
+  join(process.cwd(), "supabase/migrations/20270101000200_sourced_questions_for_other_subjects.sql"),
+  "utf8"
+);
 const GENERAL_QUESTIONS = BANK_ENTRIES.filter(
   ({ question }) => !question.contextRef?.startsWith("expedition-")
 );
@@ -62,6 +66,8 @@ describe("seed bank umum untuk sesi akun", () => {
       await db.exec(IPA_SOURCE_MIGRATION);
       await db.exec(IPA_EDITORIAL_MIGRATION);
       await db.exec(IPA_EDITORIAL_MIGRATION);
+      await db.exec(OTHER_SOURCED_MIGRATION);
+      await db.exec(OTHER_SOURCED_MIGRATION);
 
       const counts = await db.query<{ questions: number; keys: number; objectives: number }>(`
         select
@@ -101,6 +107,13 @@ describe("seed bank umum untuk sesi akun", () => {
         { grade_level: 8, count: 20, keyed: 20 },
         { grade_level: 9, count: 20, keyed: 20 },
       ]);
+      const otherSupplements = await db.query<{ count: number; keyed: number }>(`
+        select count(*)::int as count, count(k.question_id)::int as keyed
+        from public.questions q
+        left join public.question_keys k on k.question_id = q.id
+        where q.id like 'mapel-sumber-%'
+      `);
+      expect(otherSupplements.rows[0]).toEqual({ count: 108, keyed: 108 });
     } finally {
       await db.close();
     }

@@ -30,6 +30,7 @@ import { MATEMATIKA_K6_FAMILIES } from "./families/matematika-k6";
 import { MATEMATIKA_K7_FAMILIES } from "./families/matematika-k7";
 import { MATEMATIKA_K8_FAMILIES } from "./families/matematika-k8";
 import { MATEMATIKA_K9_FAMILIES } from "./families/matematika-k9";
+import { MAPEL_SUMBER_LANJUTAN_FAMILIES } from "./families/mapel-sumber-lanjutan";
 import type { BankQuestion, BankEntry } from "./types";
 import type { Question } from "@/lib/game/types";
 
@@ -41,6 +42,7 @@ export const MATEMATIKA_FAMILIES = [
   ...MATEMATIKA_K7_FAMILIES,
   ...MATEMATIKA_K8_FAMILIES,
   ...MATEMATIKA_K9_FAMILIES,
+  ...MAPEL_SUMBER_LANJUTAN_FAMILIES.filter((family) => family.subjectId === "matematika"),
 ] as const;
 
 /** Jenjang yang banknya sudah terisi. */

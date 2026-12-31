@@ -12,11 +12,13 @@
 import { susunBank } from "./susun-mapel";
 import { PENDIDIKAN_PANCASILA_FAMILIES } from "./families/pendidikan-pancasila";
 import { SESSION_COVERAGE_FAMILIES } from "./families/session-coverage";
+import { MAPEL_SUMBER_LANJUTAN_FAMILIES } from "./families/mapel-sumber-lanjutan";
 
 /** Seluruh keluarga soal Pendidikan Pancasila. */
 export const PENDIDIKAN_PANCASILA_FAMILIES_ALL = [
   ...PENDIDIKAN_PANCASILA_FAMILIES,
   ...SESSION_COVERAGE_FAMILIES.filter((family) => family.subjectId === "pendidikan-pancasila"),
+  ...MAPEL_SUMBER_LANJUTAN_FAMILIES.filter((family) => family.subjectId === "pendidikan-pancasila"),
 ] as const;
 
 /** Jenjang yang banknya sudah terisi. */

@@ -14,12 +14,12 @@ describe("quality gate seluruh bank aktif", () => {
     const coverage = getContentReviewCoverage(BANK_ENTRIES);
     expect(coverage.total).toBeGreaterThan(0);
     expect(BANK_ENTRIES.filter(({ question }) => question.contextRef?.startsWith("expedition-")).length).toBe(720);
-    expect(coverage.provenanceRecorded).toBe(780);
+    expect(coverage.provenanceRecorded).toBe(888);
     expect(coverage.expertReviewed).toBe(0);
-    expect(coverage.pendingProvenance).toBe(coverage.total - 780);
+    expect(coverage.pendingProvenance).toBe(coverage.total - 888);
     expect(coverage.pendingExpertReview).toBe(coverage.total);
-    expect(coverage.editorChecked).toBe(60);
-    expect(coverage.pendingReview).toBe(coverage.total - 60);
+    expect(coverage.editorChecked).toBe(168);
+    expect(coverage.pendingReview).toBe(coverage.total - 168);
     expect(coverage.approved).toBe(0);
     expect(auditEditorialReviews(BANK_ENTRIES)).toHaveLength(
       BANK_ENTRIES.filter(({ question }) => !question.editorialReview).length
@@ -58,6 +58,25 @@ describe("quality gate seluruh bank aktif", () => {
       question.prompt.startsWith("Dua tanaman air sejenis")
     );
     expect(gasObservation?.question.prompt.toLowerCase()).not.toContain("gelembung oksigen");
+  });
+
+  it("menambahkan 108 soal editor-checked lintas seluruh mapel selain IPA", () => {
+    const sourceQuestions = BANK_ENTRIES.filter(({ question }) => question.id.startsWith("mapel-sumber-"));
+    expect(sourceQuestions).toHaveLength(108);
+    const expected = new Map([
+      ["matematika", 12], ["bahasa-indonesia", 12], ["bahasa-inggris", 12],
+      ["ipas", 12], ["ips", 12], ["pendidikan-pancasila", 12],
+      ["bahasa-daerah", 12], ["seni-budaya", 12], ["pjok", 12],
+    ]);
+    const counts = new Map<string, number>();
+    for (const { question } of sourceQuestions) {
+      counts.set(question.subjectId, (counts.get(question.subjectId) ?? 0) + 1);
+      expect(question.editorialReview?.status).toBe("editor_checked");
+      expect(question.editorialReview?.sourceReference).toMatch(/^https:\/\//);
+      expect(question.editorialReview?.reviewerId).toBeUndefined();
+      expect(question.editorialReview?.reviewedAt).toBeUndefined();
+    }
+    expect(Object.fromEntries(counts)).toEqual(Object.fromEntries(expected));
   });
 
   it("menolak status disetujui tanpa sumber, reviewer, dan tanggal sah", () => {

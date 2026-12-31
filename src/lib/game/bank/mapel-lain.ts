@@ -25,6 +25,7 @@ import {
 } from "./families/pjok-lanjutan";
 import { PJOK_TAMBAHAN_FAMILIES } from "./families/pjok-tambahan";
 import { SESSION_COVERAGE_FAMILIES } from "./families/session-coverage";
+import { MAPEL_SUMBER_LANJUTAN_FAMILIES } from "./families/mapel-sumber-lanjutan";
 
 /**
  * Seluruh keluarga soal Bahasa Daerah, Seni Budaya, dan PJOK.
@@ -46,6 +47,9 @@ export const MAPEL_LAIN_FAMILIES_ALL = [
   ...PJOK_TAMBAHAN_FAMILIES,
   ...SESSION_COVERAGE_FAMILIES.filter((family) =>
     family.subjectId === "bahasa-daerah" || family.subjectId === "seni-budaya"
+  ),
+  ...MAPEL_SUMBER_LANJUTAN_FAMILIES.filter((family) =>
+    family.subjectId === "bahasa-daerah" || family.subjectId === "seni-budaya" || family.subjectId === "pjok"
   ),
 ] as const;
 
