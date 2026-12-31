@@ -9,16 +9,17 @@ describe("quality gate seluruh bank aktif", () => {
     expect(issues, JSON.stringify(issues.slice(0, 10), null, 2)).toEqual([]);
   });
 
-  it("membedakan sumber terverifikasi-tercantum dari review ahli yang belum dicatat", () => {
+  it("membedakan sumber yang tercatat dari pengesahan reviewer yang belum dicatat", () => {
     const coverage = getContentReviewCoverage(BANK_ENTRIES);
     expect(coverage.total).toBeGreaterThan(0);
-    expect(coverage.provenanceRecorded).toBe(60);
+    expect(BANK_ENTRIES.filter(({ question }) => question.contextRef?.startsWith("expedition-")).length).toBe(720);
+    expect(coverage.provenanceRecorded).toBe(720);
     expect(coverage.expertReviewed).toBe(0);
-    expect(coverage.pendingProvenance).toBe(coverage.total - 60);
+    expect(coverage.pendingProvenance).toBe(coverage.total - 720);
     expect(coverage.pendingExpertReview).toBe(coverage.total);
     expect(coverage.pendingReview).toBe(coverage.total);
     expect(coverage.approved).toBe(0);
-    expect(auditEditorialReviews(BANK_ENTRIES)).toHaveLength(BANK_ENTRIES.length - 60);
+    expect(auditEditorialReviews(BANK_ENTRIES)).toHaveLength(coverage.total - 720);
   });
 
   it("menolak status disetujui tanpa sumber, reviewer, dan tanggal sah", () => {

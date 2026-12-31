@@ -37,7 +37,7 @@ const QUESTION_BANK: Readonly<Record<string, readonly ExpeditionQuestionSpec[]>>
     item("Sungai besar yang membelah Palembang adalah Sungai ...", "Musi", ["Kapuas", "Mahakam", "Barito"], "Sungai Musi menjadi unsur penting dalam sejarah, transportasi, dan kehidupan Palembang.", "Sungai ini mengalir menuju Selat Bangka."),
     item("Jembatan ikonik yang melintasi Sungai Musi di Palembang bernama ...", "Jembatan Ampera", ["Jembatan Barito", "Jembatan Mahakam", "Jembatan Suramadu"], "Jembatan Ampera menghubungkan kawasan di kedua sisi Sungai Musi.", "Namanya merupakan singkatan dari Amanat Penderitaan Rakyat."),
     item("Kerajaan maritim yang berpusat di kawasan Palembang pada masa lampau adalah ...", "Sriwijaya", ["Majapahit", "Mataram Kuno", "Kutai"], "Sriwijaya berkembang sebagai kerajaan maritim yang berpengaruh di Sumatra.", "Kerajaan ini dikenal memiliki hubungan dagang dan pelayaran luas."),
-    item("Pempek, makanan khas Palembang, bahan utamanya adalah ...", "ikan dan sagu", ["daging sapi dan gandum", "jagung dan santan", "singkong dan kacang"], "Pempek dibuat dari ikan yang dicampur tepung sagu, lalu biasanya disajikan dengan cuko.", "Bahan utamanya berasal dari hasil perairan dan pati."),
+    item("Pempek khas Palembang umumnya dibuat dari campuran ...", "ikan dan tepung tapioka", ["daging sapi dan gandum", "jagung dan santan", "singkong dan kacang"], "Pempek dibuat dari ikan giling dan tepung tapioka, lalu biasanya disajikan dengan kuah cuko.", "Bahan utamanya berasal dari ikan dan pati."),
   ],
   jakarta: [
     item("Jakarta berada di pesisir utara Pulau ...", "Jawa", ["Sumatra", "Kalimantan", "Sulawesi"], "Jakarta terletak di bagian utara Pulau Jawa.", "Pulau ini juga menjadi lokasi Bandung dan Yogyakarta."),
@@ -58,7 +58,7 @@ const QUESTION_BANK: Readonly<Record<string, readonly ExpeditionQuestionSpec[]>>
     item("Keraton Yogyakarta memiliki peran sebagai pusat ...", "budaya dan Kesultanan Yogyakarta", ["pemerintahan Kesultanan Deli", "pelabuhan Sriwijaya", "kawasan tambang"], "Keraton menjadi pusat budaya sekaligus tempat tinggal Sultan Yogyakarta.", "Keraton bukan hanya bangunan wisata."),
     item("Jalan terkenal yang menjadi kawasan belanja dan wisata di pusat kota adalah ...", "Malioboro", ["Braga", "Pattimura", "Losari"], "Malioboro merupakan salah satu kawasan utama wisata dan perdagangan di Yogyakarta.", "Namanya sering dikaitkan dengan pengalaman berjalan kaki di pusat kota."),
     item("Batik Yogyakarta merupakan warisan budaya berupa ...", "kain bermotif yang dibuat dengan teknik perintang warna", ["anyaman daun untuk atap", "alat musik tiup dari bambu", "perahu bercadik"], "Batik dibuat dengan menerapkan lilin pada kain sebelum proses pewarnaan.", "Perhatikan teknik menggambar motif pada kain."),
-    item("Candi Prambanan berada di wilayah perbatasan Yogyakarta dan ...", "Jawa Tengah", ["Jawa Barat", "Banten", "Jawa Timur"], "Kompleks Prambanan berada di kawasan perbatasan Daerah Istimewa Yogyakarta dan Jawa Tengah.", "Situs ini berada di sisi timur Yogyakarta."),
+    item("Kompleks Candi Prambanan berada di perbatasan Daerah Istimewa Yogyakarta dan ...", "Jawa Tengah", ["Jawa Barat", "Banten", "Jawa Timur"], "Kompleks Prambanan berada di perbatasan Kabupaten Sleman, Daerah Istimewa Yogyakarta, dan Kabupaten Klaten, Jawa Tengah.", "Situs ini berada di sisi timur Daerah Istimewa Yogyakarta."),
   ],
   denpasar: [
     item("Denpasar merupakan ibu kota Provinsi ...", "Bali", ["Nusa Tenggara Barat", "Jawa Timur", "Nusa Tenggara Timur"], "Denpasar adalah ibu kota Provinsi Bali.", "Provinsi ini mencakup Pulau Bali dan pulau-pulau kecil di sekitarnya."),
@@ -82,7 +82,7 @@ const QUESTION_BANK: Readonly<Record<string, readonly ExpeditionQuestionSpec[]>>
     item("Tindakan yang membantu mencegah kebakaran lahan gambut adalah ...", "tidak membuka lahan dengan cara membakar", ["mengeringkan seluruh rawa", "membakar semak saat kemarau", "membuang puntung rokok"], "Pembakaran dapat memicu kebakaran gambut yang sulit dipadamkan dan menghasilkan asap.", "Pilih tindakan pencegahan, bukan pemicu api."),
   ],
   banjarmasin: [
-    item("Banjarmasin merupakan ibu kota Provinsi ...", "Kalimantan Selatan", ["Kalimantan Tengah", "Kalimantan Timur", "Kalimantan Barat"], "Banjarmasin adalah ibu kota Provinsi Kalimantan Selatan.", "Provinsi ini berada di bagian tenggara Pulau Kalimantan."),
+    item("Banjarmasin berada di Provinsi ...", "Kalimantan Selatan", ["Kalimantan Tengah", "Kalimantan Timur", "Kalimantan Barat"], "Banjarmasin adalah kota di Provinsi Kalimantan Selatan. Sejak 2022, ibu kota provinsi tersebut adalah Banjarbaru.", "Bedakan nama kota Banjarmasin dari ibu kota provinsinya, Banjarbaru."),
     item("Sungai yang membelah kawasan Banjarmasin dan menjadi jalur kehidupan kota adalah Sungai ...", "Martapura", ["Kapuas", "Mahakam", "Musi"], "Sungai Martapura mengalir melalui Banjarmasin dan terhubung dengan Sungai Barito.", "Sungai ini menjadi nama salah satu kawasan kota."),
     item("Banyaknya sungai dan kanal membuat Banjarmasin dikenal sebagai ...", "kota seribu sungai", ["kota seribu gunung", "kota seribu candi", "kota seribu danau"], "Jaringan sungai dan kanal membentuk ciri khas kehidupan Banjarmasin.", "Julukan kota ini merujuk pada bentang airnya."),
     item("Kain tradisional khas Kalimantan Selatan disebut kain ...", "Sasirangan", ["Ulos", "Tapis", "Songket Palembang"], "Sasirangan adalah kain tradisional yang berkembang di Kalimantan Selatan.", "Motif kain ini dibuat dengan teknik jelujur dan ikat celup."),
@@ -126,7 +126,7 @@ const QUESTION_BANK: Readonly<Record<string, readonly ExpeditionQuestionSpec[]>>
   mataram: [
     item("Mataram merupakan ibu kota Provinsi ...", "Nusa Tenggara Barat", ["Nusa Tenggara Timur", "Bali", "Jawa Timur"], "Mataram adalah ibu kota Provinsi Nusa Tenggara Barat.", "Provinsi ini mencakup Pulau Lombok dan Pulau Sumbawa."),
     item("Kota Mataram berada di Pulau ...", "Lombok", ["Sumbawa", "Flores", "Bali"], "Mataram terletak di Pulau Lombok.", "Pulau ini berada di sebelah timur Bali."),
-    item("Masyarakat asli yang banyak tinggal di Pulau Lombok adalah masyarakat ...", "Sasak", ["Asmat", "Baduy", "Dayak Ngaju"], "Sasak merupakan kelompok masyarakat utama yang berasal dari Pulau Lombok.", "Nama ini terkait erat dengan budaya Lombok."),
+    item("Salah satu kelompok masyarakat dengan tradisi kuat di Pulau Lombok adalah masyarakat ...", "Sasak", ["Asmat", "Baduy", "Dayak Ngaju"], "Masyarakat Sasak memiliki tradisi dan hubungan budaya yang kuat dengan Pulau Lombok. Masyarakat Lombok juga beragam.", "Kelompok ini memiliki tradisi yang kuat di Lombok."),
     item("Pusat peribadatan dan landmark modern di Mataram adalah ...", "Islamic Center NTB", ["Monas", "Tugu Khatulistiwa", "Benteng Rotterdam"], "Islamic Center NTB menjadi salah satu landmark penting di Mataram.", "Nama tempat ini mencakup singkatan provinsinya."),
     item("Kehidupan di pulau dengan musim kering perlu didukung kebiasaan ...", "menghemat air dan menjaga sumber mata air", ["membiarkan keran terus terbuka", "mencemari sungai", "menebang hutan di daerah resapan"], "Penghematan air dan perlindungan daerah resapan membantu menghadapi musim kering.", "Pilih tindakan yang menjaga ketersediaan air."),
   ],
@@ -147,7 +147,7 @@ const QUESTION_BANK: Readonly<Record<string, readonly ExpeditionQuestionSpec[]>>
   kupang: [
     item("Kupang merupakan ibu kota Provinsi ...", "Nusa Tenggara Timur", ["Nusa Tenggara Barat", "Maluku", "Sulawesi Tenggara"], "Kupang adalah ibu kota Provinsi Nusa Tenggara Timur.", "Provinsi ini terdiri dari banyak pulau di bagian tenggara Indonesia."),
     item("Kota Kupang berada di Pulau ...", "Timor", ["Flores", "Lombok", "Buru"], "Kupang terletak di bagian barat Pulau Timor.", "Pulau ini juga terbagi dengan negara Timor-Leste."),
-    item("Kain tenun tradisional Nusa Tenggara Timur umumnya dibuat dengan teknik ...", "menyusun benang menjadi motif tenun", ["mencetak pola dengan mesin cetak koran", "mengukir batu", "melebur logam"], "Tenun ikat dibuat dengan mengikat dan mewarnai benang sebelum ditenun menjadi kain bermotif.", "Perhatikan proses pembuatan kain dengan benang."),
+    item("Pada teknik tenun ikat yang berkembang di berbagai wilayah Nusa Tenggara Timur, proses pembentukan motif dilakukan dengan ...", "mengikat dan mewarnai benang sebelum ditenun", ["mencetak pola dengan mesin cetak koran", "mengukir batu", "melebur logam"], "Dalam teknik ikat, bagian benang diikat dan diwarnai sebelum benang ditenun. Tradisi tenun di Nusa Tenggara Timur beragam; soal ini menanyakan teknik ikat secara khusus.", "Perhatikan kapan benang diberi ikatan dan warna dalam teknik ikat."),
     item("Banyak wilayah Nusa Tenggara memiliki musim kering yang nyata, sehingga penting untuk ...", "menyimpan dan menggunakan air secara bijak", ["membiarkan sumber air tercemar", "membuang air bersih", "menghilangkan daerah resapan"], "Pengelolaan air yang baik penting ketika curah hujan berubah menurut musim.", "Pilih kebiasaan yang membantu saat kemarau."),
     item("Teluk Kupang menjadi bagian dari lingkungan ...", "pesisir dan laut", ["hutan tundra", "pegunungan salju", "gurun berbatu"], "Teluk Kupang adalah kawasan perairan pesisir yang berdekatan dengan kota.", "Kata teluk menunjukkan bagian laut yang menjorok ke daratan."),
   ],
@@ -190,6 +190,167 @@ const BAITURRAHMAN_SOURCE = "https://www.indonesia.travel/id/id/destination/suma
 const TSUNAMI_MUSEUM_SOURCE = "https://www.indonesia.travel/id/id/travel-ideas/pilgrimage/museum-tsunami-aceh";
 const KRUENG_ACEH_SOURCE = "https://dishub.acehprov.go.id/2019/10/29/krueng-aceh-histori-dan-potensi/";
 const SAMAN_SOURCE = "https://ich.unesco.org/en/lists?USL=00509";
+const BANJARBARU_CAPITAL_SOURCE = "https://peraturan.bpk.go.id/Details/202556/uu-no-8-tahun-2022";
+
+// Lima rujukan per pos mengikuti urutan soal dalam QUESTION_BANK. Sumber resmi
+// ini memberi jejak editorial pada seluruh butir umum; soal Sabang dan Banda
+// Aceh memakai rujukan per-butir yang sudah dicantumkan di definisinya.
+const QUESTION_SOURCE_REFERENCES: Readonly<Record<string, readonly string[]>> = {
+  medan: [
+    "https://www.indonesia.travel/id/id/travel-ideas/adventure/38-destinations-in-indonesia",
+    "https://www.indonesia.travel/id/id/destination/sumatra/north-sumatra/istana-maimun",
+    "https://www.indonesia.travel/id/id/travel-ideas/heritage/tempat-bersejarah-di-medan",
+    "https://www.indonesia.travel/id/id/travel-ideas/heritage/tempat-bersejarah-di-medan",
+    "https://www.indonesia.travel/id/id/destination/sumatra/north-sumatra/lake-toba",
+  ],
+  palembang: [
+    "https://www.indonesia.travel/id/id/destination/sumatra/south-sumatra",
+    "https://www.indonesia.travel/id/id/destination/sumatra/south-sumatra/jembatan-ampera",
+    "https://www.indonesia.travel/id/id/destination/sumatra/south-sumatra/jembatan-ampera",
+    "https://www.indonesia.travel/id/id/destination/sumatra/south-sumatra",
+    "https://www.indonesia.travel/id/id/travel-ideas/gastronomy/makanan-khas-palembang",
+  ],
+  jakarta: [
+    "https://www.indonesia.travel/id/id/destination/java/jakarta/dki-jakarta",
+    "https://www.indonesia.travel/id/id/destination/java/jakarta/dki-jakarta---national-monument",
+    "https://www.indonesia.travel/id/id/travel-ideas/heritage/explore-jakarta-kota-tua-today-s-old-batavia",
+    "https://www.indonesia.travel/id/id/travel-ideas/heritage/looking-for-a-historical-trip-in-jakarta-these-spots-will-send-you-back-in-time",
+    "https://www.jakarta.go.id/index.php/landmark-jakarta",
+  ],
+  bandung: [
+    "https://www.indonesia.travel/id/id/destination/java/west-java",
+    "https://www.indonesia.travel/id/id/travel-ideas/heritage/gedung-sate",
+    "https://www.indonesia.travel/id/id/travel-ideas/heritage/tempat-bersejarah-di-bandung",
+    "https://www.indonesia.travel/id/id/travel-ideas/heritage/tempat-bersejarah-di-bandung",
+    "https://www.indonesia.travel/id/id/destination/java/west-java",
+  ],
+  yogyakarta: [
+    "https://www.indonesia.travel/id/id/destination/java/yogyakarta/yogyakarta",
+    "https://www.indonesia.travel/id/id/destination/java/yogyakarta/karaton-ngayogyakarta",
+    "https://www.indonesia.travel/id/id/destination/java/yogyakarta/yogyakarta---malioboro",
+    "https://www.indonesia.travel/id/id/destination/java/yogyakarta/yogyakarta",
+    "https://www.indonesia.travel/id/id/destination/java/yogyakarta/yogyakarta",
+  ],
+  denpasar: [
+    "https://www.indonesia.travel/id/id/destination/bali-nusa-tenggara/bali",
+    "https://www.indonesia.travel/id/id/destination/bali-nusa-tenggara/bali/museum-bali",
+    "https://www.indonesia.travel/id/id/destination/bali-nusa-tenggara/bali/taman-puputan",
+    "https://www.indonesia.travel/id/id/destination/bali-nusa-tenggara/bali/bali---subak",
+    "https://www.indonesia.travel/id/id/destination/bali-nusa-tenggara/bali",
+  ],
+  pontianak: [
+    "https://www.indonesia.travel/id/id/destination/kalimantan/west-kalimantan/pontianak",
+    "https://www.indonesia.travel/id/id/destination/kalimantan/west-kalimantan/pontianak",
+    "https://www.indonesia.travel/id/id/destination/kalimantan/west-kalimantan/pontianak---the-equatorial-monument",
+    "https://www.indonesia.travel/id/id/destination/kalimantan/west-kalimantan/pontianak",
+    "https://www.indonesia.travel/id/id/destination/kalimantan/west-kalimantan/pontianak",
+  ],
+  "palangka-raya": [
+    "https://www.indonesia.travel/id/id/destination/kalimantan/central-kalimantan",
+    "https://www.indonesia.travel/id/id/destination/kalimantan/central-kalimantan",
+    "https://www.indonesia.travel/id/id/destination/kalimantan/central-kalimantan/museum-balanga",
+    "https://www.indonesia.travel/id/id/destination/kalimantan/central-kalimantan",
+    "https://www.indonesia.travel/id/id/destination/kalimantan/central-kalimantan",
+  ],
+  banjarmasin: [
+    BANJARBARU_CAPITAL_SOURCE,
+    "https://www.indonesia.travel/id/id/destination/kalimantan/south-kalimantan/banjarmasin",
+    "https://www.indonesia.travel/id/id/destination/kalimantan/south-kalimantan/banjarmasin",
+    "https://www.indonesia.travel/id/id/destination/kalimantan/south-kalimantan/banjarmasin---sasirangan",
+    "https://www.indonesia.travel/id/id/destination/kalimantan/south-kalimantan",
+  ],
+  samarinda: [
+    "https://www.indonesia.travel/id/id/destination/kalimantan/east-kalimantan",
+    "https://www.indonesia.travel/id/id/travel-ideas/culture/sungai-mahakam",
+    "https://www.indonesia.travel/id/id/travel-ideas/culture/tenun-samarinda",
+    "https://www.indonesia.travel/id/id/destination/kalimantan/east-kalimantan",
+    "https://www.indonesia.travel/id/id/travel-ideas/culture/sungai-mahakam",
+  ],
+  makassar: [
+    "https://www.indonesia.travel/id/id/destination/sulawesi/south-sulawesi/makassar",
+    "https://www.indonesia.travel/id/id/destination/sulawesi/south-sulawesi/benteng-rotterdam",
+    "https://ich.unesco.org/en/RL/pinisi-art-of-boatbuilding-in-south-sulawesi-01197",
+    "https://www.indonesia.travel/id/id/travel-ideas/adventure/fascinating-things-to-see-and-do-when-in-makassar",
+    "https://www.indonesia.travel/id/id/destination/sulawesi/south-sulawesi/makassar",
+  ],
+  palu: [
+    "https://www.indonesia.travel/id/id/destination/sulawesi/central-sulawesi",
+    "https://www.indonesia.travel/id/id/destination/sulawesi/central-sulawesi/palu",
+    "https://www.bmkg.go.id/gempabumi/ulasan-guncangan-tanah/ulasan-guncangan-tanah-akibat-gempabumi-utara-donggala-sulteng-28-september-2018",
+    "https://www.bmkg.go.id/siaran-pers/peringatan-6-tahun-tsunami-palu-bmkg-laksanakan-latihan-uji-komunikasi-gempa-bumi-dan-tsunami",
+    "https://www.indonesia.travel/id/id/destination/sulawesi/central-sulawesi/palu",
+  ],
+  gorontalo: [
+    "https://www.indonesia.travel/id/id/destination/sulawesi/gorontalo",
+    "https://www.indonesia.travel/gb/en/travel-ideas/culture/dulohupa",
+    "https://www.indonesia.travel/id/id/travel-ideas/culture/biliu-and-paluwala-traditional-attire",
+    "https://www.indonesia.travel/id/id/destination/sulawesi/gorontalo",
+    "https://www.indonesia.travel/id/id/destination/sulawesi/gorontalo",
+  ],
+  manado: [
+    "https://www.indonesia.travel/id/id/destination/sulawesi/north-sulawesi",
+    "https://www.indonesia.travel/id/id/destination/sulawesi/north-sulawesi/manado---bunaken",
+    "https://www.indonesia.travel/id/id/destination/sulawesi/north-sulawesi",
+    "https://www.indonesia.travel/id/id/travel-ideas/adventure/exciting-experiences-in-and-around-manado",
+    "https://www.indonesia.travel/id/id/destination/sulawesi/north-sulawesi/manado---bunaken",
+  ],
+  mataram: [
+    "https://www.indonesia.travel/id/id/destination/bali-nusa-tenggara/west-nusa-tenggara",
+    "https://www.indonesia.travel/id/id/destination/bali-nusa-tenggara/west-nusa-tenggara/lombok",
+    "https://www.indonesia.travel/id/id/destination/bali-nusa-tenggara/west-nusa-tenggara/lombok",
+    "https://www.indonesia.travel/id/en/muslim-friendly-travel/attraction/islamic-center-ntb",
+    "https://www.indonesia.travel/id/id/destination/bali-nusa-tenggara/west-nusa-tenggara",
+  ],
+  bima: [
+    "https://www.indonesia.travel/id/id/destination/bali-nusa-tenggara/west-nusa-tenggara",
+    "https://www.indonesia.travel/id/id/destination/bali-nusa-tenggara/west-nusa-tenggara",
+    "https://www.indonesia.travel/id/id/destination/bali-nusa-tenggara/west-nusa-tenggara/upt-museum-asi-mbojo",
+    "https://www.indonesia.travel/id/id/destination/bali-nusa-tenggara/west-nusa-tenggara/upt-museum-asi-mbojo",
+    "https://www.indonesia.travel/id/id/destination/bali-nusa-tenggara/west-nusa-tenggara",
+  ],
+  "labuan-bajo": [
+    "https://www.indonesia.travel/id/id/travel-ideas/marine/9-destinasi-sailing-snorkeling-di-labuan-bajo",
+    "https://www.indonesia.travel/id/id/travel-ideas/marine/3-hari-2-malam-menjelajahi-labuan-bajo",
+    "https://www.indonesia.travel/id/id/destination/bali-nusa-tenggara/east-nusa-tenggara/labuan-bajo---komodo-national-park",
+    "https://www.indonesia.travel/id/id/destination/bali-nusa-tenggara/east-nusa-tenggara/labuan-bajo---komodo-national-park",
+    "https://www.indonesia.travel/id/id/destination/bali-nusa-tenggara/east-nusa-tenggara/labuan-bajo---komodo-national-park",
+  ],
+  kupang: [
+    "https://www.indonesia.travel/id/id/destination/bali-nusa-tenggara/east-nusa-tenggara",
+    "https://www.indonesia.travel/id/id/destination/bali-nusa-tenggara/east-nusa-tenggara/kupang-on-timor",
+    "https://www.indonesia.travel/id/id/destination/bali-nusa-tenggara/east-nusa-tenggara/kupang-on-timor",
+    "https://www.indonesia.travel/id/id/destination/bali-nusa-tenggara/east-nusa-tenggara",
+    "https://www.indonesia.travel/id/id/destination/bali-nusa-tenggara/east-nusa-tenggara/kupang-on-timor",
+  ],
+  ambon: [
+    "https://www.indonesia.travel/id/id/destination/maluku-papua/maluku/ambon",
+    "https://www.indonesia.travel/id/id/destination/maluku-papua/maluku/ambon",
+    "https://www.indonesia.travel/id/id/destination/maluku-papua/maluku/ambon",
+    "https://www.indonesia.travel/id/id/destination/maluku-papua/maluku/ambon",
+    "https://www.indonesia.travel/id/id/destination/maluku-papua/maluku/ambon",
+  ],
+  ternate: [
+    "https://www.indonesia.travel/id/id/destination/maluku-papua/north-maluku",
+    "https://www.indonesia.travel/id/id/destination/maluku-papua/north-maluku/ternate-and-tidore",
+    "https://www.indonesia.travel/id/id/destination/maluku-papua/north-maluku/ternate-and-tidore",
+    "https://www.indonesia.travel/id/id/travel-ideas/gastronomy/afo-clove-gastronomy-tour",
+    "https://www.indonesia.travel/id/id/destination/maluku-papua/north-maluku/ternate-and-tidore",
+  ],
+  jayapura: [
+    "https://www.indonesia.travel/id/id/destination/maluku-papua/papua/jayapura",
+    "https://www.indonesia.travel/id/id/destination/maluku-papua/papua/jayapura",
+    "https://www.indonesia.travel/id/id/destination/maluku-papua/papua/jayapura---lake-sentani",
+    "https://www.indonesia.travel/id/id/destination/maluku-papua/papua/jayapura",
+    "https://www.indonesia.travel/id/id/destination/maluku-papua/papua/jayapura",
+  ],
+  merauke: [
+    "https://www.indonesia.travel/id/id/destination/maluku-papua/papua-selatan/merauke",
+    "https://www.indonesia.travel/id/id/destination/maluku-papua/papua-selatan/merauke---wasur-national-park",
+    "https://www.indonesia.travel/id/id/destination/maluku-papua/papua-selatan/merauke",
+    "https://www.indonesia.travel/id/id/destination/maluku-papua/papua-selatan/merauke---wasur-national-park",
+    "https://www.indonesia.travel/id/id/destination/maluku-papua/papua-selatan/merauke---wasur-national-park",
+  ],
+};
 
 const BANDA_ACEH_QUESTIONS_BY_GRADE: Readonly<Record<number, readonly ExpeditionQuestionSpec[]>> = {
   4: [
@@ -303,9 +464,17 @@ function buildBankEntries(): BankEntry[] {
       if (!questions || questions.length !== 5) {
         throw new Error(`Bank ekspedisi untuk ${stop.id}, kelas ${grade} harus berisi tepat lima soal.`);
       }
+      if (
+        stop.id !== "sabang" &&
+        stop.id !== "banda-aceh" &&
+        QUESTION_SOURCE_REFERENCES[stop.id]?.length !== questions.length
+      ) {
+        throw new Error(`Setiap soal di pos ${stop.id} harus memiliki satu rujukan editorial.`);
+      }
 
       return questions.map((spec, index) => {
         const id = `expedition-${stop.id}-g${grade}-${index + 1}`;
+        const sourceReference = spec.sourceReference ?? QUESTION_SOURCE_REFERENCES[stop.id]?.[index];
         const { options, correctId } = choices(
           createRng(id),
           spec.answer,
@@ -324,11 +493,11 @@ function buildBankEntries(): BankEntry[] {
           contextRef: `expedition-${stop.id}`,
           explanation: spec.explanation,
           hint: spec.hint,
-          ...(spec.sourceReference
+          ...(sourceReference
             ? {
                 editorialReview: {
                   status: "pending_review" as const,
-                  sourceReference: spec.sourceReference,
+                  sourceReference,
                 },
               }
             : {}),
