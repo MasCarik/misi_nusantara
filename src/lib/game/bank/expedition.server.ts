@@ -508,6 +508,19 @@ function buildGradeProgression(
   }
 }
 
+function buildSourceClaimCheck(
+  stopName: string,
+  spec: ExpeditionQuestionSpec
+): ExpeditionQuestionSpec {
+  const draftClaim = spec.distractors[0];
+  return {
+    ...spec,
+    prompt: `Dalam laporan, jawaban draf untuk pertanyaan (${spec.prompt}) adalah ${draftClaim}. Setelah mencocokkannya dengan sumber Pos ${stopName}, koreksi fakta yang tepat adalah ...`,
+    explanation: `${spec.explanation} Klaim draf ${draftClaim} tidak sesuai dengan fakta yang dirujuk. Periksa sumber Pos ${stopName}, lalu pilih koreksi yang didukung bukti.`,
+    hint: `Bandingkan klaim draf ${draftClaim} dengan sumber Pos ${stopName}. ${spec.hint}`,
+  };
+}
+
 function buildBankEntries(): BankEntry[] {
   return EXPEDITION_STOPS.flatMap((stop) => {
     return GRADE_LEVELS.flatMap((grade) => {
@@ -529,7 +542,9 @@ function buildBankEntries(): BankEntry[] {
 
       return questions.map((baseSpec, index) => {
         const spec = stop.id === "sabang" || stop.id === "banda-aceh"
-          ? baseSpec
+          ? grade === 9
+            ? buildSourceClaimCheck(stop.name, baseSpec)
+            : baseSpec
           : buildGradeProgression(stop.name, grade, baseSpec);
         const id = `expedition-${stop.id}-g${grade}-${index + 1}`;
         const sourceReference = spec.sourceReference ?? QUESTION_SOURCE_REFERENCES[stop.id]?.[index];

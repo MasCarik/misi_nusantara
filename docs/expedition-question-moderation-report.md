@@ -85,7 +85,7 @@ Rujukan per butir lainnya dicatat di `editorialReview.sourceReference`. Sumber d
 
 ## Quality gate
 
-- `npm test`: 495 tes lulus.
+- `npm test`: 497 tes lulus.
 - `npm run lint`: lulus.
 - `npx tsc --noEmit`: lulus.
 - `npm run build`: lulus.
@@ -98,6 +98,8 @@ Rujukan per butir lainnya dicatat di `editorialReview.sourceReference`. Sumber d
 - `src/lib/game/bank/expedition-migration.test.ts`: memeriksa kesesuaian 660 prompt aplikasi dengan migration.
 - `scripts/generate-expedition-grade-progression-migration.ts`: generator migration forward-only.
 - `supabase/migrations/20261231190000_expedition_grade_progression_all_stops.sql`: sinkronisasi 660 prompt ke database.
+- `scripts/generate-sabang-banda-claim-review-migration.ts`: generator pembaruan prompt pemeriksaan klaim kelas 9.
+- `supabase/migrations/20261231200000_sabang_banda_source_claim_review.sql`: sinkronisasi 10 prompt kelas 9 Sabang dan Banda Aceh.
 
 ## Rilis dan database
 
@@ -105,3 +107,9 @@ Rujukan per butir lainnya dicatat di `editorialReview.sourceReference`. Sumber d
 - Deployment produksi Vercel: Ready pada `https://misinusantara.vercel.app`.
 - Migration `20261231190000_expedition_grade_progression_all_stops.sql` diterapkan ke Supabase produksi setelah deployment.
 - Verifikasi `supabase migration list --remote` menunjukkan migration lokal dan remote sama-sama tercatat sampai `20261231190000`.
+
+## Tambahan Sabang dan Banda Aceh
+
+Kedua pos sudah memiliki variasi tugas kelas 4–8. Untuk melengkapi progresi, seluruh 10 soal kelas 9 kini meminta siswa memeriksa jawaban draf terhadap sumber pos. Kunci pilihan tetap, dan pembahasan serta petunjuk memberi alasan untuk menguji klaim tersebut. Migration baru hanya mengubah prompt karena pembahasan dan petunjuk berasal dari bank aplikasi, bukan kolom tabel `questions`.
+
+Quality gates setelah tambahan: 497 tes lulus, lint lulus, typecheck lulus, dan build lulus. Migration `20261231200000` masih menunggu commit, deployment, lalu penerapan database.

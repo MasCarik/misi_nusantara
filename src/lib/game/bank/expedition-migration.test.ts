@@ -26,6 +26,10 @@ const ALL_STOPS_PROGRESSION_MIGRATION = readFileSync(
   join(process.cwd(), "supabase/migrations/20261231190000_expedition_grade_progression_all_stops.sql"),
   "utf8"
 );
+const SABANG_BANDA_CLAIM_MIGRATION = readFileSync(
+  join(process.cwd(), "supabase/migrations/20261231200000_sabang_banda_source_claim_review.sql"),
+  "utf8"
+);
 
 function rowIds(section: string, pattern: RegExp): string[] {
   return [...section.matchAll(pattern)].map((match) => match[1]!);
@@ -127,10 +131,12 @@ describe("seed bank ekspedisi", () => {
     const revised = [...PROGRESSION_MIGRATION.matchAll(/\(\$\$([^$]+)\$\$, \$\$([^$]*)\$\$\)/g)]
       .map((match) => [match[1]!, match[2]!]);
 
-    expect(revised.filter(([questionId]) => !questionId.endsWith("-5"))).toEqual(
-      expected.filter(([questionId]) => !questionId.endsWith("-5"))
+    expect(revised.filter(([questionId]) => !questionId.endsWith("-5") && !questionId.includes("-g9-"))).toEqual(
+      expected.filter(([questionId]) => !questionId.endsWith("-5") && !questionId.includes("-g9-"))
     );
-    for (const [questionId, prompt] of expected.filter(([id]) => id.endsWith("-5"))) {
+    for (const [questionId, prompt] of expected.filter(([id]) =>
+      id.endsWith("-5") && !id.includes("-g9-")
+    )) {
       expect(DISTRACTOR_MIGRATION).toContain(`when $$${questionId}$$ then $$${prompt}$$`);
     }
     expect(PROGRESSION_MIGRATION).toContain("set prompt = revised.prompt");
@@ -140,10 +146,13 @@ describe("seed bank ekspedisi", () => {
 
   it("menyinkronkan 30 prompt Banda Aceh dan pengecoh asal Tari Saman", () => {
     const expected = EXPEDITION_BANK_ENTRIES
-      .filter(({ question }) => question.contextRef === "expedition-banda-aceh")
+      .filter(({ question }) =>
+        question.contextRef === "expedition-banda-aceh" && question.grade !== 9
+      )
       .map(({ question }) => [question.id, question.prompt]);
     const revised = [...BANDA_ACEH_MIGRATION.matchAll(/\(\$\$([^$]+)\$\$, \$\$([^$]*)\$\$\)/g)]
-      .map((match) => [match[1]!, match[2]!]);
+      .map((match) => [match[1]!, match[2]!])
+      .filter(([questionId]) => !questionId.includes("-g9-"));
     expect(revised).toEqual(expected);
 
     const rawQuestionSection = MIGRATION.split("insert into public.questions")[1];
@@ -196,5 +205,22 @@ describe("seed bank ekspedisi", () => {
     expect(revised).toEqual(expected);
     expect(ALL_STOPS_PROGRESSION_MIGRATION).toContain("updated_count <> 660");
     expect(ALL_STOPS_PROGRESSION_MIGRATION).not.toContain("public.question_keys");
+  });
+
+  it("menyinkronkan prompt, pembahasan, dan petunjuk pemeriksaan klaim Sabang serta Banda Aceh", () => {
+    const expected = EXPEDITION_BANK_ENTRIES
+      .filter(({ question }) =>
+        (question.contextRef === "expedition-sabang" || question.contextRef === "expedition-banda-aceh") &&
+        question.grade === 9
+      )
+      .map(({ question }) => [question.id, question.prompt]);
+    const revised = [...SABANG_BANDA_CLAIM_MIGRATION.matchAll(
+      /^\s+\(\$\$([^$]+)\$\$, \$\$([^$]*)\$\$\),?$/gm
+    )].map((match) => [match[1]!, match[2]!]);
+
+    expect(expected).toHaveLength(10);
+    expect(revised).toEqual(expected);
+    expect(SABANG_BANDA_CLAIM_MIGRATION).toContain("updated_count <> 10");
+    expect(SABANG_BANDA_CLAIM_MIGRATION).not.toContain("public.question_keys");
   });
 });

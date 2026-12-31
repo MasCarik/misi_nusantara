@@ -70,6 +70,22 @@ describe("bank soal ekspedisi", () => {
     }
   });
 
+  it("mengubah seluruh soal kelas 9 Sabang dan Banda Aceh menjadi pemeriksaan klaim berbasis sumber", () => {
+    for (const stopId of ["sabang", "banda-aceh"] as const) {
+      const questions = EXPEDITION_BANK_ENTRIES.filter(({ question }) =>
+        question.contextRef === `expedition-${stopId}` && question.grade === 9
+      );
+      expect(questions, stopId).toHaveLength(5);
+      for (const { question } of questions) {
+        expect(question.prompt, question.id).toContain("jawaban draf");
+        expect(question.prompt, question.id).toContain("sumber Pos");
+        expect(question.explanation, question.id).toContain("tidak sesuai dengan fakta yang dirujuk");
+        expect(question.hint, question.id).toContain("Bandingkan klaim draf");
+        expect(question.editorialReview?.sourceReference, question.id).toMatch(/^https:\/\//);
+      }
+    }
+  });
+
   it("memberi progresi kelas, pembahasan, petunjuk, dan sumber pada semua pos lain", () => {
     for (const stop of EXPEDITION_STOPS.filter(
       ({ id }) => id !== "sabang" && id !== "banda-aceh"
