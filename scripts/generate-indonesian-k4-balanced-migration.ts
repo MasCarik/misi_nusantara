@@ -4,7 +4,7 @@ import { BANK_ENTRIES } from "../src/lib/game/bank/catalog.server";
 
 const outputPath = resolve(
   process.cwd(),
-  "supabase/migrations/20270101000400_add_indonesian_k4_antonim_questions.sql"
+  "supabase/migrations/20270101000500_rebalance_indonesian_k4_curriculum_bank.sql"
 );
 
 function sqlText(value: string): string {
@@ -23,9 +23,17 @@ function batches<T>(values: readonly T[], size: number): T[][] {
   return result;
 }
 
-const entries = BANK_ENTRIES.filter(({ question }) => question.id.startsWith("bi4-kosakata-antonim-"));
+const prefixes = [
+  "bi4-kosakata-antonim-",
+  "bi4-sastra-",
+  "bi4-informasi-",
+  "bi4-prosedur-",
+  "bi4-kaidah-",
+  "bi4-komunikasi-",
+];
+const entries = BANK_ENTRIES.filter(({ question }) => prefixes.some((prefix) => question.id.startsWith(prefix)));
 if (entries.length !== 190) {
-  throw new Error(`Kumpulan antonim Bahasa Indonesia kelas 4 seharusnya 190 soal, ditemukan ${entries.length}.`);
+  throw new Error(`Kumpulan tambahan Bahasa Indonesia kelas 4 seharusnya 190 soal, ditemukan ${entries.length}.`);
 }
 
 const ids = new Set<string>();
@@ -53,13 +61,36 @@ const keyStatements = batches(entries, 150).map((batch) => {
   return `insert into public.question_keys (question_id, correct_option_id, accepted_answers) values\n${rows.join(",\n")}\non conflict (question_id) do update set\n  correct_option_id = excluded.correct_option_id,\n  accepted_answers = excluded.accepted_answers;`;
 });
 
+const objectives = [
+  ["bi-4-teks-sastra", "Peserta didik dapat menemukan tokoh, peristiwa, hubungan sebab, dan petunjuk sikap dalam teks sastra sederhana."],
+  ["bi-4-teks-informasi", "Peserta didik dapat memahami gagasan utama, rincian pendukung, dan simpulan dari teks informasi sederhana."],
+  ["bi-4-teks-prosedur", "Peserta didik dapat memahami tujuan, perlengkapan, dan urutan langkah dalam teks prosedur sederhana."],
+  ["bi-4-kaidah-bahasa", "Peserta didik dapat menggunakan struktur kalimat dasar, kosakata, huruf kapital, dan tanda baca dengan tepat."],
+  ["bi-4-komunikasi-lisan", "Peserta didik dapat menanggapi, menyampaikan pendapat, dan menceritakan informasi secara santun dan jelas."],
+] as const;
+const objectiveRows = objectives.map(([id, description]) => {
+  const topicId = `(select topic.id from public.topics topic where topic.subject_id = 'bahasa-indonesia' and topic.grade_level = 4 and topic.name = 'Bank utama Misi Nusantara - Kelas 4')`;
+  return `  (${sqlText(id)}, ${topicId}, ${sqlText(id)}, ${sqlText(description)}, array['bernalar-kritis']::text[])`;
+});
+const objectiveStatement = `insert into public.learning_objectives (id, topic_id, code, description, pancasila_dimensions) values\n${objectiveRows.join(",\n")}\non conflict (id) do update set\n  topic_id = excluded.topic_id,\n  code = excluded.code,\n  description = excluded.description,\n  pancasila_dimensions = excluded.pancasila_dimensions;`;
+
 const migration = [
-  "-- Generated from the server-owned grade 4 Indonesian vocabulary bank. Rerunning is safe.",
+  "-- Rebalance the Indonesian grade 4 bank across Phase B skills. Rerunning is safe.",
   "begin;",
+  "-- Keep an item readable when an unfinished session already contains it.",
+  "update public.questions question set is_published = false",
+  "where question.id like 'bi4-kosakata-antonim-%'",
+  "  and question.id !~ '^bi4-kosakata-antonim-d[1-5]-[1-8]$'",
+  "  and not exists (",
+  "    select 1 from public.session_question_manifest manifest",
+  "    join public.game_sessions session on session.id = manifest.session_id",
+  "    where manifest.question_id = question.id and session.status = 'in_progress'",
+  "  );",
+  objectiveStatement,
   ...questionStatements,
   ...keyStatements,
   "commit;",
 ].join("\n\n") + "\n";
 
 writeFileSync(outputPath, migration, "utf8");
-console.log(`Generated ${entries.length} grade 4 Indonesian questions and answer keys at ${outputPath}`);
+console.log(`Generated a balanced ${entries.length}-question grade 4 Indonesian supplement at ${outputPath}`);

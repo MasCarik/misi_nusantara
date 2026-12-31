@@ -137,9 +137,9 @@ function makeFamily(
 }
 
 export const BAHASA_INDONESIA_K4_ANTONIM_FAMILIES: readonly QuestionFamily[] = [
-  makeFamily("bi4-kosakata-antonim-d1", EASY_1, 38, 1),
-  makeFamily("bi4-kosakata-antonim-d2", EASY_2, 38, 2),
-  makeFamily("bi4-kosakata-antonim-d3", MEDIUM, 66, 3),
-  makeFamily("bi4-kosakata-antonim-d4", HARD_1, 24, 4),
-  makeFamily("bi4-kosakata-antonim-d5", HARD_2, 24, 5),
+  makeFamily("bi4-kosakata-antonim-d1", EASY_1, 8, 1),
+  makeFamily("bi4-kosakata-antonim-d2", EASY_2, 8, 2),
+  makeFamily("bi4-kosakata-antonim-d3", MEDIUM, 8, 3),
+  makeFamily("bi4-kosakata-antonim-d4", HARD_1, 8, 4),
+  makeFamily("bi4-kosakata-antonim-d5", HARD_2, 8, 5),
 ];

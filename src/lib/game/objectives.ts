@@ -79,6 +79,16 @@ export const OBJECTIVE_DESCRIPTIONS: Readonly<Record<string, string>> = {
     "Peserta didik dapat menemukan ide pokok dalam paragraf.",
   "bi-4-kosakata":
     "Peserta didik dapat menentukan sinonim dan antonim kata.",
+  "bi-4-teks-sastra":
+    "Peserta didik dapat menemukan tokoh, peristiwa, hubungan sebab, dan petunjuk sikap dalam teks sastra sederhana.",
+  "bi-4-teks-informasi":
+    "Peserta didik dapat memahami gagasan utama, rincian pendukung, dan simpulan dari teks informasi sederhana.",
+  "bi-4-teks-prosedur":
+    "Peserta didik dapat memahami tujuan, perlengkapan, dan urutan langkah dalam teks prosedur sederhana.",
+  "bi-4-kaidah-bahasa":
+    "Peserta didik dapat menggunakan struktur kalimat dasar, kosakata, huruf kapital, dan tanda baca dengan tepat.",
+  "bi-4-komunikasi-lisan":
+    "Peserta didik dapat menanggapi, menyampaikan pendapat, dan menceritakan informasi secara santun dan jelas.",
   "bi-5-kalimat-efektif":
     "Peserta didik dapat mengenali kalimat efektif dan memperbaiki kalimat yang tidak efektif.",
   "bi-6-kata-baku":

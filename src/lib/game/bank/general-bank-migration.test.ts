@@ -32,6 +32,10 @@ const INDONESIAN_K4_ANTONIM_MIGRATION = readFileSync(
   join(process.cwd(), "supabase/migrations/20270101000400_add_indonesian_k4_antonim_questions.sql"),
   "utf8"
 );
+const INDONESIAN_K4_REBALANCE_MIGRATION = readFileSync(
+  join(process.cwd(), "supabase/migrations/20270101000500_rebalance_indonesian_k4_curriculum_bank.sql"),
+  "utf8"
+);
 const GENERAL_QUESTIONS = BANK_ENTRIES.filter(
   ({ question }) => !question.contextRef?.startsWith("expedition-")
 );
@@ -64,6 +68,14 @@ describe("seed bank umum untuk sesi akun", () => {
           question_id text primary key references public.questions(id), correct_option_id text,
           accepted_answers text[] not null default '{}'
         );
+        create table public.game_sessions (
+          id uuid primary key, status text not null
+        );
+        create table public.session_question_manifest (
+          session_id uuid not null references public.game_sessions(id),
+          question_id text not null references public.questions(id),
+          primary key (session_id, question_id)
+        );
       `);
 
       await db.exec(MIGRATION);
@@ -80,16 +92,25 @@ describe("seed bank umum untuk sesi akun", () => {
       await db.exec(MATH_400_SUPPLEMENT_MIGRATION);
       await db.exec(INDONESIAN_K4_ANTONIM_MIGRATION);
       await db.exec(INDONESIAN_K4_ANTONIM_MIGRATION);
+      await db.exec(`
+        insert into public.game_sessions (id, status)
+        values ('00000000-0000-0000-0000-000000000004', 'in_progress');
+        insert into public.session_question_manifest (session_id, question_id)
+        values ('00000000-0000-0000-0000-000000000004', 'bi4-kosakata-antonim-d1-9');
+      `);
+      await db.exec(INDONESIAN_K4_REBALANCE_MIGRATION);
+      await db.exec(INDONESIAN_K4_REBALANCE_MIGRATION);
 
       const counts = await db.query<{ questions: number; keys: number; objectives: number }>(`
         select
           (select count(*)::int from public.questions where is_published) as questions,
-          (select count(*)::int from public.question_keys) as keys,
+          (select count(*)::int from public.question_keys k
+            join public.questions q on q.id = k.question_id where q.is_published) as keys,
           (select count(*)::int from public.learning_objectives) as objectives
       `);
       expect(counts.rows[0]).toEqual({
-        questions: GENERAL_QUESTIONS.length,
-        keys: GENERAL_QUESTIONS.length,
+        questions: GENERAL_QUESTIONS.length + 1,
+        keys: GENERAL_QUESTIONS.length + 1,
         objectives: new Set(GENERAL_QUESTIONS.map(({ question }) => question.objectiveId)).size,
       });
 
@@ -164,22 +185,48 @@ describe("seed bank umum untuk sesi akun", () => {
         select count(*)::int as count, count(k.question_id)::int as keyed
         from public.questions q
         left join public.question_keys k on k.question_id = q.id
-        where q.id like 'bi4-kosakata-antonim-%'
+        where q.id like 'bi4-kosakata-antonim-%' and q.is_published
       `);
-      expect(indonesianSupplements.rows).toEqual([{ count: 190, keyed: 190 }]);
+      expect(indonesianSupplements.rows).toEqual([{ count: 41, keyed: 41 }]);
 
       const indonesianDifficulty = await db.query<{ difficulty: number; count: number }>(`
         select difficulty, count(*)::int as count
         from public.questions
-        where id like 'bi4-kosakata-antonim-%'
+        where id like 'bi4-kosakata-antonim-%' and is_published
         group by difficulty order by difficulty
       `);
       expect(indonesianDifficulty.rows).toEqual([
-        { difficulty: 1, count: 38 },
-        { difficulty: 2, count: 38 },
-        { difficulty: 3, count: 66 },
-        { difficulty: 4, count: 24 },
-        { difficulty: 5, count: 24 },
+        { difficulty: 1, count: 9 },
+        { difficulty: 2, count: 8 },
+        { difficulty: 3, count: 8 },
+        { difficulty: 4, count: 8 },
+        { difficulty: 5, count: 8 },
+      ]);
+      const unfinishedSessionQuestion = await db.query<{ is_published: boolean }>(`
+        select question.is_published
+        from public.questions question
+        join public.session_question_manifest manifest on manifest.question_id = question.id
+        join public.game_sessions session on session.id = manifest.session_id
+        where session.status = 'in_progress'
+          and question.id = 'bi4-kosakata-antonim-d1-9'
+      `);
+      expect(unfinishedSessionQuestion.rows).toEqual([{ is_published: true }]);
+
+      const skillSupplements = await db.query<{ objective_id: string; count: number; keyed: number }>(`
+        select q.objective_id, count(*)::int as count, count(k.question_id)::int as keyed
+        from public.questions q
+        left join public.question_keys k on k.question_id = q.id
+        where q.id like 'bi4-sastra-%' or q.id like 'bi4-informasi-%'
+          or q.id like 'bi4-prosedur-%' or q.id like 'bi4-kaidah-%'
+          or q.id like 'bi4-komunikasi-%'
+        group by q.objective_id order by q.objective_id
+      `);
+      expect(skillSupplements.rows).toEqual([
+        { objective_id: "bi-4-kaidah-bahasa", count: 30, keyed: 30 },
+        { objective_id: "bi-4-komunikasi-lisan", count: 30, keyed: 30 },
+        { objective_id: "bi-4-teks-informasi", count: 30, keyed: 30 },
+        { objective_id: "bi-4-teks-prosedur", count: 30, keyed: 30 },
+        { objective_id: "bi-4-teks-sastra", count: 30, keyed: 30 },
       ]);
     } finally {
       await db.close();
