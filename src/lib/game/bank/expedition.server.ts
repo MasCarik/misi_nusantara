@@ -492,16 +492,16 @@ function buildGradeProgression(
     case 8:
       return {
         ...spec,
-        prompt: `Dalam audit laporan, jawaban draf untuk pertanyaan “${sourceQuestion}” adalah “${firstDraft}”. Koreksi yang didukung sumber ialah ...`,
-        explanation: `${spec.explanation} Jawaban draf “${firstDraft}” tidak didukung untuk pertanyaan ini; gunakan fakta yang sesuai dengan rujukan Pos ${stopName}.`,
-        hint: `Bandingkan jawaban draf “${firstDraft}” dengan fakta yang diminta. ${spec.hint}`,
+        prompt: `Dalam audit laporan Pos ${stopName}, jawaban draf untuk pertanyaan (${sourceQuestion}) adalah ${firstDraft}. Dengan memakai sumber rujukan, fakta yang perlu dicatat ialah ...`,
+        explanation: `${spec.explanation} Jawaban draf ${firstDraft} tidak didukung oleh sumber untuk pertanyaan ini. Cocokkan catatan dengan rujukan Pos ${stopName}.`,
+        hint: `Bandingkan jawaban draf ${firstDraft} dengan pertanyaan dan sumber rujukan. ${spec.hint}`,
       };
     case 9:
       return {
         ...spec,
-        prompt: `Seorang editor menguji klaim “${secondDraft}”. Berdasarkan pertanyaan “${sourceQuestion}” dan rujukan wilayahnya, koreksi yang paling tepat adalah ...`,
-        explanation: `${spec.explanation} Editor perlu menolak klaim “${secondDraft}” karena tidak menjawab fakta yang diminta. Kesimpulan harus mengikuti informasi pada rujukan Pos ${stopName}.`,
-        hint: `Uji klaim “${secondDraft}” terhadap fakta yang ditanyakan. ${spec.hint}`,
+        prompt: `Seorang editor menguji klaim draf ${secondDraft} untuk pertanyaan (${sourceQuestion}). Setelah membandingkannya dengan sumber rujukan Pos ${stopName}, perbaikan fakta yang tepat adalah ...`,
+        explanation: `${spec.explanation} Klaim draf ${secondDraft} tidak sesuai dengan sumber untuk pertanyaan ini. Pilih koreksi yang didukung rujukan Pos ${stopName}.`,
+        hint: `Uji klaim draf ${secondDraft} terhadap sumber dan fakta yang ditanyakan. ${spec.hint}`,
       };
     default:
       throw new Error(`Progresi ekspedisi belum tersedia untuk kelas ${grade}.`);
@@ -587,6 +587,14 @@ function buildBankEntries(): BankEntry[] {
 
 export const EXPEDITION_BANK_ENTRIES = buildBankEntries();
 
+export const EXPEDITION_QUESTION_SOURCES: Readonly<Record<string, string>> =
+  Object.fromEntries(
+    EXPEDITION_BANK_ENTRIES.flatMap(({ question }) => {
+      const sourceUrl = question.editorialReview?.sourceReference;
+      return sourceUrl ? [[question.id, sourceUrl]] : [];
+    })
+  );
+
 export const EXPEDITION_QUESTIONS: readonly Question[] =
   EXPEDITION_BANK_ENTRIES.map(({ question }) => ({
     id: question.id,
@@ -598,6 +606,7 @@ export const EXPEDITION_QUESTIONS: readonly Question[] =
     subjectId: question.subjectId,
     grade: question.grade,
     contextRef: question.contextRef,
+    sourceUrl: EXPEDITION_QUESTION_SOURCES[question.id],
   }));
 
 export const EXPEDITION_OBJECTIVES = GRADE_LEVELS.map((grade) => ({

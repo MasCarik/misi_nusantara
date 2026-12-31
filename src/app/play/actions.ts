@@ -62,6 +62,7 @@ export interface PlayableQuestion {
   readonly subjectId: string;
   readonly grade: number;
   readonly contextRef?: string;
+  readonly sourceUrl?: string;
 }
 
 export interface SessionPayload {
@@ -114,6 +115,7 @@ function toPlayable(question: Question): PlayableQuestion {
     subjectId: question.subjectId,
     grade: question.grade,
     contextRef: question.contextRef,
+    sourceUrl: question.sourceUrl,
   };
 }
 

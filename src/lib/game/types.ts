@@ -47,6 +47,8 @@ export interface Question {
   readonly grade: number;
   /** Konteks Nusantara opsional: id entri budaya/spesies/peristiwa. */
   readonly contextRef?: string;
+  /** Rujukan faktual yang aman dibuka siswa, bila soal memakainya. */
+  readonly sourceUrl?: string;
 }
 
 /** Kunci jawaban. Hanya boleh diakses server-side. */

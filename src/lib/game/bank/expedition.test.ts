@@ -4,6 +4,7 @@ import { selectQuestionPool } from "@/lib/game/question-pool.server";
 import {
   EXPEDITION_BANK_ENTRIES,
   EXPEDITION_OBJECTIVES,
+  EXPEDITION_QUESTIONS,
 } from "./expedition.server";
 
 describe("bank soal ekspedisi", () => {
@@ -86,6 +87,13 @@ describe("bank soal ekspedisi", () => {
     }
   });
 
+  it("membawa rujukan HTTPS yang dapat dibuka siswa pada setiap soal ekspedisi", () => {
+    expect(EXPEDITION_QUESTIONS).toHaveLength(24 * 6 * 5);
+    for (const question of EXPEDITION_QUESTIONS) {
+      expect(question.sourceUrl, question.id).toMatch(/^https:\/\//);
+    }
+  });
+
   it("memberi progresi kelas, pembahasan, petunjuk, dan sumber pada semua pos lain", () => {
     for (const stop of EXPEDITION_STOPS.filter(
       ({ id }) => id !== "sabang" && id !== "banda-aceh"
@@ -110,6 +118,28 @@ describe("bank soal ekspedisi", () => {
           expect(entry?.question.editorialReview?.sourceReference).toMatch(/^https:\/\//);
         }
       }
+    }
+  });
+
+  it("menuntut audit dan uji klaim berbasis rujukan pada kelas 8-9 di 22 pos", () => {
+    const posLain = EXPEDITION_BANK_ENTRIES.filter(({ question }) =>
+      question.contextRef?.startsWith("expedition-") &&
+      question.contextRef !== "expedition-sabang" &&
+      question.contextRef !== "expedition-banda-aceh"
+    );
+    const audit = posLain.filter(({ question }) => question.grade === 8);
+    const klaim = posLain.filter(({ question }) => question.grade === 9);
+    expect(audit).toHaveLength(22 * 5);
+    expect(klaim).toHaveLength(22 * 5);
+    for (const { question } of audit) {
+      expect(question.prompt, question.id).toContain("audit laporan");
+      expect(question.prompt, question.id).toContain("sumber rujukan");
+      expect(question.explanation, question.id).toContain("tidak didukung oleh sumber");
+    }
+    for (const { question } of klaim) {
+      expect(question.prompt, question.id).toContain("menguji klaim draf");
+      expect(question.prompt, question.id).toContain("sumber rujukan Pos");
+      expect(question.hint, question.id).toContain("Uji klaim draf");
     }
   });
 

@@ -764,6 +764,18 @@ export function GameClient({
             {question.prompt}
           </h2>
 
+          {question.sourceUrl ? (
+            <a
+              href={question.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Buka sumber rujukan soal ${current + 1} di tab baru`}
+              className="mt-4 inline-flex min-h-10 items-center rounded-xl border border-brand-900/10 bg-white/70 px-3.5 py-2 text-sm font-bold text-brand-800 underline decoration-brand-500/40 underline-offset-4 transition hover:border-brand-700/30 hover:bg-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-600/20"
+            >
+              Lihat sumber rujukan ↗
+            </a>
+          ) : null}
+
           {question.contextRef ? (
             <p className="mt-4 inline-flex items-center gap-2 rounded-xl bg-accent-50 px-3.5 py-2 text-xs font-bold text-accent-800">
               <IconBatik size={14} />

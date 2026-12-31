@@ -14,6 +14,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import type { Question, DifficultyLevel, QuestionType } from "@/lib/game/types";
+import { EXPEDITION_QUESTION_SOURCES } from "@/lib/game/bank/expedition.server";
 
 export interface CurriculumQuestion extends Question {
   readonly objectiveCode: string;
@@ -233,6 +234,7 @@ export async function fetchManifestQuestions(
       objectiveId: row.objective_id, objectiveCode: row.objective_id,
       subjectId: row.subject_id, grade: row.grade_level,
       contextRef: row.context_ref ?? undefined,
+      sourceUrl: EXPEDITION_QUESTION_SOURCES[questionId],
     };
   });
 }

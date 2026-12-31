@@ -85,21 +85,24 @@ Rujukan per butir lainnya dicatat di `editorialReview.sourceReference`. Sumber d
 
 ## Quality gate
 
-- `npm test`: 497 tes lulus.
+- `npm test`: 502 tes lulus.
 - `npm run lint`: lulus.
 - `npx tsc --noEmit`: lulus.
 - `npm run build`: lulus.
-- Tes migration membandingkan semua 660 prompt dengan isi bank aplikasi dan memastikan migration tidak mengubah `question_keys`.
+- Tes migration membandingkan isi bank aplikasi dengan migration 660, 10, dan 220 prompt; kunci tetap tidak disentuh.
 
 ## File perubahan
 
 - `src/lib/game/bank/expedition.server.ts`: membentuk prompt, pembahasan, dan petunjuk berjenjang untuk 22 pos.
 - `src/lib/game/bank/expedition.test.ts`: memeriksa enam varian kelas, sumber, pembahasan, dan petunjuk pada semua pos.
 - `src/lib/game/bank/expedition-migration.test.ts`: memeriksa kesesuaian 660 prompt aplikasi dengan migration.
+- `src/lib/game/repository.ts`, `src/lib/game/types.ts`, `src/app/play/actions.ts`, dan `src/components/game/GameClient.tsx`: membawa rujukan faktual aman ke kartu soal dan menampilkannya sebagai tautan.
 - `scripts/generate-expedition-grade-progression-migration.ts`: generator migration forward-only.
 - `supabase/migrations/20261231190000_expedition_grade_progression_all_stops.sql`: sinkronisasi 660 prompt ke database.
 - `scripts/generate-sabang-banda-claim-review-migration.ts`: generator pembaruan prompt pemeriksaan klaim kelas 9.
 - `supabase/migrations/20261231200000_sabang_banda_source_claim_review.sql`: sinkronisasi 10 prompt kelas 9 Sabang dan Banda Aceh.
+- `scripts/generate-expedition-source-review-migration.ts`: generator prompt audit dan klaim kelas 8-9 untuk 22 pos lain.
+- `supabase/migrations/20261231210000_expedition_source_review_prompts.sql`: sinkronisasi 220 prompt kelas 8-9.
 
 ## Rilis dan database
 
@@ -118,3 +121,9 @@ Quality gates setelah tambahan: 497 tes lulus, lint lulus, typecheck lulus, dan 
 - Deployment production Vercel berstatus Ready pada `https://misinusantara.vercel.app`.
 - Migration `20261231200000_sabang_banda_source_claim_review.sql` diterapkan ke Supabase production setelah deployment.
 - Verifikasi migration menunjukkan lokal dan remote sama-sama tercatat sampai `20261231200000`.
+
+## Tambahan audit sumber kelas 8-9
+
+Audit implementasi menemukan bahwa 22 pos lain membungkus soal kelas 8-9 dengan skenario audit, tetapi tautan rujukan tidak tersedia pada layar bermain. Kini semua 720 soal ekspedisi membawa tautan HTTPS dari registry sumber editorial ke layar permainan. Pada 220 soal kelas 8-9 di 22 pos, rumusan audit dan uji klaim dibersihkan agar siswa dapat membuka rujukan lalu membandingkan catatan dengan sumber. ID soal, pilihan, dan kunci tetap.
+
+Quality gates setelah tambahan: 502 tes lulus, lint lulus, typecheck lulus, dan build lulus. Migration `20261231210000_expedition_source_review_prompts.sql` mengubah 220 prompt database; menunggu deploy sebelum penerapan.

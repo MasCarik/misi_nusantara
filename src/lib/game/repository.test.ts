@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 const REPO = join(process.cwd(), "src/lib/game/repository.ts");
 const ACTIONS = join(process.cwd(), "src/app/play/actions.ts");
+const GAME_CLIENT = join(process.cwd(), "src/components/game/GameClient.tsx");
 
 function read(path: string): string {
   return readFileSync(path, "utf8");
@@ -62,6 +63,13 @@ describe("lapisan repository: aturan akses data", () => {
   it("repository tidak mengimpor modul kunci jawaban", () => {
     expect(read(REPO)).not.toContain("answer-keys.server");
   });
+
+  it("menyisipkan rujukan ekspedisi dari registry aplikasi tanpa mengubah skema soal", () => {
+    const source = read(REPO);
+    expect(source).toContain("EXPEDITION_QUESTION_SOURCES[questionId]");
+    expect(source).toContain('"id, prompt, options, question_type, difficulty, grade_level, subject_id, context_ref, objective_id"');
+    expect(source).not.toContain("source_url");
+  });
 });
 
 describe("Server Actions: tidak memercayai klien", () => {
@@ -86,6 +94,14 @@ describe("Server Actions: tidak memercayai klien", () => {
     // toPlayable harus membuang kunci; tidak boleh ada field kunci di payload.
     expect(source).not.toMatch(/correctOptionId:\s*\w/);
     expect(source).not.toMatch(/acceptedAnswers:\s*\w/);
+  });
+
+  it("mengirim dan menampilkan tautan rujukan soal tanpa membawa data kunci", () => {
+    expect(read(ACTIONS)).toContain("sourceUrl: question.sourceUrl");
+    const gameClient = read(GAME_CLIENT);
+    expect(gameClient).toContain("href={question.sourceUrl}");
+    expect(gameClient).toContain('rel="noopener noreferrer"');
+    expect(gameClient).toContain("Lihat sumber rujukan");
   });
 
   it("umpan balik langsung tidak menerima teks pilihan dari klien atau membocorkan kunci", () => {
