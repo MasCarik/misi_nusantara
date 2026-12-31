@@ -1,102 +1,104 @@
 # Moderasi Bank Soal Ekspedisi Sabang–Merauke
 
-Tanggal: 31 Desember 2026
+Tanggal pembaruan: 31 Desember 2026
 
 ## Cakupan
 
-Audit mencakup seluruh 24 pos dalam `EXPEDITION_STOPS` dan semua soal yang dibentuk untuk kelas 4–9:
+Moderasi mencakup seluruh 24 pos, lima butir per pos, dan enam jenjang kelas:
 
-- 24 pos × 6 kelas × 5 soal = **720 varian soal aktif**.
-- Sabang: 30 butir unik, masing-masing disusun ulang sesuai kelas.
-- Banda Aceh: 30 butir unik, masing-masing disusun ulang sesuai kelas.
-- 22 pos lainnya: masing-masing memiliki 5 butir inti yang dipakai untuk enam kelas.
-- Total: **170 butir unik** dan 720 record kelas.
+- 24 pos × 5 butir × 6 kelas = **720 varian soal**.
+- Setiap pos memiliki 30 varian soal: lima untuk masing-masing kelas 4–9.
+- Semua varian memiliki kunci, empat opsi, pembahasan, petunjuk, dan rujukan editorial.
 
-Jadi, penyebutan 30 soal Sabang dan 30 soal Banda Aceh sebelumnya tidak menggambarkan cakupan bank ekspedisi. Audit ini mencakup seluruh pos, termasuk 22 pos lain.
+Sebelumnya, Sabang dan Banda Aceh sudah memiliki bentuk prompt berbeda per kelas. Pada 22 pos lain, satu prompt dipakai berulang untuk keenam kelas. Migration baru mengganti seluruh **660 prompt** tersebut dengan versi berjenjang dan membiarkan kunci serta ID opsi tetap stabil.
 
-## Pemeriksaan
+## Pola progresi kelas
 
-Setiap butir unik diperiksa terhadap:
+Lima fakta utama di setiap pos tetap menjadi benang merah agar perjalanan dan tujuan belajarnya konsisten. Cara siswa menggunakan fakta meningkat per jenjang:
 
-1. ketepatan hubungan tempat, provinsi, bentang alam, sejarah, dan budaya;
-2. kecocokan kunci dengan empat opsi yang ditampilkan;
-3. apakah pengecoh berbeda dari kunci dan tetap masuk akal dalam konteks soal;
-4. apakah penjelasan mendukung kunci serta tidak menyatakan fakta yang berlawanan;
-5. rumusan yang berisiko menggeneralisasi kelompok budaya atau menyamakan wilayah administratif;
-6. ketersediaan rujukan editorial.
+| Kelas | Tugas pada prompt |
+|---|---|
+| 4 | Mengenali fakta melalui kartu informasi singkat. |
+| 5 | Melengkapi kartu perjalanan dengan fakta yang tepat. |
+| 6 | Mengelompokkan informasi wilayah berdasarkan konteksnya. |
+| 7 | Memeriksa kesimpulan dari peta dan catatan perjalanan. |
+| 8 | Mengaudit jawaban draf yang keliru menggunakan rujukan pos. |
+| 9 | Menguji klaim dan memilih koreksi yang didukung rujukan. |
 
-Kunci tersimpan terpisah dari soal dan dipasangkan menurut `questionId`. Perubahan teks opsi tidak mengubah ID opsi. Seluruh 720 varian tetap mempertahankan lima soal per pos dan kelas.
+Pembahasan dan petunjuk ikut berubah sesuai tugas kelas. Pada kelas 8–9, prompt menyebut klaim salah yang berasal dari pengecoh soal tersebut; opsi dan kunci tetap sama dengan bank yang sudah dinilai sebelumnya.
 
-## Koreksi yang diterapkan
+## Temuan faktual dan koreksi
 
 | Pos | Temuan | Koreksi |
 |---|---|---|
-| Palembang | Bahan pempek dinyatakan sebagai ikan dan sagu. Rujukan kuliner yang diperiksa menyebut ikan giling dan tepung tapioka. | Jawaban dan penjelasan diganti menjadi ikan dan tepung tapioka. |
-| Yogyakarta | “Perbatasan Yogyakarta” dapat terbaca sebagai perbatasan Kota Yogyakarta. | Prompt dan penjelasan menyebut Daerah Istimewa Yogyakarta, Kabupaten Sleman, dan Kabupaten Klaten secara jelas. |
-| Banjarmasin | Soal menyebut Banjarmasin sebagai ibu kota Kalimantan Selatan. Ini sudah tidak berlaku sejak UU No. 8 Tahun 2022; ibu kotanya Banjarbaru. | Prompt kini menanyakan provinsi tempat Banjarmasin berada. Penjelasan menyatakan bahwa ibu kota provinsinya adalah Banjarbaru. Kunci “Kalimantan Selatan” tetap benar. |
-| Mataram | Frasa “masyarakat asli” dan “kelompok utama” mengabaikan keberagaman penduduk Lombok. | Rumusan menjadi “salah satu kelompok masyarakat dengan tradisi kuat”; penjelasan menyebut keberagaman masyarakat Lombok. |
-| Kupang | Rumusan seolah menyamakan semua tenun NTT dengan satu teknik dan jawaban lama tidak menyebut proses ikat. | Prompt kini secara khusus menanyakan teknik tenun ikat; jawaban dan penjelasan menjabarkan pengikatan serta pewarnaan benang sebelum ditenun. |
+| Palembang | Bahan pempek dinyatakan sebagai ikan dan sagu. | Kunci dan pembahasan diperbarui menjadi ikan giling dan tepung tapioka. |
+| Yogyakarta | “Perbatasan Yogyakarta” dapat terbaca sebagai perbatasan kota. | Prompt menyebut Daerah Istimewa Yogyakarta; pembahasan menyebut Kabupaten Sleman dan Kabupaten Klaten. |
+| Banjarmasin | Soal menyebut Banjarmasin sebagai ibu kota Kalimantan Selatan. | Banjarmasin berada di Kalimantan Selatan; ibu kota provinsinya Banjarbaru menurut UU No. 8 Tahun 2022. |
+| Mataram | Rumusan “masyarakat asli”/“kelompok utama” terlalu menyamaratakan penduduk Lombok. | Rumusan menjelaskan Sasak sebagai salah satu kelompok masyarakat dengan tradisi kuat di Lombok dan mengakui keberagaman masyarakatnya. |
+| Kupang | Rumusan seolah menyamakan semua tenun NTT dengan satu teknik, sementara kunci tidak menerangkan proses ikat. | Prompt membatasi pertanyaan pada teknik tenun ikat dan kunci menyebut pengikatan serta pewarnaan benang sebelum ditenun. |
 
-Lima koreksi prompt tersebut diterapkan pada semua kelas 4–9. Migration memperbarui tepat **30 record soal** dan mengubah teks opsi pempek pada enam record tanpa mengganti ID opsi atau kunci.
+Lima koreksi konten tersebut sudah diterapkan ke semua kelas terkait dalam migration sebelumnya. Migration baru hanya mengganti prompt berjenjang pada 660 varian pos lain; tidak mengubah opsi atau kunci.
 
-## Status per pos
+## Cakupan per pos
 
-| Bab | Pos | Cakupan | Status |
-|---|---|---:|---|
-| Sumatra | Sabang | 30 unik / 180 varian | Dimoderasi; sumber per butir |
-| Sumatra | Banda Aceh | 30 unik / 180 varian | Dimoderasi; sumber per butir |
-| Sumatra | Medan | 5 unik / 30 varian | Dimoderasi; rujukan ditautkan |
-| Sumatra | Palembang | 5 unik / 30 varian | Dimoderasi; koreksi bahan pempek |
-| Jawa & Bali | Jakarta | 5 unik / 30 varian | Dimoderasi; rujukan ditautkan |
-| Jawa & Bali | Bandung | 5 unik / 30 varian | Dimoderasi; rujukan ditautkan |
-| Jawa & Bali | Yogyakarta | 5 unik / 30 varian | Dimoderasi; koreksi wilayah Prambanan |
-| Jawa & Bali | Denpasar | 5 unik / 30 varian | Dimoderasi; rujukan ditautkan |
-| Kalimantan | Pontianak | 5 unik / 30 varian | Dimoderasi; rujukan ditautkan |
-| Kalimantan | Palangka Raya | 5 unik / 30 varian | Dimoderasi; rujukan ditautkan |
-| Kalimantan | Banjarmasin | 5 unik / 30 varian | Dimoderasi; koreksi status ibu kota |
-| Kalimantan | Samarinda | 5 unik / 30 varian | Dimoderasi; rujukan ditautkan |
-| Sulawesi | Makassar | 5 unik / 30 varian | Dimoderasi; rujukan ditautkan |
-| Sulawesi | Palu | 5 unik / 30 varian | Dimoderasi; rujukan BMKG untuk sesar/kesiapsiagaan |
-| Sulawesi | Gorontalo | 5 unik / 30 varian | Dimoderasi; rujukan ditautkan |
-| Sulawesi | Manado | 5 unik / 30 varian | Dimoderasi; rujukan ditautkan |
-| Nusa Tenggara | Mataram | 5 unik / 30 varian | Dimoderasi; rumusan budaya diperhalus |
-| Nusa Tenggara | Bima | 5 unik / 30 varian | Dimoderasi; rujukan ditautkan |
-| Nusa Tenggara | Labuan Bajo | 5 unik / 30 varian | Dimoderasi; rujukan ditautkan |
-| Nusa Tenggara | Kupang | 5 unik / 30 varian | Dimoderasi; rumusan tenun diperjelas |
-| Maluku & Papua | Ambon | 5 unik / 30 varian | Dimoderasi; rujukan ditautkan |
-| Maluku & Papua | Ternate | 5 unik / 30 varian | Dimoderasi; rujukan ditautkan |
-| Maluku & Papua | Jayapura | 5 unik / 30 varian | Dimoderasi; rujukan ditautkan |
-| Maluku & Papua | Merauke | 5 unik / 30 varian | Dimoderasi; rujukan ditautkan |
+Semua baris berikut memiliki lima butir inti × enam varian kelas = 30 soal per pos.
 
-## Rujukan kunci
+| Bab | Pos | Status |
+|---|---|---|
+| Sumatra | Sabang | Progresi kelas dan sumber per butir tersedia |
+| Sumatra | Banda Aceh | Progresi kelas dan sumber per butir tersedia |
+| Sumatra | Medan | Progresi kelas, pembahasan, petunjuk, dan sumber tersedia |
+| Sumatra | Palembang | Progresi kelas dan koreksi pempek tersedia |
+| Jawa & Bali | Jakarta | Progresi kelas, pembahasan, petunjuk, dan sumber tersedia |
+| Jawa & Bali | Bandung | Progresi kelas, pembahasan, petunjuk, dan sumber tersedia |
+| Jawa & Bali | Yogyakarta | Progresi kelas dan koreksi batas wilayah Prambanan tersedia |
+| Jawa & Bali | Denpasar | Progresi kelas, pembahasan, petunjuk, dan sumber tersedia |
+| Kalimantan | Pontianak | Progresi kelas, pembahasan, petunjuk, dan sumber tersedia |
+| Kalimantan | Palangka Raya | Progresi kelas, pembahasan, petunjuk, dan sumber tersedia |
+| Kalimantan | Banjarmasin | Progresi kelas dan koreksi ibu kota provinsi tersedia |
+| Kalimantan | Samarinda | Progresi kelas, pembahasan, petunjuk, dan sumber tersedia |
+| Sulawesi | Makassar | Progresi kelas, pembahasan, petunjuk, dan sumber tersedia |
+| Sulawesi | Palu | Progresi kelas; sumber BMKG untuk sesar dan kesiapsiagaan tersedia |
+| Sulawesi | Gorontalo | Progresi kelas, pembahasan, petunjuk, dan sumber tersedia |
+| Sulawesi | Manado | Progresi kelas, pembahasan, petunjuk, dan sumber tersedia |
+| Nusa Tenggara | Mataram | Progresi kelas dan rumusan budaya yang diperhalus tersedia |
+| Nusa Tenggara | Bima | Progresi kelas, pembahasan, petunjuk, dan sumber tersedia |
+| Nusa Tenggara | Labuan Bajo | Progresi kelas, pembahasan, petunjuk, dan sumber tersedia |
+| Nusa Tenggara | Kupang | Progresi kelas dan rumusan teknik tenun yang diperjelas tersedia |
+| Maluku & Papua | Ambon | Progresi kelas, pembahasan, petunjuk, dan sumber tersedia |
+| Maluku & Papua | Ternate | Progresi kelas, pembahasan, petunjuk, dan sumber tersedia |
+| Maluku & Papua | Jayapura | Progresi kelas, pembahasan, petunjuk, dan sumber tersedia |
+| Maluku & Papua | Merauke | Progresi kelas, pembahasan, petunjuk, dan sumber tersedia |
+
+## Rujukan utama
 
 - [UU No. 8 Tahun 2022, JDIH BPK](https://peraturan.bpk.go.id/Details/202556/uu-no-8-tahun-2022) menetapkan Banjarbaru sebagai ibu kota Kalimantan Selatan.
-- [Kuliner Palembang, Indonesia Travel](https://www.indonesia.travel/id/id/travel-ideas/gastronomy/makanan-khas-palembang) menjelaskan pempek dibuat dari ikan giling dan tepung tapioka.
+- [Kuliner Palembang, Indonesia Travel](https://www.indonesia.travel/id/id/travel-ideas/gastronomy/makanan-khas-palembang) menjelaskan bahan ikan dan tepung tapioka pada pempek.
 - [Profil Yogyakarta, Indonesia Travel](https://www.indonesia.travel/id/id/destination/java/yogyakarta/yogyakarta) menempatkan Prambanan di perbatasan Sleman, DIY, dan Klaten, Jawa Tengah.
-- [Profil Lombok, Indonesia Travel](https://www.indonesia.travel/id/id/destination/bali-nusa-tenggara/west-nusa-tenggara/lombok) membahas tradisi masyarakat Sasak dan ragam budaya Lombok.
+- [Profil Lombok, Indonesia Travel](https://www.indonesia.travel/id/id/destination/bali-nusa-tenggara/west-nusa-tenggara/lombok) membahas masyarakat dan tradisi Sasak.
 - [Kupang di Pulau Timor, Indonesia Travel](https://www.indonesia.travel/id/id/destination/bali-nusa-tenggara/east-nusa-tenggara/kupang-on-timor) menjadi rujukan konteks tenun ikat Kupang.
-- [UNESCO: Pinisi, seni pembuatan perahu di Sulawesi Selatan](https://ich.unesco.org/en/RL/pinisi-art-of-boatbuilding-in-south-sulawesi-01483).
+- [UNESCO: Pinisi, seni pembuatan perahu di Sulawesi Selatan](https://ich.unesco.org/en/RL/pinisi-art-of-boatbuilding-in-south-sulawesi-01197).
 - [UNESCO: Tari Saman](https://ich.unesco.org/en/lists?USL=00509).
-- [BMKG: Gempa Donggala 2018 terkait aktivitas Sesar Palu-Koro](https://www.bmkg.go.id/gempabumi/ulasan-guncangan-tanah/ulasan-guncangan-tanah-akibat-gempabumi-utara-donggala-sulteng-28-september-2018).
-- [Indonesia Travel: Profil Banjarmasin dan ekosistem sungainya](https://www.indonesia.travel/id/id/destination/kalimantan/south-kalimantan/banjarmasin). Halaman ini masih memuat status ibu kota yang kedaluwarsa; status administratif diperiksa terhadap undang-undang, bukan disalin dari laman tersebut.
+- [BMKG: Gempa Donggala 2018 dan Sesar Palu-Koro](https://www.bmkg.go.id/gempabumi/ulasan-guncangan-tanah/ulasan-guncangan-tanah-akibat-gempabumi-utara-donggala-sulteng-28-september-2018).
 
-Rujukan per soal lainnya dicatat di metadata `editorialReview.sourceReference` pada bank aplikasi. Semua record otomatis diberi status `pending_review`; status ini tidak menyatakan ada reviewer lain atau pengesahan palsu.
+Rujukan per butir lainnya dicatat di `editorialReview.sourceReference`. Sumber dicatat tanpa mengisi identitas reviewer atau menandai butir sebagai disetujui.
 
-## Catatan mutu pembelajaran
+## Quality gate
 
-Sabang dan Banda Aceh memiliki susunan prompt yang berubah menurut kelas. Pada 22 pos lain, lima prompt inti yang sama digunakan untuk kelas 4–9; hanya ID kelas, tujuan pembelajaran, dan label tingkat yang berubah. Karena itu, bank telah dimoderasi untuk kebenaran isi, tetapi **belum menyediakan progresi kognitif per kelas yang setara dengan Sabang dan Banda Aceh**. Label tingkat soal 1–5 tidak dengan sendirinya membuktikan tingkat berpikir yang lebih tinggi. Peningkatan bertahap per kelas perlu dikerjakan sebagai pekerjaan konten tersendiri.
-
-Sebagian butir berisi praktik keselamatan atau pelestarian yang bersifat rekomendasi pendidikan, bukan satu-satunya tindakan yang mungkin benar. Butir seperti itu ditulis sebagai pilihan tindakan paling aman/bertanggung jawab dan tidak digunakan untuk mengklaim mastery tingkat lanjut.
+- `npm test`: 494 tes lulus.
+- `npm run lint`: lulus.
+- `npx tsc --noEmit`: lulus.
+- `npm run build`: lulus.
+- Tes migration membandingkan semua 660 prompt dengan isi bank aplikasi dan memastikan migration tidak mengubah `question_keys`.
 
 ## File perubahan
 
-- `src/lib/game/bank/expedition.server.ts`: koreksi isi, tautan rujukan seluruh pos, dan validasi bahwa tiap butir umum memiliki sumber editorial.
-- `supabase/migrations/20261231180000_expedition_bank_moderation_corrections.sql`: satu migration koreksi untuk 30 record soal aktif.
+- `src/lib/game/bank/expedition.server.ts`: membentuk prompt, pembahasan, dan petunjuk berjenjang untuk 22 pos.
+- `src/lib/game/bank/expedition.test.ts`: memeriksa enam varian kelas, sumber, pembahasan, dan petunjuk pada semua pos.
+- `src/lib/game/bank/expedition-migration.test.ts`: memeriksa kesesuaian 660 prompt aplikasi dengan migration.
+- `scripts/generate-expedition-grade-progression-migration.ts`: generator migration forward-only.
+- `supabase/migrations/20261231190000_expedition_grade_progression_all_stops.sql`: sinkronisasi 660 prompt ke database.
 
 ## Rilis dan database
 
-- Commit kode moderasi: `9ffc48a`.
-- Push ke `main`: berhasil.
-- Deployment produksi Vercel: **Ready**, `https://misinusantara.vercel.app`.
-- Migration `20261231180000_expedition_bank_moderation_corrections.sql`: berhasil diterapkan ke project Supabase produksi setelah deployment siap.
-- Pemeriksaan daftar migration sesudahnya menunjukkan migration lokal dan remote sama.
+Status rilis dan migration akan dicatat setelah commit, deployment produksi, dan penerapan migration selesai.

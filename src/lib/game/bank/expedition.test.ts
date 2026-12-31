@@ -70,6 +70,33 @@ describe("bank soal ekspedisi", () => {
     }
   });
 
+  it("memberi progresi kelas, pembahasan, petunjuk, dan sumber pada semua pos lain", () => {
+    for (const stop of EXPEDITION_STOPS.filter(
+      ({ id }) => id !== "sabang" && id !== "banda-aceh"
+    )) {
+      for (let itemIndex = 1; itemIndex <= 5; itemIndex += 1) {
+        const entries = Array.from({ length: 6 }, (_, offset) => {
+          const grade = offset + 4;
+          return EXPEDITION_BANK_ENTRIES.find(({ question }) =>
+            question.id === `expedition-${stop.id}-g${grade}-${itemIndex}`
+          );
+        });
+        expect(entries.every(Boolean), `${stop.id}, butir ${itemIndex}`).toBe(true);
+        expect(
+          new Set(entries.map((entry) => entry?.question.prompt)).size,
+          `${stop.id}, butir ${itemIndex} lintas kelas`
+        ).toBe(6);
+
+        for (const entry of entries) {
+          expect(entry?.question.explanation.trim().length).toBeGreaterThanOrEqual(12);
+          expect(entry?.question.hint.trim().length).toBeGreaterThanOrEqual(10);
+          expect(entry?.question.editorialReview?.status).toBe("pending_review");
+          expect(entry?.question.editorialReview?.sourceReference).toMatch(/^https:\/\//);
+        }
+      }
+    }
+  });
+
   it("memetakan soal ke mapel dan tujuan pembelajaran sesuai jenjang", () => {
     for (const { question } of EXPEDITION_BANK_ENTRIES) {
       expect(question.subjectId).toBe(question.grade <= 6 ? "ipas" : "ips");

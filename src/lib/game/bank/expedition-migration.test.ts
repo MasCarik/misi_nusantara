@@ -22,6 +22,10 @@ const BANDA_ACEH_MIGRATION = readFileSync(
   join(process.cwd(), "supabase/migrations/20261231150000_banda_aceh_grade_progression.sql"),
   "utf8"
 );
+const ALL_STOPS_PROGRESSION_MIGRATION = readFileSync(
+  join(process.cwd(), "supabase/migrations/20261231190000_expedition_grade_progression_all_stops.sql"),
+  "utf8"
+);
 
 function rowIds(section: string, pattern: RegExp): string[] {
   return [...section.matchAll(pattern)].map((match) => match[1]!);
@@ -174,5 +178,23 @@ describe("seed bank ekspedisi", () => {
       expect(keyRows.get(question.id), question.id).toBe(key.correctOptionId);
     }
     expect(BANDA_ACEH_MIGRATION).toContain("updated_count <> 30");
+  });
+
+  it("menyinkronkan 660 prompt progresif dari 22 pos ke database tanpa mengubah kunci", () => {
+    const expected = EXPEDITION_BANK_ENTRIES
+      .filter(({ question }) =>
+        question.contextRef?.startsWith("expedition-") &&
+        question.contextRef !== "expedition-sabang" &&
+        question.contextRef !== "expedition-banda-aceh"
+      )
+      .map(({ question }) => [question.id, question.prompt]);
+    const revised = [...ALL_STOPS_PROGRESSION_MIGRATION.matchAll(
+      /^\s+\('([^']+)', '((?:''|[^'])*)'\),?$/gm
+    )].map((match) => [match[1]!, match[2]!.replace(/''/g, "'")]);
+
+    expect(expected).toHaveLength(660);
+    expect(revised).toEqual(expected);
+    expect(ALL_STOPS_PROGRESSION_MIGRATION).toContain("updated_count <> 660");
+    expect(ALL_STOPS_PROGRESSION_MIGRATION).not.toContain("public.question_keys");
   });
 });

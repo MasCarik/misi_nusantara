@@ -453,6 +453,61 @@ const GRADE_OBJECTIVES: Readonly<Record<number, string>> = {
 
 const GRADE_LEVELS = [4, 5, 6, 7, 8, 9] as const;
 
+function buildGradeProgression(
+  stopName: string,
+  grade: number,
+  spec: ExpeditionQuestionSpec
+): ExpeditionQuestionSpec {
+  const sourceQuestion = spec.prompt;
+  const firstDraft = spec.distractors[0];
+  const secondDraft = spec.distractors[1];
+
+  switch (grade) {
+    case 4:
+      return {
+        ...spec,
+        prompt: `Kartu fakta: ${sourceQuestion}`,
+      };
+    case 5:
+      return {
+        ...spec,
+        prompt: `Lengkapi kartu perjalanan dengan fakta yang tepat: ${sourceQuestion}`,
+        explanation: `${spec.explanation} Fakta ini membantu mengisi kartu perjalanan dengan informasi yang sesuai.`,
+        hint: `${spec.hint} Cari kata kunci pada kartu perjalanan.`,
+      };
+    case 6:
+      return {
+        ...spec,
+        prompt: `Saat mengelompokkan data wilayah, informasi yang benar adalah: ${sourceQuestion}`,
+        explanation: `${spec.explanation} Hubungkan kata kunci pada soal dengan tempat, lingkungan, atau tradisi yang menjadi konteksnya.`,
+        hint: `${spec.hint} Tentukan dahulu jenis informasi yang sedang dikelompokkan.`,
+      };
+    case 7:
+      return {
+        ...spec,
+        prompt: `Seorang siswa memeriksa peta dan catatan perjalanan. Kesimpulan yang didukung adalah: ${sourceQuestion}`,
+        explanation: `${spec.explanation} Untuk memeriksa kesimpulan, cocokkan nama dan konteks pada catatan dengan rujukan pos.`,
+        hint: `${spec.hint} Cocokkan nama atau istilah pada catatan dengan konteks wilayahnya.`,
+      };
+    case 8:
+      return {
+        ...spec,
+        prompt: `Dalam audit laporan, jawaban draf untuk pertanyaan “${sourceQuestion}” adalah “${firstDraft}”. Koreksi yang didukung sumber ialah ...`,
+        explanation: `${spec.explanation} Jawaban draf “${firstDraft}” tidak didukung untuk pertanyaan ini; gunakan fakta yang sesuai dengan rujukan Pos ${stopName}.`,
+        hint: `Bandingkan jawaban draf “${firstDraft}” dengan fakta yang diminta. ${spec.hint}`,
+      };
+    case 9:
+      return {
+        ...spec,
+        prompt: `Seorang editor menguji klaim “${secondDraft}”. Berdasarkan pertanyaan “${sourceQuestion}” dan rujukan wilayahnya, koreksi yang paling tepat adalah ...`,
+        explanation: `${spec.explanation} Editor perlu menolak klaim “${secondDraft}” karena tidak menjawab fakta yang diminta. Kesimpulan harus mengikuti informasi pada rujukan Pos ${stopName}.`,
+        hint: `Uji klaim “${secondDraft}” terhadap fakta yang ditanyakan. ${spec.hint}`,
+      };
+    default:
+      throw new Error(`Progresi ekspedisi belum tersedia untuk kelas ${grade}.`);
+  }
+}
+
 function buildBankEntries(): BankEntry[] {
   return EXPEDITION_STOPS.flatMap((stop) => {
     return GRADE_LEVELS.flatMap((grade) => {
@@ -472,7 +527,10 @@ function buildBankEntries(): BankEntry[] {
         throw new Error(`Setiap soal di pos ${stop.id} harus memiliki satu rujukan editorial.`);
       }
 
-      return questions.map((spec, index) => {
+      return questions.map((baseSpec, index) => {
+        const spec = stop.id === "sabang" || stop.id === "banda-aceh"
+          ? baseSpec
+          : buildGradeProgression(stop.name, grade, baseSpec);
         const id = `expedition-${stop.id}-g${grade}-${index + 1}`;
         const sourceReference = spec.sourceReference ?? QUESTION_SOURCE_REFERENCES[stop.id]?.[index];
         const { options, correctId } = choices(
