@@ -212,9 +212,17 @@ export function ExpeditionJourney() {
       <div className="relative mt-4 aspect-[1200/440] min-h-40 overflow-hidden rounded-[1.25rem] border border-white/10 bg-[#123d49] md:mt-5 md:min-h-0">
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-center bg-no-repeat opacity-75"
+          className="absolute inset-0 bg-center bg-no-repeat opacity-65"
           style={{
-            backgroundImage: "url('/maps/indonesia-natural-earth.svg')",
+            backgroundImage: "url('/maps/indonesia-topography.webp')",
+            backgroundSize: "100% 100%",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-center bg-no-repeat opacity-60"
+          style={{
+            backgroundImage: "url('/maps/indonesia-coastlines.svg')",
             backgroundSize: "100% 100%",
           }}
         />
