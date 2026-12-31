@@ -443,12 +443,12 @@ const SABANG_QUESTIONS_BY_GRADE: Readonly<Record<number, readonly ExpeditionQues
 };
 
 const GRADE_OBJECTIVES: Readonly<Record<number, string>> = {
-  4: "Peserta didik mengenali letak wilayah dan ciri lingkungan serta budaya Nusantara.",
-  5: "Peserta didik menghubungkan kondisi wilayah dengan kehidupan masyarakat Nusantara.",
-  6: "Peserta didik menjelaskan keberagaman geografis, sejarah, dan budaya Indonesia.",
-  7: "Peserta didik mengidentifikasi hubungan lokasi, bentang alam, dan aktivitas masyarakat.",
-  8: "Peserta didik menjelaskan pengaruh kondisi geografis terhadap sejarah dan budaya wilayah.",
-  9: "Peserta didik menganalisis hubungan lingkungan, sejarah, budaya, dan kehidupan masyarakat.",
+  4: "Peserta didik mengenali fakta dasar tentang tempat dan budaya Nusantara.",
+  5: "Peserta didik mencocokkan nama tempat dengan informasi yang berkaitan.",
+  6: "Peserta didik mengelompokkan informasi tentang wilayah, sejarah, dan budaya.",
+  7: "Peserta didik menggunakan catatan perjalanan untuk memilih informasi yang sesuai.",
+  8: "Peserta didik mencocokkan informasi pada soal dengan sumber rujukan.",
+  9: "Peserta didik memeriksa ketepatan fakta dengan membandingkannya pada sumber rujukan.",
 };
 
 const GRADE_LEVELS = [4, 5, 6, 7, 8, 9] as const;
@@ -459,8 +459,6 @@ function buildGradeProgression(
   spec: ExpeditionQuestionSpec
 ): ExpeditionQuestionSpec {
   const sourceQuestion = spec.prompt;
-  const firstDraft = spec.distractors[0];
-  const secondDraft = spec.distractors[1];
 
   switch (grade) {
     case 4:
@@ -492,33 +490,20 @@ function buildGradeProgression(
     case 8:
       return {
         ...spec,
-        prompt: `Dalam audit laporan Pos ${stopName}, jawaban draf untuk pertanyaan (${sourceQuestion}) adalah ${firstDraft}. Dengan memakai sumber rujukan, fakta yang perlu dicatat ialah ...`,
-        explanation: `${spec.explanation} Jawaban draf ${firstDraft} tidak didukung oleh sumber untuk pertanyaan ini. Cocokkan catatan dengan rujukan Pos ${stopName}.`,
-        hint: `Bandingkan jawaban draf ${firstDraft} dengan pertanyaan dan sumber rujukan. ${spec.hint}`,
+        prompt: `Gunakan sumber rujukan Pos ${stopName}. ${sourceQuestion}`,
+        explanation: `${spec.explanation} Cocokkan nama dan keterangan yang ditanyakan dengan sumber rujukan Pos ${stopName}.`,
+        hint: `${spec.hint} Buka sumber rujukan dan cari kata kunci yang sama dengan pertanyaan.`,
       };
     case 9:
       return {
         ...spec,
-        prompt: `Seorang editor menguji klaim draf ${secondDraft} untuk pertanyaan (${sourceQuestion}). Setelah membandingkannya dengan sumber rujukan Pos ${stopName}, perbaikan fakta yang tepat adalah ...`,
-        explanation: `${spec.explanation} Klaim draf ${secondDraft} tidak sesuai dengan sumber untuk pertanyaan ini. Pilih koreksi yang didukung rujukan Pos ${stopName}.`,
-        hint: `Uji klaim draf ${secondDraft} terhadap sumber dan fakta yang ditanyakan. ${spec.hint}`,
+        prompt: `Periksa informasi pada sumber rujukan Pos ${stopName}, lalu jawab: ${sourceQuestion}`,
+        explanation: `${spec.explanation} Pastikan jawabanmu cocok dengan nama atau fakta yang tercantum pada sumber rujukan Pos ${stopName}.`,
+        hint: `${spec.hint} Bandingkan setiap kata kunci pada pilihan dengan sumber rujukan.`,
       };
     default:
       throw new Error(`Progresi ekspedisi belum tersedia untuk kelas ${grade}.`);
   }
-}
-
-function buildSourceClaimCheck(
-  stopName: string,
-  spec: ExpeditionQuestionSpec
-): ExpeditionQuestionSpec {
-  const draftClaim = spec.distractors[0];
-  return {
-    ...spec,
-    prompt: `Dalam laporan, jawaban draf untuk pertanyaan (${spec.prompt}) adalah ${draftClaim}. Setelah mencocokkannya dengan sumber Pos ${stopName}, koreksi fakta yang tepat adalah ...`,
-    explanation: `${spec.explanation} Klaim draf ${draftClaim} tidak sesuai dengan fakta yang dirujuk. Periksa sumber Pos ${stopName}, lalu pilih koreksi yang didukung bukti.`,
-    hint: `Bandingkan klaim draf ${draftClaim} dengan sumber Pos ${stopName}. ${spec.hint}`,
-  };
 }
 
 function buildBankEntries(): BankEntry[] {
@@ -542,9 +527,7 @@ function buildBankEntries(): BankEntry[] {
 
       return questions.map((baseSpec, index) => {
         const spec = stop.id === "sabang" || stop.id === "banda-aceh"
-          ? grade === 9
-            ? buildSourceClaimCheck(stop.name, baseSpec)
-            : baseSpec
+          ? baseSpec
           : buildGradeProgression(stop.name, grade, baseSpec);
         const id = `expedition-${stop.id}-g${grade}-${index + 1}`;
         const sourceReference = spec.sourceReference ?? QUESTION_SOURCE_REFERENCES[stop.id]?.[index];

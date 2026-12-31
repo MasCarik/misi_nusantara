@@ -6,6 +6,7 @@ import {
   EXPEDITION_OBJECTIVES,
   EXPEDITION_QUESTIONS,
 } from "./expedition.server";
+import { OBJECTIVE_DESCRIPTIONS } from "../objectives";
 
 describe("bank soal ekspedisi", () => {
   it("memiliki lima soal khusus untuk setiap pos dan jenjang 4-9", () => {
@@ -71,17 +72,15 @@ describe("bank soal ekspedisi", () => {
     }
   });
 
-  it("mengubah seluruh soal kelas 9 Sabang dan Banda Aceh menjadi pemeriksaan klaim berbasis sumber", () => {
+  it("menjaga pertanyaan kelas 9 Sabang dan Banda Aceh tetap langsung dan memakai rujukan yang tersedia", () => {
     for (const stopId of ["sabang", "banda-aceh"] as const) {
       const questions = EXPEDITION_BANK_ENTRIES.filter(({ question }) =>
         question.contextRef === `expedition-${stopId}` && question.grade === 9
       );
       expect(questions, stopId).toHaveLength(5);
       for (const { question } of questions) {
-        expect(question.prompt, question.id).toContain("jawaban draf");
-        expect(question.prompt, question.id).toContain("sumber Pos");
-        expect(question.explanation, question.id).toContain("tidak sesuai dengan fakta yang dirujuk");
-        expect(question.hint, question.id).toContain("Bandingkan klaim draf");
+        expect(question.prompt, question.id).not.toContain("jawaban draf");
+        expect(question.prompt, question.id).not.toContain("klaim draf");
         expect(question.editorialReview?.sourceReference, question.id).toMatch(/^https:\/\//);
       }
     }
@@ -121,7 +120,7 @@ describe("bank soal ekspedisi", () => {
     }
   });
 
-  it("menuntut audit dan uji klaim berbasis rujukan pada kelas 8-9 di 22 pos", () => {
+  it("menggunakan pertanyaan kelas 8-9 yang ringkas dan terhubung ke rujukan pos", () => {
     const posLain = EXPEDITION_BANK_ENTRIES.filter(({ question }) =>
       question.contextRef?.startsWith("expedition-") &&
       question.contextRef !== "expedition-sabang" &&
@@ -132,14 +131,14 @@ describe("bank soal ekspedisi", () => {
     expect(audit).toHaveLength(22 * 5);
     expect(klaim).toHaveLength(22 * 5);
     for (const { question } of audit) {
-      expect(question.prompt, question.id).toContain("audit laporan");
-      expect(question.prompt, question.id).toContain("sumber rujukan");
-      expect(question.explanation, question.id).toContain("tidak didukung oleh sumber");
+      expect(question.prompt, question.id).toContain("Gunakan sumber rujukan Pos");
+      expect(question.prompt, question.id).not.toContain("jawaban draf");
+      expect(question.explanation, question.id).not.toContain("draf");
     }
     for (const { question } of klaim) {
-      expect(question.prompt, question.id).toContain("menguji klaim draf");
-      expect(question.prompt, question.id).toContain("sumber rujukan Pos");
-      expect(question.hint, question.id).toContain("Uji klaim draf");
+      expect(question.prompt, question.id).toContain("Periksa informasi pada sumber rujukan Pos");
+      expect(question.prompt, question.id).not.toContain("klaim draf");
+      expect(question.explanation, question.id).not.toContain("klaim draf");
     }
   });
 
@@ -151,6 +150,9 @@ describe("bank soal ekspedisi", () => {
       );
     }
     expect(EXPEDITION_OBJECTIVES).toHaveLength(6);
+    for (const objective of EXPEDITION_OBJECTIVES) {
+      expect(OBJECTIVE_DESCRIPTIONS[objective.id]).toBe(objective.description);
+    }
   });
 
   it("mencatat rujukan faktual untuk pos Sabang tanpa menandainya telah direview", () => {

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { EXPEDITION_BANK_ENTRIES } from "./expedition.server";
+import { EXPEDITION_BANK_ENTRIES, EXPEDITION_OBJECTIVES } from "./expedition.server";
 
 const MIGRATION = readFileSync(
   join(
@@ -32,6 +32,10 @@ const SABANG_BANDA_CLAIM_MIGRATION = readFileSync(
 );
 const EXPEDITION_SOURCE_REVIEW_MIGRATION = readFileSync(
   join(process.cwd(), "supabase/migrations/20261231210000_expedition_source_review_prompts.sql"),
+  "utf8"
+);
+const EXPEDITION_CLEAR_PROMPTS_MIGRATION = readFileSync(
+  join(process.cwd(), "supabase/migrations/20261231220000_expedition_clear_prompts_and_objectives.sql"),
   "utf8"
 );
 
@@ -214,24 +218,24 @@ describe("seed bank ekspedisi", () => {
     expect(ALL_STOPS_PROGRESSION_MIGRATION).not.toContain("public.question_keys");
   });
 
-  it("menyinkronkan prompt pemeriksaan klaim Sabang serta Banda Aceh", () => {
+  it("mencatat migration historis yang pernah mengganti 10 prompt Sabang dan Banda Aceh", () => {
     const expected = EXPEDITION_BANK_ENTRIES
       .filter(({ question }) =>
         (question.contextRef === "expedition-sabang" || question.contextRef === "expedition-banda-aceh") &&
         question.grade === 9
       )
       .map(({ question }) => [question.id, question.prompt]);
-    const revised = [...SABANG_BANDA_CLAIM_MIGRATION.matchAll(
+    const revisedIds = [...SABANG_BANDA_CLAIM_MIGRATION.matchAll(
       /^\s+\(\$\$([^$]+)\$\$, \$\$([^$]*)\$\$\),?$/gm
-    )].map((match) => [match[1]!, match[2]!]);
+    )].map((match) => match[1]!);
 
     expect(expected).toHaveLength(10);
-    expect(revised).toEqual(expected);
+    expect(revisedIds).toEqual(expected.map(([questionId]) => questionId));
     expect(SABANG_BANDA_CLAIM_MIGRATION).toContain("updated_count <> 10");
     expect(SABANG_BANDA_CLAIM_MIGRATION).not.toContain("public.question_keys");
   });
 
-  it("menyinkronkan 220 prompt audit dan uji klaim kelas 8-9 di 22 pos", () => {
+  it("mencatat migration historis untuk 220 prompt kelas 8-9 di 22 pos", () => {
     const expected = EXPEDITION_BANK_ENTRIES
       .filter(({ question }) =>
         question.contextRef?.startsWith("expedition-") &&
@@ -240,13 +244,37 @@ describe("seed bank ekspedisi", () => {
         (question.grade === 8 || question.grade === 9)
       )
       .map(({ question }) => [question.id, question.prompt]);
-    const revised = [...EXPEDITION_SOURCE_REVIEW_MIGRATION.matchAll(
+    const revisedIds = [...EXPEDITION_SOURCE_REVIEW_MIGRATION.matchAll(
+      /^\s+\(\$\$([^$]+)\$\$, \$\$([^$]*)\$\$\),?$/gm
+    )].map((match) => match[1]!);
+
+    expect(expected).toHaveLength(220);
+    expect(revisedIds).toEqual(expected.map(([questionId]) => questionId));
+    expect(EXPEDITION_SOURCE_REVIEW_MIGRATION).toContain("updated_count <> 220");
+    expect(EXPEDITION_SOURCE_REVIEW_MIGRATION).not.toContain("public.question_keys");
+  });
+
+  it("menyinkronkan 240 pertanyaan kelas 8-9 yang ringkas dan enam tujuan belajar yang sesuai", () => {
+    const expected = EXPEDITION_BANK_ENTRIES
+      .filter(({ question }) =>
+        question.contextRef?.startsWith("expedition-") &&
+        (question.grade === 8 || question.grade === 9)
+      )
+      .map(({ question }) => [question.id, question.prompt]);
+    const questionSection = EXPEDITION_CLEAR_PROMPTS_MIGRATION.split("  ), updated as (")[0]!;
+    const revised = [...questionSection.matchAll(
       /^\s+\(\$\$([^$]+)\$\$, \$\$([^$]*)\$\$\),?$/gm
     )].map((match) => [match[1]!, match[2]!]);
 
-    expect(expected).toHaveLength(220);
+    expect(expected).toHaveLength(240);
     expect(revised).toEqual(expected);
-    expect(EXPEDITION_SOURCE_REVIEW_MIGRATION).toContain("updated_count <> 220");
-    expect(EXPEDITION_SOURCE_REVIEW_MIGRATION).not.toContain("public.question_keys");
+    expect(EXPEDITION_CLEAR_PROMPTS_MIGRATION).toContain("updated_questions <> 240");
+    expect(EXPEDITION_CLEAR_PROMPTS_MIGRATION).toContain("updated_objectives <> 6");
+    for (const objective of EXPEDITION_OBJECTIVES) {
+      expect(EXPEDITION_CLEAR_PROMPTS_MIGRATION).toContain(
+        `(${"$$"}${objective.id}${"$$"}, ${"$$"}${objective.description}${"$$"})`
+      );
+    }
+    expect(EXPEDITION_CLEAR_PROMPTS_MIGRATION).not.toContain("public.question_keys");
   });
 });

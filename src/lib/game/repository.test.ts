@@ -96,6 +96,11 @@ describe("Server Actions: tidak memercayai klien", () => {
     expect(source).not.toMatch(/acceptedAnswers:\s*\w/);
   });
 
+  it("membuat teks umpan balik sejalan dengan hasil penilaian database", () => {
+    const source = read(ACTIONS);
+    expect(source).toContain("feedback: question ? buildFeedback(question, isCorrect) : a.feedback");
+  });
+
   it("mengirim dan menampilkan tautan rujukan soal tanpa membawa data kunci", () => {
     expect(read(ACTIONS)).toContain("sourceUrl: question.sourceUrl");
     const gameClient = read(GAME_CLIENT);

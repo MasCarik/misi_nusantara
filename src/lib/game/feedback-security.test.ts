@@ -158,6 +158,6 @@ describe("objectivePhrase", () => {
     const phrase = objectivePhrase("expedition-5-jelajah-wilayah");
     expect(phrase).not.toBeNull();
     expect(phrase).not.toContain("Peserta didik");
-    expect(phrase).toContain("menghubungkan");
+    expect(phrase).toContain("mencocokkan");
   });
 });

@@ -101,6 +101,13 @@ const MODES: {
   },
 ];
 
+function formatQuestionContext(contextRef: string): string {
+  const label = contextRef
+    .replace(/^expedition-/, "")
+    .replace(/-/g, " ");
+  return label.replace(/(^|\s)[a-z]/g, (letter) => letter.toUpperCase());
+}
+
 type Phase = "choose" | "playing" | "result";
 
 interface Answer {
@@ -777,10 +784,9 @@ export function GameClient({
           ) : null}
 
           {question.contextRef ? (
-            <p className="mt-4 inline-flex items-center gap-2 rounded-xl bg-accent-50 px-3.5 py-2 text-xs font-bold text-accent-800">
+            <p className="mt-4 inline-flex items-center gap-2 rounded-xl border border-accent-300/25 bg-brand-900 px-3.5 py-2 text-xs font-bold text-white">
               <IconBatik size={14} />
-              Konteks Nusantara:{" "}
-              {question.contextRef.replace(/-/g, " ").replace("species", "flora & fauna")}
+              Pos ekspedisi: {formatQuestionContext(question.contextRef)}
             </p>
           ) : null}
 

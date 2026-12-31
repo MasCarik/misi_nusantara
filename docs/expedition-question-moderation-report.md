@@ -85,7 +85,7 @@ Rujukan per butir lainnya dicatat di `editorialReview.sourceReference`. Sumber d
 
 ## Quality gate
 
-- `npm test`: 502 tes lulus.
+- `npm test`: 504 tes lulus.
 - `npm run lint`: lulus.
 - `npx tsc --noEmit`: lulus.
 - `npm run build`: lulus.
@@ -103,6 +103,8 @@ Rujukan per butir lainnya dicatat di `editorialReview.sourceReference`. Sumber d
 - `supabase/migrations/20261231200000_sabang_banda_source_claim_review.sql`: sinkronisasi 10 prompt kelas 9 Sabang dan Banda Aceh.
 - `scripts/generate-expedition-source-review-migration.ts`: generator prompt audit dan klaim kelas 8-9 untuk 22 pos lain.
 - `supabase/migrations/20261231210000_expedition_source_review_prompts.sql`: sinkronisasi 220 prompt kelas 8-9.
+- `scripts/generate-expedition-clear-prompts-migration.ts`: generator prompt kelas 8-9 dan deskripsi tujuan belajar yang telah disederhanakan.
+- `supabase/migrations/20261231220000_expedition_clear_prompts_and_objectives.sql`: pembaruan 240 prompt kelas 8-9 dan enam tujuan belajar.
 
 ## Rilis dan database
 
@@ -122,13 +124,13 @@ Quality gates setelah tambahan: 497 tes lulus, lint lulus, typecheck lulus, dan 
 - Migration `20261231200000_sabang_banda_source_claim_review.sql` diterapkan ke Supabase production setelah deployment.
 - Verifikasi migration menunjukkan lokal dan remote sama-sama tercatat sampai `20261231200000`.
 
-## Tambahan audit sumber kelas 8-9
+## Koreksi model soal dan umpan balik
 
-Audit implementasi menemukan bahwa 22 pos lain membungkus soal kelas 8-9 dengan skenario audit, tetapi tautan rujukan tidak tersedia pada layar bermain. Kini semua 720 soal ekspedisi membawa tautan HTTPS dari registry sumber editorial ke layar permainan. Pada 220 soal kelas 8-9 di 22 pos, rumusan audit dan uji klaim dibersihkan agar siswa dapat membuka rujukan lalu membandingkan catatan dengan sumber. ID soal, pilihan, dan kunci tetap.
+Contoh dari Palembang memperlihatkan kelemahan nyata: prompt kelas 9 mengulang satu pertanyaan di dalam pertanyaan lain, dan status umpan balik server bisa tidak sama dengan label benar/salah yang ditampilkan. Bentuk bertumpuk itu membingungkan, jadi prompt kelas 8-9 dikembalikan ke pertanyaan langsung dengan petunjuk sumber yang bisa dibuka dari kartu soal.
 
-Quality gates setelah tambahan: 502 tes lulus, lint lulus, typecheck lulus, dan build lulus.
+Pembahasan sekarang tetap menjelaskan fakta inti dari butir. Tujuan belajar tiap kelas diselaraskan dengan tindakan yang memang diminta. Saat grading database menentukan benar/salah, teks feedback dihitung ulang dari hasil tersebut agar tidak berkata "Belum tepat" pada jawaban yang benar.
 
-- Commit tambahan: `361b45f` (`Expose expedition references and strengthen source checks`), sudah dipush ke `origin/main`.
-- Deployment production Vercel berstatus Ready pada `https://misinusantara.vercel.app`.
-- Migration `20261231210000_expedition_source_review_prompts.sql` diterapkan ke Supabase production setelah deployment; blok migration memastikan tepat 220 soal terbarui.
-- Verifikasi migration menunjukkan lokal dan remote sama-sama tercatat sampai `20261231210000`.
+Migration `20261231220000_expedition_clear_prompts_and_objectives.sql` memperbarui 240 prompt kelas 8-9 dan enam deskripsi tujuan belajar tanpa menyentuh opsi atau kunci. Quality gates: 504 tes lulus, lint lulus, typecheck lulus, dan build lulus.
+
+- Commit perbaikan dan laporan: menunggu rollout di turn ini.
+- Source reference tampil sebagai tautan. Status editorial tetap `pending_review` sampai review faktual dilakukan.

@@ -576,7 +576,12 @@ export async function submitSessionAction(
       savedAttempt?.awardedPoints ??
       (isCorrect && question ? basePointsForDifficulty(question.difficulty) : 0);
 
-    return { ...a, isCorrect, awardedPoints: points };
+    return {
+      ...a,
+      isCorrect,
+      awardedPoints: points,
+      feedback: question ? buildFeedback(question, isCorrect) : a.feedback,
+    };
   });
 
   const correctCount = answersWithGrading.filter((a) => a.isCorrect).length;
