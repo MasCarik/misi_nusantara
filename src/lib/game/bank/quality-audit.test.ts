@@ -14,13 +14,27 @@ describe("quality gate seluruh bank aktif", () => {
     const coverage = getContentReviewCoverage(BANK_ENTRIES);
     expect(coverage.total).toBeGreaterThan(0);
     expect(BANK_ENTRIES.filter(({ question }) => question.contextRef?.startsWith("expedition-")).length).toBe(720);
-    expect(coverage.provenanceRecorded).toBe(720);
+    expect(coverage.provenanceRecorded).toBe(780);
     expect(coverage.expertReviewed).toBe(0);
-    expect(coverage.pendingProvenance).toBe(coverage.total - 720);
+    expect(coverage.pendingProvenance).toBe(coverage.total - 780);
     expect(coverage.pendingExpertReview).toBe(coverage.total);
     expect(coverage.pendingReview).toBe(coverage.total);
     expect(coverage.approved).toBe(0);
-    expect(auditEditorialReviews(BANK_ENTRIES)).toHaveLength(coverage.total - 720);
+    expect(auditEditorialReviews(BANK_ENTRIES)).toHaveLength(
+      BANK_ENTRIES.filter(({ question }) => !question.editorialReview).length
+    );
+    expect(BANK_ENTRIES.filter(({ question }) => question.editorialReview?.sourceReference?.includes("openstax.org")).length).toBe(60);
+  });
+
+  it("menjaga stok minimum 120 soal untuk setiap mata pelajaran aktif", () => {
+    const counts = new Map<string, number>();
+    for (const { question } of BANK_ENTRIES) {
+      counts.set(question.subjectId, (counts.get(question.subjectId) ?? 0) + 1);
+    }
+    const belowMinimum = SUBJECTS
+      .map((subject) => ({ name: subject.name, count: counts.get(subject.id) ?? 0 }))
+      .filter(({ count }) => count < 120);
+    expect(belowMinimum).toEqual([]);
   });
 
   it("menolak status disetujui tanpa sumber, reviewer, dan tanggal sah", () => {

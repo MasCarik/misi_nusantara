@@ -12,6 +12,10 @@ const COVERAGE_MIGRATION = readFileSync(
   join(process.cwd(), "supabase/migrations/20261231235000_complete_full_exam_coverage.sql"),
   "utf8"
 );
+const IPA_SOURCE_MIGRATION = readFileSync(
+  join(process.cwd(), "supabase/migrations/20261231235900_add_sourced_ipa_bank.sql"),
+  "utf8"
+);
 const GENERAL_QUESTIONS = BANK_ENTRIES.filter(
   ({ question }) => !question.contextRef?.startsWith("expedition-")
 );
@@ -50,6 +54,8 @@ describe("seed bank umum untuk sesi akun", () => {
       await db.exec(MIGRATION);
       await db.exec(COVERAGE_MIGRATION);
       await db.exec(COVERAGE_MIGRATION);
+      await db.exec(IPA_SOURCE_MIGRATION);
+      await db.exec(IPA_SOURCE_MIGRATION);
 
       const counts = await db.query<{ questions: number; keys: number; objectives: number }>(`
         select
@@ -76,6 +82,19 @@ describe("seed bank umum untuk sesi akun", () => {
         "select count(*)::int as count from public.questions where id like 'coverage-%'"
       );
       expect(supplements.rows[0]?.count).toBe(161);
+      const ipaSupplements = await db.query<{ grade_level: number; count: number; keyed: number }>(`
+        select q.grade_level, count(*)::int as count,
+          count(k.question_id)::int as keyed
+        from public.questions q
+        left join public.question_keys k on k.question_id = q.id
+        where q.id like 'ipa-sumber-%'
+        group by q.grade_level order by q.grade_level
+      `);
+      expect(ipaSupplements.rows).toEqual([
+        { grade_level: 7, count: 20, keyed: 20 },
+        { grade_level: 8, count: 20, keyed: 20 },
+        { grade_level: 9, count: 20, keyed: 20 },
+      ]);
     } finally {
       await db.close();
     }
