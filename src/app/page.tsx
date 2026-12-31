@@ -1,12 +1,7 @@
 ﻿import Link from "next/link";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { SubjectMark } from "@/components/brand/SubjectMark";
-import {
-  AcademyScrollIllustration,
-  DayakShieldIllustration,
-  ExplorerIllustration,
-  WayangOwlIllustration,
-} from "@/components/brand/MissionIllustrations";
+import { MissionActivitySprite } from "@/components/brand/MissionActivitySprite";
 import { ExpeditionJourney } from "@/components/expedition/ExpeditionJourney";
 import { getSubjectTagline } from "@/lib/game/subject-taglines";
 import { GuestProgressCard } from "@/components/game/GuestProgressCard";
@@ -27,14 +22,13 @@ const missions = [
   {
     number: "01",
     region: "Pos 01 · Lembah Kilat",
-    illustration: <ExplorerIllustration className="h-48 w-48" />,
+    cultureIcon: <MissionActivitySprite variant="explorer" className="h-44 w-44" />,
     title: "Misi Kilat",
     badge: "Cepat & ringan",
     description: "Lima soal ringan tanpa timer. Pas buat mulai petualangan!",
     surface: "bg-amber-50 border-amber-200/80 text-amber-700",
     accent: "text-amber-700",
     ring: "hover:border-amber-300",
-    card: "from-[#2866e8] via-[#4147d1] to-[#6227bd]",
     cta: "Mainkan 5 soal",
     icon: (
       <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -45,14 +39,13 @@ const missions = [
   {
     number: "02",
     region: "Pos 02 · Rimba Acak",
-    illustration: <WayangOwlIllustration className="h-48 w-48" />,
+    cultureIcon: <MissionActivitySprite variant="hornbill" className="h-44 w-44" />,
     title: "Latihan Acak",
     badge: "Adaptif",
     description: "Soalnya berubah-ubah, jadi tiap latihan terasa berbeda.",
     surface: "bg-emerald-50 border-emerald-200/80 text-emerald-700",
     accent: "text-emerald-700",
     ring: "hover:border-emerald-300",
-    card: "from-[#218d78] via-[#168967] to-[#08784d]",
     cta: "Jelajahi",
     icon: (
       <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -64,14 +57,13 @@ const missions = [
   {
     number: "03",
     region: "Pos 03 · Benteng Akademi",
-    illustration: <AcademyScrollIllustration className="h-48 w-48" />,
+    cultureIcon: <MissionActivitySprite variant="academy" className="h-44 w-44" />,
     title: "Ujian Akademi",
     badge: "Terstruktur",
     description: "Tantang dirimu dengan 20 soal dan lihat hasil di akhir.",
     surface: "bg-sky-50 border-sky-200/80 text-sky-700",
     accent: "text-sky-700",
     ring: "hover:border-sky-300",
-    card: "from-[#0d7890] via-[#17668f] to-[#3443a2]",
     cta: "Ikuti Ujian",
     icon: (
       <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -82,14 +74,13 @@ const missions = [
   {
     number: "04",
     region: "Pos 04 · Pulau Duel",
-    illustration: <DayakShieldIllustration className="h-48 w-48" />,
+    cultureIcon: <MissionActivitySprite variant="shield" className="h-44 w-44" />,
     title: "Arena Duel",
     badge: "Kompetitif",
     description: "Pecahkan soal secepat dan setepat mungkin sebelum waktu habis.",
     surface: "bg-rose-50 border-rose-200/80 text-rose-700",
     accent: "text-rose-700",
     ring: "hover:border-rose-300",
-    card: "from-[#e85420] via-[#d93037] to-[#7024a8]",
     cta: "Masuk Arena",
     icon: (
       <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -261,46 +252,49 @@ export default function Home() {
             {missions.map((mission) => (
               <article
                 key={mission.number}
-                className={`card-premium group relative min-h-[350px] overflow-hidden rounded-3xl border border-white/25 bg-gradient-to-br p-6 text-white shadow-xl shadow-slate-950/15 transition duration-300 hover:-translate-y-1 hover:shadow-2xl md:p-7 ${mission.card}`}
+                className={`card-premium group relative overflow-hidden rounded-3xl border border-[#6e795e]/15 bg-[#fffdf8] p-6 dark:bg-[#0f2922]/95 ${mission.ring}`}
               >
-                <div aria-hidden="true" className="pointer-events-none absolute -right-14 -top-20 h-56 w-56 rounded-full border-[28px] border-white/[0.07]" />
-                <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 left-1/3 h-52 w-52 rounded-full bg-white/[0.08] blur-2xl" />
-                <NusantaraCornerOrnament className="absolute right-1 top-0 h-24 w-24 text-white opacity-20" />
+                <NusantaraCornerOrnament className="absolute right-0 top-0 h-28 w-28 text-emerald-900 dark:text-amber-300" />
+                {/* Landmark budaya Nusantara sebagai latar khas tiap pos */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -bottom-1 right-0 z-0 drop-shadow-[0_12px_10px_rgba(5,20,30,0.28)] transition duration-300 group-hover:scale-105 sm:right-1 md:right-2"
+                  className="pointer-events-none absolute -bottom-5 -right-4 drop-shadow-[0_12px_12px_rgba(15,35,42,.22)] opacity-95 transition duration-300 group-hover:scale-105"
                 >
-                  {mission.illustration}
+                  {mission.cultureIcon}
                 </div>
                 <div className="relative z-10 flex items-start justify-between gap-4">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/30 bg-white/15 text-white shadow-lg backdrop-blur-sm">
+                  <div
+                    className={`flex h-14 w-14 items-center justify-center rounded-2xl border shadow-xs ${mission.surface}`}
+                  >
                     {mission.icon}
                   </div>
                   <div className="flex flex-col items-end gap-1.5">
-                    <span className="font-display text-sm font-extrabold text-white/70">
+                    <span className="font-display text-sm font-extrabold text-slate-300">
                       {mission.number}
                     </span>
-                    <span className="rounded-full border border-white/20 bg-slate-950/15 px-2.5 py-1 text-[11px] font-bold text-white/90 backdrop-blur-sm">
+                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">
                       {mission.badge}
                     </span>
                   </div>
                 </div>
 
-                <div className="relative z-10 mt-5 max-w-[78%] sm:max-w-[72%]">
-                  <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-white/75">
+                <div className="relative z-10 mt-5 max-w-[68%]">
+                  <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-emerald-700/80 dark:text-amber-300/80">
                     {mission.region}
                   </p>
-                  <h3 className="font-display mt-1 text-2xl font-extrabold text-white drop-shadow-sm">
+                  <h3 className="font-display mt-1 text-2xl font-extrabold text-emerald-950">
                     {mission.title}
                   </h3>
-                  <p className="mt-2 min-h-12 text-sm leading-6 text-white/90">
+                  <p className="mt-2 min-h-12 text-sm leading-6 text-slate-600">
                     {mission.description}
                   </p>
                 </div>
-                <div className="relative z-10 mt-5 border-t border-white/20 pt-4">
+
+                <div className="mt-5 flex items-center justify-between gap-3 border-t border-emerald-950/8 pt-4 dark:border-emerald-300/10">
+                  <span className="text-[11px] font-semibold text-slate-500">Lihat detail misi</span>
                   <Link
                     href="/play"
-                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-[#fff2a0]/70 bg-gradient-to-r from-[#ffda42] to-[#ffb51c] px-5 text-sm font-black uppercase tracking-wide text-[#17313a] shadow-[0_5px_0_#a65b16,0_12px_20px_rgba(10,20,30,.2)] transition hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/50"
+                    className={`inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider transition group-hover:translate-x-1 ${mission.accent}`}
                   >
                     {mission.cta}
                     <span aria-hidden="true">→</span>
