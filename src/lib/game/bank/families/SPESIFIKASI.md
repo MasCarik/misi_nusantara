@@ -8,13 +8,20 @@ sudah lolos pemeriksaan ada di `src/lib/game/bank/families/pjok.ts`.
 
 ## Tujuan
 
-Setiap sel **mata pelajaran × kelas** harus berisi **sekitar 100–120 soal unik**
-yang terbagi ke **2–4 tujuan pembelajaran**. Satu sesi permainan meminta 20
-soal, sehingga dengan ~100 soal seorang anak dapat bermain lima kali tanpa
-menemui soal yang sama.
+Setiap sel **mata pelajaran × kelas** ditargetkan memiliki **minimal 400 soal unik**
+yang terbagi ke beberapa tujuan pembelajaran. Satu sesi permainan meminta 20
+soal, sehingga 400 soal memberi ruang untuk banyak sesi tanpa mengulang butir
+yang sama terlalu cepat. Target ini dihitung per kelas dan per mata pelajaran,
+bukan sebagai total gabungan semua jenjang.
 
-Saat ini hampir semua sel hanya berisi 10–30 soal dengan SATU tujuan, sehingga
-soal berulang di sesi kedua dan capaian tidak dapat dinilai per tujuan.
+Stok seimbang memiliki target minimum 160 soal mudah (level 1–2), 140 sedang
+(level 3), dan 100 sulit (level 4–5) pada setiap sel. Variasi urutan pilihan,
+nama tokoh, atau ejaan saja tidak dihitung sebagai soal baru. Setiap butir
+harus menguji tujuan belajar yang jelas dan memiliki kunci, pengecoh yang
+masuk akal, petunjuk, serta pembahasan yang mengajarkan konsep.
+
+Stok tetap perlu dipantau per sel. Jumlah lintas kelas tidak boleh menutupi
+kekurangan pada kelas yang dipilih siswa.
 
 ## Mesin: `keluargaDariKartu`
 

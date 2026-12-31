@@ -15,7 +15,8 @@
     "generate:general-bank": "vite-node --config vitest.config.mts scripts/generate-general-bank-migration.ts",
     "generate:session-coverage": "vite-node --config vitest.config.mts scripts/generate-session-coverage-migration.ts",
     "generate:ipa-source-bank": "vite-node --config vitest.config.mts scripts/generate-ipa-source-bank-migration.ts",
-    "generate:other-sourced-bank": "vite-node --config vitest.config.mts scripts/generate-mapel-sumber-lanjutan-migration.ts"
+    "generate:other-sourced-bank": "vite-node --config vitest.config.mts scripts/generate-mapel-sumber-lanjutan-migration.ts",
+    "audit:question-bank-coverage": "vite-node --config vitest.config.mts scripts/audit-question-bank-coverage.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
