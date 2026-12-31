@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { ProfileForm } from "@/components/profile/ProfileForm";
 import { PrivacyPanel } from "@/components/profile/PrivacyPanel";
+import { signOutAction } from "@/app/login/actions";
 import { requireAuth } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { SUBJECTS } from "@/lib/curriculum/framework";
@@ -59,14 +60,24 @@ export default async function ProfilePage() {
 
         <section className="bg-atlas-glow relative mt-5 overflow-hidden rounded-[var(--radius-panel)] border border-[#d9ad55]/20 px-7 py-8 text-white shadow-xl shadow-emerald-950/15 md:px-10 md:py-10">
           <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-16 h-48 w-48 rounded-full border-[24px] border-amber-200/6" />
-          <div className="relative">
-            <p className="eyebrow text-amber-200">JURNAL PRIBADI</p>
-            <h1 className="mt-2 text-3xl font-extrabold tracking-tight md:text-4xl">
-              Profil Petualang
-            </h1>
-            <p className="mt-2 max-w-xl text-sm leading-7 text-[#e7eee5]/85">
-              Atur identitas, jenjang, dan fokus belajarmu. Pilihan ini bisa kamu ubah kapan saja.
-            </p>
+          <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="eyebrow text-amber-200">JURNAL PRIBADI</p>
+              <h1 className="mt-2 text-3xl font-extrabold tracking-tight md:text-4xl">
+                Profil Petualang
+              </h1>
+              <p className="mt-2 max-w-xl text-sm leading-7 text-[#e7eee5]/85">
+                Atur identitas, jenjang, dan fokus belajarmu. Pilihan ini bisa kamu ubah kapan saja.
+              </p>
+            </div>
+            <form action={signOutAction}>
+              <button
+                type="submit"
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-extrabold text-white transition hover:border-white/45 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-300 sm:w-auto"
+              >
+                Keluar dari akun
+              </button>
+            </form>
           </div>
         </section>
 
