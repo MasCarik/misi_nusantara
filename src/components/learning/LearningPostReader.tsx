@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { saveLearningPostProgressAction } from "@/app/belajar/actions";
+import { ExplorationLab } from "@/components/learning/ExplorationLab";
 import { LearningActivityWidget } from "@/components/learning/LearningActivityWidget";
 import { StudyCards } from "@/components/learning/StudyCards";
 import type { LearningStageView } from "@/lib/learning-path/types";
@@ -96,6 +97,7 @@ export function LearningPostReader({
           </div>
           <h2 className="font-display mt-3 text-2xl font-extrabold text-brand-950 dark:text-white md:text-3xl">{stage.title}</h2>
           <p className="mt-4 whitespace-pre-wrap text-base leading-8 text-slate-700 dark:text-slate-200 md:text-lg">{stage.content}</p>
+          {stage.lab ? <ExplorationLab key={`${postId}-${stage.key}-lab`} lab={stage.lab} /> : null}
           {stage.cards?.length ? <StudyCards key={`${postId}-${stage.key}-cards`} cards={stage.cards} /> : null}
           {stage.activity ? <LearningActivityWidget key={`${postId}-${stage.key}-activity`} postId={postId} activity={stage.activity} onCorrectChange={setActivityPassed} /> : null}
         </section>

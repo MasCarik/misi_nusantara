@@ -103,13 +103,14 @@ export function LearningPostImportCenter({
         <div className="rounded-2xl border border-emerald-950/10 bg-emerald-50/60 p-4 text-xs leading-5 text-slate-700 dark:border-white/10 dark:bg-white/[0.035] dark:text-slate-300">
           <strong className="text-brand-950 dark:text-white">Format materi</strong>
           <p className="mt-1"><strong>Kolom wajib:</strong> id, objective_code, subject_id, grade_level, post_order, title, summary, duration_minutes, source_reference, stages_json.</p>
+          <p className="mt-2">Contoh CSV memakai Pos 2 pada rute Matematika kelas 4. Ubah ID dan urutan jika kamu menyalin materi untuk rute lain.</p>
           <p className="mt-2">Isi <code>stages_json</code> dengan 4–6 tahap berurutan; wajib ada Pahami dan Terapkan. Tahap Terapkan harus punya kunci, penjelasan, dan petunjuk.</p>
         </div>
         <div className="rounded-2xl border border-emerald-950/10 bg-white/50 p-4 text-xs leading-5 text-slate-700 dark:border-white/10 dark:bg-white/[0.025] dark:text-slate-300">
           <strong className="text-brand-950 dark:text-white">Rancang tantangan sesuai usia</strong>
           <p className="mt-1"><strong>SD kelas 4–6:</strong> gunakan benda/situasi konkret, kalimat langsung, petunjuk kecil, dan satu keputusan pada satu waktu. Urutan 2–4 langkah atau kelompok yang mudah dibedakan cocok untuk mulai berlatih.</p>
           <p className="mt-2"><strong>SMP kelas 7–9:</strong> minta siswa menghubungkan konsep, membandingkan bukti, menguji alasan, atau memeriksa klaim. Kurangi petunjuk bertahap dan beri ruang untuk menjelaskan strategi.</p>
-          <p className="mt-2">Aktivitas tersedia: <strong>choice</strong>, <strong>sequence</strong>, dan <strong>categorize</strong>. Tambahkan <code>cards</code> pada tahap mana pun untuk kartu ingat dengan sisi <code>prompt</code> dan <code>reveal</code>. Kartu membantu belajar; tidak menjadi nilai atau evidence mastery.</p>
+          <p className="mt-2">Aktivitas tersedia: <strong>choice</strong>, <strong>sequence</strong>, dan <strong>categorize</strong>. Tambahkan <code>cards</code> untuk mengingat konsep atau <code>lab</code> untuk simulasi nilai tempat, siklus air, neraca persamaan, dan pemeriksaan sumber. Lab adalah ruang eksplorasi, bukan nilai atau evidence mastery.</p>
         </div>
       </div>
 

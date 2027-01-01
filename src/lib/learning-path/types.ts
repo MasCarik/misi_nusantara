@@ -5,6 +5,12 @@ export interface LearningStudyCard {
   reveal: string;
 }
 
+export type LearningLabView =
+  | { type: "place_value"; title: string; initial: number }
+  | { type: "water_cycle"; title: string }
+  | { type: "balance_equation"; title: string; coefficient: number; constant: number; result: number }
+  | { type: "source_check"; title: string; claim: string };
+
 interface LearningActivityBase {
   question: string;
 }
@@ -35,5 +41,6 @@ export interface LearningStageView {
   title: string;
   content: string;
   cards?: LearningStudyCard[];
+  lab?: LearningLabView;
   activity?: LearningActivityView;
 }

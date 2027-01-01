@@ -13,7 +13,7 @@ Setiap pos memakai alur yang dekat dengan arah pendidikan Misi Nusantara:
 5. **Terapkan** gagasan pada situasi baru.
 6. **Refleksikan** strategi dan pemahaman.
 
-Materi boleh memakai 4–6 tahap, tetap berurutan, dan wajib memiliki tahap Pahami dan Terapkan. Tahap dapat memuat kartu belajar berpasangan: siswa mencoba menjawab pertanyaan pemantik sebelum membuka inti gagasan. Tahap Terapkan mendukung pilihan jawaban, menyusun urutan, dan mengelompokkan contoh. Jenis tugas dipilih sesuai tujuan; tidak semua materi perlu memakai permainan yang sama. Jawaban dan pembahasan disimpan di server; siswa mendapat petunjuk saat keliru dan penjelasan setelah benar. Pos baru dapat dituntaskan setelah cek penerapan dijawab benar. Aktivitas ini tidak memberi XP, koin, nilai mastery, atau bukti kompetensi.
+Materi boleh memakai 4–6 tahap, tetap berurutan, dan wajib memiliki tahap Pahami dan Terapkan. Tahap dapat memuat kartu belajar berpasangan: siswa mencoba menjawab pertanyaan pemantik sebelum membuka inti gagasan. Laboratorium mini memberi kendali langsung pada model numerasi, sains, aljabar, atau pemeriksaan sumber. Lab bersifat eksplorasi dan tidak menyamar sebagai pengukuran dunia nyata. Tahap Terapkan mendukung pilihan jawaban, menyusun urutan, dan mengelompokkan contoh. Jenis tugas dipilih sesuai tujuan; tidak semua materi perlu memakai permainan yang sama. Jawaban dan pembahasan disimpan di server; siswa mendapat petunjuk saat keliru dan penjelasan setelah benar. Pos baru dapat dituntaskan setelah cek penerapan dijawab benar. Aktivitas ini tidak memberi XP, koin, nilai mastery, atau bukti kompetensi.
 
 Interaksi disesuaikan dengan jenjang. Untuk kelas 4–6, gunakan konteks konkret, instruksi singkat, dua sampai empat langkah, petunjuk kecil, dan satu keputusan pada satu waktu. Untuk kelas 7–9, gunakan hubungan antarkonsep, bukti, perbandingan alasan, atau pemeriksaan klaim; kurangi petunjuk dan minta siswa menjelaskan strategi. Jawaban terbuka dan proyek belum otomatis dinilai.
 
@@ -24,12 +24,13 @@ Setiap pos terikat ke kode tujuan belajar yang sudah ada di `learning_objectives
 ## Alur kelola materi
 
 - `/admin/materi` hanya dapat dibuka oleh Superadmin, Admin, atau Operator bank soal.
-- Operator dapat mengimpor XLSX, CSV, atau TSV hingga 100 pos per batch. Impor divalidasi di server lalu disimpan sebagai draf. `activity` mendukung `choice` (opsi dan `correct_option_id`), `sequence` (item dan `correct_order`), atau `categorize` (item, kategori, dan `correct_assignments`). Setiap aktivitas memerlukan pertanyaan, penjelasan, dan petunjuk. `cards` berisi 1–4 pasangan `prompt`/`reveal` per tahap dan bukan asesmen.
+- Operator dapat mengimpor XLSX, CSV, atau TSV hingga 100 pos per batch. Impor divalidasi di server lalu disimpan sebagai draf. `activity` mendukung `choice` (opsi dan `correct_option_id`), `sequence` (item dan `correct_order`), atau `categorize` (item, kategori, dan `correct_assignments`). Setiap aktivitas memerlukan pertanyaan, penjelasan, dan petunjuk. `cards` berisi 1–4 pasangan `prompt`/`reveal` per tahap dan bukan asesmen. `lab` mendukung model nilai tempat, siklus air, neraca persamaan, dan pemeriksaan sumber digital.
 - Pada aktivitas `sequence`, susunan awal `items` harus berbeda dari `correct_order`; server menolak materi yang langsung menampilkan urutan benar. Siswa dapat menyusun ulang dengan tombol aksesibel. Aktivitas `categorize` meminta kelompok untuk setiap contoh. Contoh payload lengkap ada di `docs/lms-interactive-activity-examples.md`.
 - Impor memakai `request_id` idempoten. Retry dengan ID dan isi identik mengembalikan hasil yang sama; ID dengan isi lain ditolak.
 - Hanya Admin dan Superadmin yang dapat menerbitkan atau menarik pos.
 - Pos hanya dapat diterbitkan bila pos sebelumnya pada kelas dan mapel yang sama telah terbit. Pos terbit berikutnya harus ditarik lebih dulu sebelum pos sebelumnya ditarik.
-- `public/panduan-impor-materi.csv` berisi contoh Pos 1 Kelas 4 Matematika. Editor perlu memeriksa dan menyesuaikan materinya dengan rujukan editorial sebelum dipakai.
+- `public/panduan-impor-materi.csv` berisi contoh format Pos 2 Matematika kelas 4, setelah Pos 1 pembuka. Salin lalu ubah ID dan urutannya ketika membuat pos baru.
+- Migration `20270101140000_lms_exploration_labs_and_starter_lessons.sql` menerbitkan empat pos contoh lintas kelas 4, 7, dan 9 untuk memperlihatkan alur, simulator, dan tingkat penalaran yang berbeda. Pos tersebut hanya dibuat jika rute kelas/mapel terkait belum memiliki Pos 1 dan akun editor terverifikasi tersedia.
 
 ## Privasi dan akses
 

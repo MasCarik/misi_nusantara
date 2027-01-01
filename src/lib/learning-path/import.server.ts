@@ -5,8 +5,15 @@ export interface LearningStage {
   title: string;
   content: string;
   cards?: { prompt: string; reveal: string }[];
+  lab?: LearningLabConfig;
   activity?: LearningPostActivity;
 }
+
+export type LearningLabConfig =
+  | { type: "place_value"; title: string; initial: number }
+  | { type: "water_cycle"; title: string }
+  | { type: "balance_equation"; title: string; coefficient: number; constant: number; result: number }
+  | { type: "source_check"; title: string; claim: string };
 
 interface LearningActivityBase {
   question: string;
@@ -128,6 +135,25 @@ function validateStages(value: unknown): value is LearningStage[] {
         return typeof entry.prompt !== "string" || entry.prompt.trim().length < 3 || entry.prompt.length > 120
           || typeof entry.reveal !== "string" || entry.reveal.trim().length < 10 || entry.reveal.length > 700;
       })) return false;
+    }
+    if (record.lab !== undefined) {
+      if (!record.lab || typeof record.lab !== "object") return false;
+      const lab = record.lab as Record<string, unknown>;
+      if (typeof lab.title !== "string" || lab.title.trim().length < 3 || lab.title.length > 100) return false;
+      if (lab.type === "place_value") {
+        if (!hasOnlyKeys(lab, ["type", "title", "initial"]) || typeof lab.initial !== "number" || !Number.isInteger(lab.initial) || lab.initial < 0 || lab.initial > 9999) return false;
+      } else if (lab.type === "water_cycle") {
+        if (!hasOnlyKeys(lab, ["type", "title"])) return false;
+      } else if (lab.type === "balance_equation") {
+        if (!hasOnlyKeys(lab, ["type", "title", "coefficient", "constant", "result"])
+          || typeof lab.coefficient !== "number" || !Number.isInteger(lab.coefficient) || lab.coefficient < 1 || lab.coefficient > 9
+          || typeof lab.constant !== "number" || !Number.isInteger(lab.constant) || lab.constant < -50 || lab.constant > 50
+          || typeof lab.result !== "number" || !Number.isInteger(lab.result) || lab.result < -100 || lab.result > 100) return false;
+        const solution = (lab.result - lab.constant) / lab.coefficient;
+        if (!Number.isInteger(solution) || solution < -10 || solution > 10) return false;
+      } else if (lab.type === "source_check") {
+        if (!hasOnlyKeys(lab, ["type", "title", "claim"]) || typeof lab.claim !== "string" || lab.claim.trim().length < 20 || lab.claim.length > 300) return false;
+      } else return false;
     }
     if (record.key === "terapkan") {
       const activity = record.activity as Record<string, unknown> | undefined;
