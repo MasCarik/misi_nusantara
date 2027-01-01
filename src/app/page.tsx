@@ -309,7 +309,7 @@ export default async function Home({
                         {subject.name}
                       </h3>
                       <p className="text-[11px] font-semibold text-slate-500">
-                        Kelas {selectedGrade} · {subject.questionCount.toLocaleString("id-ID")} soal
+                        Kelas {selectedGrade}
                       </p>
                     </div>
                   </div>
