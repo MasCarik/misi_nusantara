@@ -2,7 +2,7 @@ import Image from "next/image";
 
 export function AdventurePhotoSpot() {
   return (
-    <div className="animate-float-slow relative flex h-60 w-60 shrink-0 items-center justify-center sm:h-64 sm:w-64 lg:h-72 lg:w-72">
+    <div className="animate-float-slow relative flex h-60 w-60 shrink-0 items-center justify-center sm:h-64 sm:w-64 lg:h-72 lg:w-72 xl:h-[26rem] xl:w-[26rem]">
       <Image
         src="/brand/nusantara-adventure-photospot.webp"
         alt="Empat petualang muda dengan ragam kain Nusantara berdiri di spot foto berlatar hutan, sungai, dan pegunungan tropis."
