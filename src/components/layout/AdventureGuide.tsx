@@ -102,7 +102,7 @@ export function AdventureGuide({ grade, isAuthenticated }: AdventureGuideProps) 
             Yang paling seru untuk dilakukan
           </h2>
           <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
-            Mulai dari pelajaran yang kamu suka, berlatih lewat permainan, lalu lihat sejauh mana perjalananmu berkembang.
+            Pilih kelas dan mapel, belajar di Pos, berlatih lewat misi, lalu pantau progresmu di peta ekspedisi dan Dasbor.
           </p>
         </div>
         <span className="rounded-full border border-emerald-950/10 bg-white/70 px-3 py-1.5 text-[10px] font-black uppercase tracking-wide text-emerald-800 dark:border-white/10 dark:bg-white/[0.05] dark:text-accent-100">

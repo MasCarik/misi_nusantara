@@ -135,16 +135,16 @@ export default async function Home({
               </h1>
 
               <p className="mt-4 max-w-xl text-sm leading-6 text-[#e7eee5] md:text-base md:leading-7">
-                Jawab 5 soal, kumpulkan poin, lalu jelajahi ilmu dan cerita dari
-                seluruh Nusantara. Pilih kelasmu dan mulai kapan saja.
+                Pilih kelas dan mapel, belajar di Pos, mainkan misi untuk berlatih,
+                lalu lihat progresmu di peta dan Dasbor.
               </p>
 
               <div className="mt-5 flex flex-wrap items-center gap-2.5">
                 <Link
-                  href={selectedGrade ? `/play?kelas=${selectedGrade}` : "/play"}
+                  href="#akademi"
                   className="btn-tactile-gold inline-flex items-center gap-2 rounded-xl bg-[#d8fa72] px-6 py-3.5 text-sm font-extrabold tracking-wide text-[#102b36] hover:bg-[#e9ff9c]"
                 >
-                  MULAI MISI KILAT
+                  PILIH KELAS &amp; MAPEL
                   <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M5 12h14M13 5l7 7-7 7" />
                   </svg>
@@ -163,7 +163,7 @@ export default async function Home({
                 </Link>
               </div>
               <p className="mt-3 text-xs font-semibold text-white/75">
-                Gratis untuk dicoba · progres tamu tersimpan di perangkatmu
+                Misi bisa dicoba gratis · progres tamu tersimpan di perangkatmu
               </p>
             </div>
 
