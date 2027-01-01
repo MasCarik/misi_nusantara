@@ -444,6 +444,11 @@ button {
   color: #f0f4ed !important;
 }
 
+/* Brand ink must stay dark on the lime action surface in dark mode. */
+.dark .bg-accent-300.text-brand-950 {
+  color: #102b36 !important;
+}
+
 .dark .text-emerald-900,
 .dark .text-brand-900,
 .dark .text-slate-800,
