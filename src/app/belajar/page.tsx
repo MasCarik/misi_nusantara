@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { IconPath } from "@/components/brand/Icons";
+import { SubjectMark } from "@/components/brand/SubjectMark";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { LearningPathMap, type LearningPathPost } from "@/components/learning/LearningPathMap";
 import { requireAuth } from "@/lib/auth/session";
@@ -33,6 +34,10 @@ export default async function LearningHomePage({
     : { data: [], error: null };
   const publishedPath: LearningPathPost[] = path ?? [];
   const selectedCatalog = catalog?.find((entry) => entry.grade_level === grade && entry.subject_id === selectedSubject?.id);
+  const gradeCatalog = catalog?.filter((entry) => entry.grade_level === grade) ?? [];
+  const totalPosts = gradeCatalog.reduce((total, entry) => total + entry.post_count, 0);
+  const completedPosts = gradeCatalog.reduce((total, entry) => total + entry.completed_count, 0);
+  const overallProgress = totalPosts > 0 ? Math.min(100, Math.round((completedPosts / totalPosts) * 100)) : 0;
 
   return (
     <main className="min-h-screen pb-16">
@@ -62,21 +67,72 @@ export default async function LearningHomePage({
           </div>
           <div className="mt-4 flex flex-wrap gap-2" aria-label="Pilih kelas">
             {Array.from({ length: 6 }, (_, index) => index + 4).map((level) => (
-              <Link key={level} href={`/belajar?kelas=${level}`} aria-current={selectedGrade === level ? "page" : undefined} className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-extrabold transition ${selectedGrade === level ? "border-brand-900 bg-brand-900 text-white shadow-md dark:border-accent-300 dark:bg-accent-300 dark:text-brand-950" : "border-emerald-950/10 bg-white/70 text-brand-950 hover:border-emerald-600/30 dark:border-white/10 dark:bg-white/[0.04] dark:text-white"}`}>Kelas {level}</Link>
+              <Link key={level} href={`/belajar?kelas=${level}`} aria-current={selectedGrade === level ? "page" : undefined} className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-extrabold transition ${selectedGrade === level ? "border-brand-900 bg-brand-900 text-white shadow-md dark:border-accent-300 dark:bg-accent-300 dark:text-brand-950" : "border-emerald-950/10 bg-white/70 text-brand-950 hover:border-emerald-600/30 dark:border-white/10 dark:bg-white/[0.04] dark:text-white"}`}>
+                <span aria-hidden="true" className={`text-xs ${selectedGrade === level ? "text-accent-300 dark:text-brand-950" : "text-accent-700 dark:text-accent-200"}`}>{selectedGrade === level ? "✦" : "○"}</span>
+                Kelas {level}
+              </Link>
             ))}
           </div>
-          <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          {selectedGrade !== null && !catalogError ? (
+            <div className="relative mt-4 overflow-hidden rounded-3xl border border-cyan-900/10 bg-[linear-gradient(110deg,rgba(13,62,67,.96),rgba(16,52,66,.96)_56%,rgba(26,65,75,.96))] p-4 text-white shadow-lg dark:border-cyan-100/10 dark:shadow-[0_18px_45px_rgba(0,0,0,.16)] md:flex md:items-center md:justify-between md:gap-6 md:px-5">
+              <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-16 size-44 rounded-full border-[20px] border-cyan-100/[0.045]" />
+              <div className="relative min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-[0.68rem] font-black uppercase tracking-[0.18em] text-lime-200">Jurnal ekspedisi · Kelas {grade}</p>
+                  <span className="rounded-full border border-white/15 bg-white/[0.07] px-2 py-0.5 text-[0.62rem] font-extrabold uppercase tracking-wider text-cyan-50/80">{completedPosts === 0 ? "Petualangan baru" : completedPosts >= totalPosts && totalPosts > 0 ? "Rute kelas tuntas" : "Jejak tersimpan"}</span>
+                </div>
+                <p className="mt-1 text-base font-extrabold md:text-lg">{completedPosts === 0 ? "Tentukan pos pertamamu" : "Perjalananmu terus bertambah"}</p>
+                <p className="mt-1 max-w-xl text-xs leading-5 text-cyan-50/75 md:text-sm">{completedPosts === 0 ? "Pilih mapel untuk memulai. Setiap materi yang dituntaskan menyalakan jejak baru di jalur belajarmu." : "Lanjutkan jalur mapelmu dan buka checkpoint berikutnya."}</p>
+              </div>
+              <div className="relative mt-4 min-w-0 rounded-2xl border border-white/10 bg-black/10 p-3 md:mt-0 md:w-[min(100%,23rem)] md:shrink-0">
+                <div className="flex items-end justify-between gap-3">
+                  <div>
+                    <p className="text-[0.62rem] font-black uppercase tracking-[0.16em] text-cyan-100/65">Checkpoint selesai</p>
+                    <p className="mt-0.5 text-lg font-black tabular-nums text-white">{completedPosts}<span className="mx-1 text-cyan-100/45">/</span>{totalPosts}</p>
+                  </div>
+                  <span className="rounded-full border border-lime-200/20 bg-lime-200/10 px-2.5 py-1 text-xs font-black tabular-nums text-lime-200">{overallProgress}%</span>
+                </div>
+                <div role="progressbar" aria-label={`Progres jalur belajar kelas ${grade}`} aria-valuemin={0} aria-valuemax={totalPosts} aria-valuenow={completedPosts} className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
+                  <div className="h-full rounded-full bg-gradient-to-r from-lime-300 to-cyan-300 transition-[width] duration-500" style={{ width: `${overallProgress}%` }} />
+                </div>
+                <div aria-hidden="true" className="mt-2.5 flex items-center gap-1.5">
+                  {Array.from({ length: totalPosts > 0 ? Math.min(totalPosts, 12) : 0 }, (_, index) => {
+                    const milestone = Math.ceil(((index + 1) / Math.min(Math.max(totalPosts, 1), 12)) * totalPosts);
+                    const reached = completedPosts >= milestone;
+                    return <span key={index} className={`h-1 flex-1 rounded-full ${reached ? "bg-lime-200" : "bg-white/15"}`} />;
+                  })}
+                  <span className="ml-1 text-[0.6rem] font-bold text-cyan-50/60">{subjects.length} jalur mapel</span>
+                </div>
+              </div>
+            </div>
+          ) : null}
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {subjects.map((subject) => {
-              const count = catalog?.find((entry) => entry.grade_level === grade && entry.subject_id === subject.id)?.post_count ?? 0;
-              const completed = catalog?.find((entry) => entry.grade_level === grade && entry.subject_id === subject.id)?.completed_count ?? 0;
+              const subjectCatalog = gradeCatalog.find((entry) => entry.subject_id === subject.id);
+              const count = subjectCatalog?.post_count ?? 0;
+              const completed = subjectCatalog?.completed_count ?? 0;
               const active = selectedSubject?.id === subject.id;
+              const status = count === 0 ? "Materi disiapkan" : completed >= count ? "Rute tuntas" : completed > 0 ? "Ekspedisi berjalan" : "Siap berangkat";
               return (
-                <Link key={subject.id} href={`/belajar?kelas=${grade}&mapel=${subject.id}`} aria-current={active ? "true" : undefined} className={`group flex min-h-[5.4rem] items-center justify-between gap-3 rounded-2xl border p-4 transition ${active ? "border-accent-300/50 bg-accent-300/[0.12] shadow-sm" : "border-emerald-950/10 bg-white/70 hover:-translate-y-0.5 hover:border-emerald-600/25 dark:border-white/10 dark:bg-white/[0.035]"}`}>
-                  <span className="min-w-0">
-                    <span className="block text-sm font-extrabold text-brand-950 dark:text-white">{subject.name}</span>
-                    <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">{count ? `${completed} dari ${count} pos selesai` : "Jalur materi sedang disiapkan"}</span>
+                <Link key={subject.id} href={`/belajar?kelas=${grade}&mapel=${subject.id}`} aria-current={active ? "true" : undefined} className={`group relative overflow-hidden rounded-3xl border p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg ${active ? "border-lime-300/60 bg-[linear-gradient(135deg,rgba(190,242,100,.16),rgba(20,72,68,.44))] shadow-[0_10px_30px_rgba(163,230,53,.08)]" : "border-emerald-950/10 bg-white/70 hover:border-cyan-300/35 dark:border-white/10 dark:bg-[linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.025))]"}`}>
+                  <span aria-hidden="true" className={`pointer-events-none absolute -right-7 -top-8 size-24 rounded-full border-[12px] ${active ? "border-lime-100/[0.07]" : "border-white/[0.035]"}`} />
+                  <span className="relative flex items-center gap-3">
+                    <SubjectMark subjectId={subject.id} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-extrabold leading-5 text-brand-950 dark:text-white">{subject.name}</span>
+                      <span className="mt-1 block text-xs text-slate-500 dark:text-slate-300">{count ? `${completed} dari ${count} pos selesai` : "Jalur materi sedang disiapkan"}</span>
+                    </span>
+                    <span aria-hidden="true" className={`grid size-9 shrink-0 place-items-center rounded-xl border transition ${active ? "border-lime-200/25 bg-lime-200 text-brand-950 shadow-[0_4px_12px_rgba(190,242,100,.18)]" : "border-white/5 bg-brand-900/5 text-accent-700 group-hover:border-cyan-200/20 group-hover:bg-cyan-100/10 dark:bg-white/[0.06] dark:text-accent-200"}`}>{completed >= count && count > 0 ? <span className="text-sm">✓</span> : active ? <IconPath size={17} /> : <span className="text-lg">→</span>}</span>
                   </span>
-                  <span aria-hidden="true" className={`grid size-9 shrink-0 place-items-center rounded-xl ${active ? "bg-accent-300 text-brand-950" : "bg-brand-900/5 text-accent-700 dark:bg-white/5 dark:text-accent-200"}`}>{active ? <IconPath size={17} /> : <span className="text-lg">→</span>}</span>
+                  {count > 0 ? (
+                    <span role="progressbar" aria-label={`Progres ${subject.name}: ${completed} dari ${count} pos`} aria-valuemin={0} aria-valuemax={count} aria-valuenow={Math.min(completed, count)} className="relative mt-4 flex gap-1.5">
+                      {Array.from({ length: count }, (_, index) => <span key={index} aria-hidden="true" className={`h-1.5 flex-1 rounded-full transition-colors ${index < completed ? "bg-lime-300 shadow-[0_0_8px_rgba(190,242,100,.22)]" : active ? "bg-white/25" : "bg-brand-900/10 dark:bg-white/10"}`} />)}
+                    </span>
+                  ) : null}
+                  <span className="relative mt-3 flex items-center justify-between gap-2 text-[0.62rem] font-black uppercase tracking-[0.13em]">
+                    <span className={completed >= count && count > 0 ? "text-lime-700 dark:text-lime-200" : "text-slate-500 dark:text-cyan-100/60"}>{status}</span>
+                    <span className={active ? "text-lime-700 dark:text-lime-200" : "text-cyan-800/70 group-hover:text-cyan-700 dark:text-cyan-100/65 dark:group-hover:text-cyan-100"}>{active ? "Rute dipilih" : "Masuki rute →"}</span>
+                  </span>
                 </Link>
               );
             })}
