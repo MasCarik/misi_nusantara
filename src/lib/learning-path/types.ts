@@ -9,7 +9,15 @@ export type LearningLabView =
   | { type: "place_value"; title: string; initial: number }
   | { type: "water_cycle"; title: string }
   | { type: "balance_equation"; title: string; coefficient: number; constant: number; result: number }
-  | { type: "source_check"; title: string; claim: string };
+  | { type: "source_check"; title: string; claim: string }
+  | {
+      type: "solid_geometry";
+      title: string;
+      initial_shape: "cube" | "cuboid";
+      length_cm: number;
+      width_cm: number;
+      height_cm: number;
+    };
 
 interface LearningActivityBase {
   question: string;

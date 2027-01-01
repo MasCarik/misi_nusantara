@@ -54,3 +54,25 @@ Gunakan saat siswa perlu mengelompokkan ciri, bukti, jenis sumber, atau contoh k
 ```
 
 Tambahkan `question`, `hint`, dan `explanation` sesuai kontrak aktivitas pada tahap `terapkan`. Semua isi tetap memerlukan pemeriksaan kurikulum dan fakta sebelum diterbitkan.
+
+## Simulator bangun ruang 3D
+
+Pasang lab pada tahap `jelajahi` untuk menghubungkan visualisasi dengan tujuan belajar. Nilai awal balok berikut menghasilkan 216 cm³; dimensi hanya menerima bilangan bulat 1–12 cm. Untuk kubus, ketiga dimensi awal harus sama.
+
+```json
+{
+  "key": "jelajahi",
+  "title": "Putar, ukur, lalu susun lapisan",
+  "content": "Ubah ukuran balok dan amati banyak kubus satuan pada alas serta jumlah lapisannya.",
+  "lab": {
+    "type": "solid_geometry",
+    "title": "Laboratorium balok dan kubus 3D",
+    "initial_shape": "cuboid",
+    "length_cm": 8,
+    "width_cm": 9,
+    "height_cm": 3
+  }
+}
+```
+
+Model dapat diputar manual atau otomatis, berpindah antara kubus dan balok, lalu mengubah dimensi. Kontrol lapisan menunjukkan bahwa volume merupakan banyak kubus satuan pada alas dikalikan jumlah lapisan. Lab adalah representasi untuk belajar, bukan pengukuran benda nyata dan bukan nilai kompetensi.

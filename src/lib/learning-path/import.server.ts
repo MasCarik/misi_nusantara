@@ -13,7 +13,15 @@ export type LearningLabConfig =
   | { type: "place_value"; title: string; initial: number }
   | { type: "water_cycle"; title: string }
   | { type: "balance_equation"; title: string; coefficient: number; constant: number; result: number }
-  | { type: "source_check"; title: string; claim: string };
+  | { type: "source_check"; title: string; claim: string }
+  | {
+      type: "solid_geometry";
+      title: string;
+      initial_shape: "cube" | "cuboid";
+      length_cm: number;
+      width_cm: number;
+      height_cm: number;
+    };
 
 interface LearningActivityBase {
   question: string;
@@ -153,6 +161,12 @@ function validateStages(value: unknown): value is LearningStage[] {
         if (!Number.isInteger(solution) || solution < -10 || solution > 10) return false;
       } else if (lab.type === "source_check") {
         if (!hasOnlyKeys(lab, ["type", "title", "claim"]) || typeof lab.claim !== "string" || lab.claim.trim().length < 20 || lab.claim.length > 300) return false;
+      } else if (lab.type === "solid_geometry") {
+        const dimensions = [lab.length_cm, lab.width_cm, lab.height_cm];
+        if (!hasOnlyKeys(lab, ["type", "title", "initial_shape", "length_cm", "width_cm", "height_cm"])
+          || (lab.initial_shape !== "cube" && lab.initial_shape !== "cuboid")
+          || dimensions.some((dimension) => typeof dimension !== "number" || !Number.isInteger(dimension) || dimension < 1 || dimension > 12)
+          || (lab.initial_shape === "cube" && new Set(dimensions).size !== 1)) return false;
       } else return false;
     }
     if (record.key === "terapkan") {

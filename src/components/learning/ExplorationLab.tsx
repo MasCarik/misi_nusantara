@@ -119,6 +119,118 @@ function BalanceEquationLab({ lab }: { lab: Extract<LearningLabView, { type: "ba
   );
 }
 
+function SolidGeometryLab({ lab }: { lab: Extract<LearningLabView, { type: "solid_geometry" }> }) {
+  const [shape, setShape] = useState(lab.initial_shape);
+  const [length, setLength] = useState(lab.length_cm);
+  const [width, setWidth] = useState(lab.width_cm);
+  const [height, setHeight] = useState(lab.height_cm);
+  const [cubeSide, setCubeSide] = useState(Math.round((lab.length_cm + lab.width_cm + lab.height_cm) / 3));
+  const [angle, setAngle] = useState(-24);
+  const [layer, setLayer] = useState(1);
+  const [spinning, setSpinning] = useState(false);
+
+  const displayedLength = shape === "cube" ? cubeSide : length;
+  const displayedWidth = shape === "cube" ? cubeSide : width;
+  const displayedHeight = shape === "cube" ? cubeSide : height;
+  const baseArea = displayedLength * displayedWidth;
+  const volume = baseArea * displayedHeight;
+  const displayedLayer = Math.min(layer, displayedHeight);
+  const scale = 14;
+  const solidWidth = displayedLength * scale;
+  const solidDepth = displayedWidth * scale;
+  const solidHeight = displayedHeight * scale;
+  function faceGrid(from: string, to: string) {
+    return {
+      backgroundImage: `linear-gradient(rgba(255,255,255,.22) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.22) 1px, transparent 1px), linear-gradient(135deg, ${from}, ${to})`,
+      backgroundSize: `${scale}px ${scale}px, ${scale}px ${scale}px, 100% 100%`,
+    };
+  }
+
+  function updateDimension(dimension: "length" | "width" | "height", nextValue: number) {
+    if (shape === "cube") {
+      setCubeSide(nextValue);
+      return;
+    }
+    if (dimension === "length") setLength(nextValue);
+    if (dimension === "width") setWidth(nextValue);
+    if (dimension === "height") setHeight(nextValue);
+  }
+
+  const dimensions = [
+    { key: "length" as const, label: shape === "cube" ? "Panjang sisi" : "Panjang", value: displayedLength },
+    { key: "width" as const, label: "Lebar", value: displayedWidth },
+    { key: "height" as const, label: "Tinggi", value: displayedHeight },
+  ];
+
+  return (
+    <div className="mt-4 rounded-2xl border border-cyan-200/15 bg-[#08252b]/90 p-4 text-white shadow-inner md:p-5">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div><p className="text-[10px] font-black uppercase tracking-[0.18em] text-cyan-200">LAB GEOMETRI 3D · VOLUME</p><h4 className="mt-1 text-base font-extrabold">{lab.title}</h4></div>
+        <span className="rounded-full border border-lime-200/20 bg-lime-200/[0.07] px-3 py-1.5 text-xs font-bold text-lime-100">Model interaktif</span>
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex rounded-xl border border-white/10 bg-[#061b22]/70 p-1" aria-label="Pilih bangun ruang">
+          <button type="button" aria-pressed={shape === "cuboid"} onClick={() => setShape("cuboid")} className={`min-h-10 rounded-lg px-4 text-sm font-extrabold transition ${shape === "cuboid" ? "bg-cyan-100 text-[#08252b] shadow" : "text-cyan-50/75 hover:bg-white/5"}`}>Balok</button>
+          <button type="button" aria-pressed={shape === "cube"} onClick={() => setShape("cube")} className={`min-h-10 rounded-lg px-4 text-sm font-extrabold transition ${shape === "cube" ? "bg-cyan-100 text-[#08252b] shadow" : "text-cyan-50/75 hover:bg-white/5"}`}>Kubus</button>
+        </div>
+        <button type="button" aria-pressed={spinning} onClick={() => setSpinning((current) => !current)} className="min-h-10 rounded-xl border border-cyan-100/15 bg-white/[0.04] px-4 text-sm font-bold text-cyan-50 transition hover:bg-white/[0.08]">
+          {spinning ? "Hentikan putaran" : "Putar otomatis"}
+        </button>
+      </div>
+
+      <div className="relative mt-3 h-64 overflow-hidden rounded-2xl border border-cyan-100/10 bg-[radial-gradient(ellipse_at_50%_44%,rgba(63,180,166,.2),transparent_46%),linear-gradient(155deg,#103b48,#071e28)]">
+        <div className="absolute inset-0 grid place-items-center [perspective:900px]">
+          <div className="absolute left-1/2 top-1/2 [transform-style:preserve-3d]" style={{ transform: "translate(-50%, -50%)" }}>
+            <div className={`solid-orbit ${spinning ? "is-spinning" : ""}`} style={{ transform: `rotateY(${angle}deg)`, transformStyle: "preserve-3d" }}>
+              <div role="img" aria-label={`${shape === "cube" ? "Kubus" : "Balok"} berukuran ${displayedLength} kali ${displayedWidth} kali ${displayedHeight} sentimeter`} className="relative [transform-style:preserve-3d]" style={{ width: solidWidth, height: solidHeight, transform: "rotateX(-20deg)" }}>
+                <div aria-hidden="true" className="absolute left-1/2 top-1/2 border border-white/45 text-xs font-black text-white shadow-[inset_0_0_24px_rgba(255,255,255,.14)]" style={{ ...faceGrid("#55d7ad", "#0e726e"), width: solidWidth, height: solidHeight, transform: `translate(-50%, -50%) translateZ(${solidDepth / 2}px)` }} />
+                <div aria-hidden="true" className="absolute left-1/2 top-1/2 border border-white/35" style={{ ...faceGrid("#0c5660", "#062d39"), width: solidWidth, height: solidHeight, transform: `translate(-50%, -50%) rotateY(180deg) translateZ(${solidDepth / 2}px)` }} />
+                <div aria-hidden="true" className="absolute left-1/2 top-1/2 border border-white/40" style={{ ...faceGrid("#18a18c", "#07515a"), width: solidDepth, height: solidHeight, transform: `translate(-50%, -50%) rotateY(90deg) translateZ(${solidWidth / 2}px)` }} />
+                <div aria-hidden="true" className="absolute left-1/2 top-1/2 border border-white/35" style={{ ...faceGrid("#0b5961", "#052c38"), width: solidDepth, height: solidHeight, transform: `translate(-50%, -50%) rotateY(-90deg) translateZ(${solidWidth / 2}px)` }} />
+                <div aria-hidden="true" className="absolute left-1/2 top-1/2 border border-white/50 shadow-[0_0_28px_rgba(190,242,100,.2)]" style={{ ...faceGrid("#e3fc87", "#54cda4"), width: solidWidth, height: solidDepth, transform: `translate(-50%, -50%) rotateX(90deg) translateZ(${solidHeight / 2}px)` }} />
+                <div aria-hidden="true" className="absolute left-1/2 top-1/2 border border-white/25" style={{ ...faceGrid("#0d6b68", "#052f3a"), width: solidWidth, height: solidDepth, transform: `translate(-50%, -50%) rotateX(-90deg) translateZ(${solidHeight / 2}px)` }} />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="absolute bottom-3 left-1/2 w-[min(88%,26rem)] -translate-x-1/2 rounded-xl border border-white/10 bg-[#061b22]/85 px-3 py-2 backdrop-blur-sm">
+          <label className="block text-[11px] font-bold text-cyan-50/85">Putar sudut pandang <span className="float-right font-mono text-lime-200">{angle}°</span>
+            <input aria-label="Putar sudut pandang bangun ruang" type="range" min="-180" max="180" step="1" value={angle} onChange={(event) => setAngle(Number(event.target.value))} className="mt-1 block w-full accent-lime-300" />
+          </label>
+        </div>
+      </div>
+
+      <div className={`mt-3 grid gap-2 ${shape === "cube" ? "grid-cols-1" : "sm:grid-cols-3"}`}>
+        {dimensions.slice(0, shape === "cube" ? 1 : 3).map((dimension) => (
+          <label key={dimension.key} className="rounded-xl border border-white/10 bg-white/[0.035] px-3 py-2 text-xs font-bold text-cyan-50/80">
+            {dimension.label}<span className="float-right font-mono text-lime-200">{dimension.value} cm</span>
+            <input aria-label={`${dimension.label} dalam sentimeter`} type="range" min="1" max="12" step="1" value={dimension.value} onChange={(event) => updateDimension(dimension.key, Number(event.target.value))} className="mt-1 block w-full accent-cyan-200" />
+          </label>
+        ))}
+      </div>
+
+      <div className="mt-3 grid gap-3 rounded-xl border border-lime-200/15 bg-lime-200/[0.06] p-3 sm:grid-cols-[1fr_1fr]">
+        <div>
+          <p className="text-[10px] font-black uppercase tracking-[0.14em] text-lime-200">Susun per lapisan</p>
+          <p className="mt-1 text-sm font-bold text-white">{displayedLength} × {displayedWidth} = {baseArea} kubus satuan pada alas</p>
+          <div className="mt-2 grid max-w-56 gap-[2px] rounded-lg border border-white/10 bg-[#061b22]/70 p-2" style={{ gridTemplateColumns: `repeat(${displayedLength}, minmax(0, 1fr))` }} aria-label={`${baseArea} kubus satuan pada satu lapisan`}>
+            {Array.from({ length: baseArea }, (_, index) => <span key={index} aria-hidden="true" className="aspect-square rounded-[2px] border border-cyan-50/15 bg-gradient-to-br from-cyan-100 to-teal-500 shadow-sm" />)}
+          </div>
+        </div>
+        <div className="flex flex-col justify-center">
+          <label className="text-xs font-bold text-cyan-50/80">Lapisan yang dihitung: <span className="font-mono text-lime-200">{displayedLayer} dari {displayedHeight}</span>
+            <input aria-label="Pilih jumlah lapisan yang dihitung" type="range" min="1" max={displayedHeight} step="1" value={displayedLayer} onChange={(event) => setLayer(Number(event.target.value))} className="mt-2 block w-full accent-lime-300" />
+          </label>
+          <p aria-live="polite" className="mt-3 text-sm leading-6 text-white">{baseArea} satuan kubus × {displayedLayer} lapisan = <strong className="text-lime-200">{baseArea * displayedLayer} cm³</strong></p>
+          <p className="mt-2 rounded-lg border border-white/10 bg-[#061b22]/60 px-3 py-2 text-sm font-extrabold text-lime-100">Volume penuh: {displayedLength} × {displayedWidth} × {displayedHeight} = {volume} cm³</p>
+        </div>
+      </div>
+      <p className="mt-3 text-xs leading-5 text-cyan-50/65">Putar model dan ubah ukurannya. Volume adalah banyak kubus satuan yang mengisi seluruh bangun; satuannya cm³, bukan cm².</p>
+    </div>
+  );
+}
+
 function SourceCheckLab({ lab }: { lab: Extract<LearningLabView, { type: "source_check" }> }) {
   const [opened, setOpened] = useState<number | null>(null);
   const sources = [
@@ -154,5 +266,6 @@ export function ExplorationLab({ lab }: { lab: LearningLabView }) {
     case "water_cycle": return <WaterCycleLab lab={lab} />;
     case "balance_equation": return <BalanceEquationLab lab={lab} />;
     case "source_check": return <SourceCheckLab lab={lab} />;
+    case "solid_geometry": return <SolidGeometryLab lab={lab} />;
   }
 }

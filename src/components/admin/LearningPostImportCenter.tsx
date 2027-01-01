@@ -110,7 +110,7 @@ export function LearningPostImportCenter({
           <strong className="text-brand-950 dark:text-white">Rancang tantangan sesuai usia</strong>
           <p className="mt-1"><strong>SD kelas 4–6:</strong> gunakan benda/situasi konkret, kalimat langsung, petunjuk kecil, dan satu keputusan pada satu waktu. Urutan 2–4 langkah atau kelompok yang mudah dibedakan cocok untuk mulai berlatih.</p>
           <p className="mt-2"><strong>SMP kelas 7–9:</strong> minta siswa menghubungkan konsep, membandingkan bukti, menguji alasan, atau memeriksa klaim. Kurangi petunjuk bertahap dan beri ruang untuk menjelaskan strategi.</p>
-          <p className="mt-2">Aktivitas tersedia: <strong>choice</strong>, <strong>sequence</strong>, dan <strong>categorize</strong>. Tambahkan <code>cards</code> untuk mengingat konsep atau <code>lab</code> untuk simulasi nilai tempat, siklus air, neraca persamaan, dan pemeriksaan sumber. Lab adalah ruang eksplorasi, bukan nilai atau evidence mastery.</p>
+          <p className="mt-2">Aktivitas tersedia: <strong>choice</strong>, <strong>sequence</strong>, dan <strong>categorize</strong>. Tambahkan <code>cards</code> untuk mengingat konsep atau <code>lab</code> untuk simulasi nilai tempat, siklus air, neraca persamaan, pemeriksaan sumber, dan volume bangun ruang 3D. Lab adalah ruang eksplorasi, bukan nilai atau evidence mastery.</p>
         </div>
       </div>
 

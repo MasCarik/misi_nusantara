@@ -302,6 +302,21 @@ button {
 .animate-flame { animation: atlasFlame 760ms ease-in-out infinite; }
 .animate-fade-up { animation: atlasFadeUp 380ms var(--ease-soft) both; }
 
+@keyframes solidOrbit {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(360deg); }
+}
+
+.solid-orbit.is-spinning {
+  animation: solidOrbit 12s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .solid-orbit.is-spinning {
+    animation: none;
+  }
+}
+
 .mission-celebration::before {
   position: absolute;
   inset: 0;
