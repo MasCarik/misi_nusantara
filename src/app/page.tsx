@@ -175,65 +175,79 @@ export default async function Home({
 
         <AdventureGuide grade={selectedGrade} isAuthenticated={Boolean(user)} />
 
-        <ExpeditionJourney grade={selectedGrade} />
+        {/* AKADEMI: pilih jenjang dan mata pelajaran untuk membuka pos materi. */}
+        <section id="akademi" className="mt-8 scroll-mt-28">
+          <div className="mb-5">
+            <p className="text-xs font-extrabold tracking-[0.22em] text-emerald-700 dark:text-accent-200">
+              LANGKAH 01 · PILIH JALUR BELAJAR
+            </p>
+            <h2 className="font-display mt-2 text-3xl font-extrabold tracking-tight text-emerald-950 dark:text-white md:text-4xl">
+              {selectedGrade ? `Belajar di Pos · Kelas ${selectedGrade}` : "Pilih kelas dan mapelmu"}
+            </h2>
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-300">
+              Pilih mata pelajaran untuk membuka jalur Pos Materi. Di setiap pos, kamu akan memahami konsep, mencoba aktivitas dan lab, lalu merefleksikan cara berpikirmu.
+            </p>
+            {!user ? (
+              <p className="mt-2 text-xs font-semibold text-emerald-800 dark:text-emerald-200">
+                Masuk untuk belajar di Pos dan menyimpan progres materi. Misi permainan tetap bisa dicoba tanpa akun.
+              </p>
+            ) : null}
+          </div>
 
-        {/* HUD PREVIEW */}
-        <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <StatCard
-            accent="bg-emerald-600"
-            label="Mode Petualangan"
-            value="04"
-            detail="Misi kilat, latihan acak, ujian, dan duel"
-            icon={
-              <HudBadgeIcon tone="emerald">
-                <Home3DIcon name="shield" className="h-9 w-9" />
-              </HudBadgeIcon>
-            }
-          />
-          <StatCard
-            accent="bg-amber-500"
-            label="Jenjang Tersedia"
-            value="4–9"
-            detail="SD kelas 4–6 · SMP kelas 7–9"
-            icon={
-              <HudBadgeIcon tone="amber">
-                <Home3DIcon name="star" className="h-9 w-9" />
-              </HudBadgeIcon>
-            }
-          />
-          <StatCard
-            accent="bg-orange-500"
-            label="Mapel Tersedia"
-            value={selectedGrade ? String(subjects.length).padStart(2, "0") : "10"}
-            detail={selectedGrade ? `Untuk kelas ${selectedGrade}` : "Pilih kelas untuk melihat mapel"}
-            icon={
-              <HudBadgeIcon tone="orange">
-                <Home3DIcon name="coin" className="h-9 w-9" />
-              </HudBadgeIcon>
-            }
-          />
+          {selectedGrade === null ? <div className="mt-4 flex flex-wrap gap-2" aria-label="Pilih kelas untuk melihat mata pelajaran">
+            {[4, 5, 6, 7, 8, 9].map((grade) => <Link key={grade} href={`/?kelas=${grade}#akademi`} className="inline-flex min-h-11 items-center rounded-full border border-emerald-950/10 bg-white px-5 text-sm font-extrabold text-brand-950 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-700/30 hover:bg-emerald-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/[0.08]">Kelas {grade}</Link>)}
+          </div> : <div className="grid gap-4 sm:grid-cols-2">
+            {subjects.map((subject) => {
+              const materialPath = `/belajar?kelas=${selectedGrade}&mapel=${subject.id}`;
+              const href = user ? materialPath : `/login?next=${encodeURIComponent(materialPath)}`;
+              return (
+                <Link
+                  key={subject.id}
+                  href={href}
+                  className="card-premium group rounded-2xl border border-emerald-950/10 bg-white p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:border-white/10 dark:bg-[#102b24]/90"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <SubjectMark subjectId={subject.id} />
+                      <div>
+                        <h3 className="font-display font-extrabold text-emerald-950 dark:text-white">
+                          {subject.name}
+                        </h3>
+                        <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                          Kelas {selectedGrade} · Pos materi
+                        </p>
+                      </div>
+                    </div>
+                    <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-extrabold text-emerald-800 dark:bg-emerald-300/10 dark:text-emerald-200">
+                      {getSubjectTagline(subject.id)}
+                    </span>
+                  </div>
+                  <div className="mt-5 flex items-center justify-between border-t border-emerald-950/10 pt-4 text-xs font-bold text-emerald-800 dark:border-white/10 dark:text-accent-200">
+                    <span>{user ? "Buka jalur Pos Materi" : "Masuk untuk belajar"}</span>
+                    <span className="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>}
         </section>
-
-        {/* PROGRES TAMU — hanya muncul bila ada progres nyata di perangkat ini. */}
-        <GuestProgressCard />
 
         {/* MISSION MAP */}
         <section id="misi" className="mt-16">
           <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-extrabold tracking-[0.22em] text-emerald-700">
-                PETA PETUALANGAN
+              <p className="text-xs font-extrabold tracking-[0.22em] text-emerald-700 dark:text-accent-200">
+                LANGKAH 03 · UJI PEMAHAMAN
               </p>
-              <h2 className="font-display mt-2 text-3xl font-extrabold tracking-tight text-emerald-950 md:text-4xl">
-                Pilih Cara Bertualang
+              <h2 className="font-display mt-2 text-3xl font-extrabold tracking-tight text-emerald-950 dark:text-white md:text-4xl">
+                Mainkan misi dengan caramu
               </h2>
-              <p className="mt-2 max-w-xl text-sm text-slate-600">
-                Mau pemanasan, latihan santai, atau uji kecepatan? Pilih yang
-                paling seru buatmu.
+              <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600 dark:text-slate-300">
+                Pilih pemanasan singkat, latihan acak, ujian terstruktur, atau duel. Gunakan materi yang baru kamu pelajari untuk menaklukkan tantangan.
               </p>
             </div>
-            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-4 py-1.5 text-xs font-extrabold tracking-wide text-emerald-800">
-              4 AREA AKTIF
+            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-4 py-1.5 text-xs font-extrabold tracking-wide text-emerald-800 dark:border-white/10 dark:bg-white/[0.05] dark:text-accent-100">
+              4 MODE MISI
             </span>
           </div>
 
@@ -295,54 +309,35 @@ export default async function Home({
           </div>
         </section>
 
-        {/* ACADEMY */}
-        <section id="akademi" className="mt-16">
-          <div className="mb-7">
-            <p className="text-xs font-extrabold tracking-[0.22em] text-emerald-700">
-              AKADEMI PENGETAHUAN
-            </p>
-            <h2 className="font-display mt-2 text-3xl font-extrabold tracking-tight text-emerald-950 md:text-4xl">
-              {selectedGrade ? `Jelajahi mapel kelas ${selectedGrade}` : "Mulai dari kelasmu"}
-            </h2>
-            <p className="mt-2 text-sm text-slate-600">
-              {selectedGrade
-                ? `Materi, soal, dan latihan yang tersedia untuk kelas ${selectedGrade}. Ganti kelas kapan saja lewat pemilih di atas.`
-                : "Pilih jenjang untuk melihat mata pelajaran dan latihan yang sesuai. Semua kelas 4–9 tetap bisa dijelajahi."}
-            </p>
-          </div>
+        {/* LANGKAH 04 · lihat hasil latihan bergerak pada peta ekspedisi. */}
+        <ExpeditionJourney grade={selectedGrade} />
 
-          {selectedGrade === null ? <div className="mt-5 flex flex-wrap gap-2" aria-label="Pilih kelas untuk melihat mata pelajaran">
-            {[4, 5, 6, 7, 8, 9].map((grade) => <Link key={grade} href={`/?kelas=${grade}#akademi`} className="inline-flex min-h-11 items-center rounded-full border border-emerald-950/10 bg-white px-5 text-sm font-extrabold text-brand-950 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-700/30 hover:bg-emerald-50">Kelas {grade}</Link>)}
-          </div> : <div className="grid gap-4 sm:grid-cols-2">
-            {subjects.map((subject) => (
-              <Link
-                key={subject.id}
-                href={`/play?kelas=${selectedGrade}&mapel=${subject.id}`}
-                className="card-premium group rounded-2xl border border-emerald-950/10 bg-white p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <SubjectMark subjectId={subject.id} />
-                    <div>
-                      <h3 className="font-display font-extrabold text-emerald-950">
-                        {subject.name}
-                      </h3>
-                      <p className="text-[11px] font-semibold text-slate-500">
-                        Kelas {selectedGrade}
-                      </p>
-                    </div>
-                  </div>
-                  <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-extrabold text-emerald-800">
-                    {getSubjectTagline(subject.id)}
-                  </span>
-                </div>
-                <div className="mt-5 flex items-center justify-between border-t border-emerald-950/10 pt-4 text-xs font-bold text-emerald-800">
-                  <span>Mulai belajar dan berlatih</span>
-                  <span className="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
-                </div>
-              </Link>
-            ))}
-          </div>}
+        {/* PROGRES TAMU — tampil hanya bila ada progres nyata di perangkat ini. */}
+        <GuestProgressCard />
+
+        {/* RINGKASAN PLATFORM */}
+        <section aria-label="Ringkasan Misi Nusantara" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <StatCard
+            accent="bg-emerald-600"
+            label="Mode Petualangan"
+            value="04"
+            detail="Misi kilat, latihan acak, ujian, dan duel"
+            icon={<HudBadgeIcon tone="emerald"><Home3DIcon name="shield" className="h-9 w-9" /></HudBadgeIcon>}
+          />
+          <StatCard
+            accent="bg-amber-500"
+            label="Jenjang Tersedia"
+            value="4–9"
+            detail="SD kelas 4–6 · SMP kelas 7–9"
+            icon={<HudBadgeIcon tone="amber"><Home3DIcon name="star" className="h-9 w-9" /></HudBadgeIcon>}
+          />
+          <StatCard
+            accent="bg-orange-500"
+            label="Mapel per jenjang"
+            value={selectedGrade ? String(subjects.length).padStart(2, "0") : "8–10"}
+            detail={selectedGrade ? `Untuk kelas ${selectedGrade}` : "8 mapel SD · 10 mapel SMP"}
+            icon={<HudBadgeIcon tone="orange"><Home3DIcon name="coin" className="h-9 w-9" /></HudBadgeIcon>}
+          />
         </section>
 
         {/* ACHIEVEMENT */}
@@ -361,19 +356,20 @@ export default async function Home({
                   PENCAPAIAN BERIKUTNYA
                 </p>
                 <h2 className="font-display mt-2 text-2xl font-extrabold text-emerald-950 md:text-3xl">
-                  Perjalanan Hebat Dimulai dari Satu Langkah!
+                  {user ? "Lanjutkan perjalanan belajarmu" : "Dampingi perjalanan belajar Petualang"}
                 </h2>
                 <p className="mt-2 max-w-xl text-sm leading-6 text-slate-700 dark:text-emerald-100/80">
-                  Daftar akun petualangmu, bergabung dengan kelas sekolah, dan
-                  mulai kumpulkan lencana prestasi.
+                  {user
+                    ? "Dasbor merangkum XP, level, streak, pos yang telah kamu tuntaskan, dan perkembangan belajarmu."
+                    : "Buat akun dengan dukungan orang tua atau wali untuk belajar di Pos dan menyimpan progres materi. Misi permainan tetap bisa dicoba tanpa akun."}
                 </p>
               </div>
             </div>
             <Link
-              href="/login"
+              href={user ? "/dashboard" : "/login"}
               className="btn-tactile-emerald inline-flex shrink-0 items-center justify-center rounded-xl bg-emerald-900 px-6 py-3.5 text-sm font-black text-amber-50 hover:bg-emerald-800"
             >
-              Mulai Sekarang →
+              {user ? "Buka Dasbor →" : "Daftar sebagai Orang Tua →"}
             </Link>
           </div>
         </section>
