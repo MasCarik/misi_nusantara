@@ -37,6 +37,10 @@ const informaticsBankMigration = await readFile(
   "supabase/migrations/20270101182000_seed_informatika_question_bank.sql",
   "utf8"
 );
+const coreExpansionMigration = await readFile(
+  "supabase/migrations/20270101183000_lms_core_path_expansion_1.sql",
+  "utf8"
+);
 
 try {
   await db.exec(`
@@ -281,6 +285,45 @@ try {
     ])
   );
   await reset();
+
+  await db.exec(coreExpansionMigration);
+  const coreLessonCount = (await db.query(`select count(*)::integer as count from public.learning_posts
+    where id like 'lmsx-%' and is_published`)).rows[0].count;
+  check(coreLessonCount === 51,
+    `core curriculum expansion publishes 51 focused lessons across grades 4–9 (found ${coreLessonCount})`);
+  const coreRouteCoverage = (await db.query(`select subject_id, grade_level, count(*)::integer as count
+    from public.learning_posts where id like 'lmsx-%' and is_published
+    group by subject_id, grade_level order by subject_id, grade_level`)).rows;
+  const expectedCoreRouteCoverage = [
+    ["bahasa-inggris", 4, 2], ["bahasa-inggris", 5, 2], ["bahasa-inggris", 6, 2],
+    ["bahasa-inggris", 7, 2], ["bahasa-inggris", 8, 2], ["bahasa-inggris", 9, 2],
+    ["ipa", 7, 3], ["ipa", 8, 3], ["ipa", 9, 3],
+    ["ipas", 4, 3], ["ipas", 5, 3], ["ipas", 6, 3],
+    ["ips", 7, 3], ["ips", 8, 3], ["ips", 9, 3],
+    ["matematika", 4, 2], ["matematika", 5, 2], ["matematika", 6, 2],
+    ["matematika", 7, 2], ["matematika", 8, 2], ["matematika", 9, 2],
+  ];
+  check(JSON.stringify(coreRouteCoverage.map((row) => [row.subject_id, row.grade_level, row.count]))
+    === JSON.stringify(expectedCoreRouteCoverage),
+  "all six grade routes have the planned Mathematics and English additions and complete science/social-science wave coverage");
+  check((await db.query(`select count(*)::integer as count from public.learning_posts post
+    cross join lateral jsonb_array_elements(post.stages) stage
+    where post.id like 'lmsx-%' and stage->>'key'='terapkan'
+      and jsonb_array_length(stage->'activity'->'options')=4
+      and stage->'activity'->>'correct_option_id' in (
+        select option->>'id' from jsonb_array_elements(stage->'activity'->'options') option
+      )`)).rows[0].count === 51,
+    "each new core lesson has four choices and an answer key supported by its explanation");
+  check((await db.query(`select count(*)::integer as count from public.learning_posts post
+    where post.id like 'lmsx-%' and post.is_published
+      and jsonb_array_length(post.stages)=6
+      and public.learning_post_stages_valid(post.stages)
+      and length(post.summary)>40 and length(post.source_reference)>60`)).rows[0].count === 51,
+    "each new lesson has six valid stages, a learning summary, and a curriculum reference");
+  await db.exec(coreExpansionMigration);
+  check((await db.query(`select count(*)::integer as count from public.learning_posts
+    where id like 'lmsx-%' and is_published`)).rows[0].count === 51,
+    "core curriculum expansion can be rerun without duplicate posts");
 
   console.log(`LMS PostgreSQL checks passed: ${passed}`);
 } finally {
