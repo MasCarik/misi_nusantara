@@ -41,6 +41,10 @@ const coreExpansionMigration = await readFile(
   "supabase/migrations/20270101183000_lms_core_path_expansion_1.sql",
   "utf8"
 );
+const languageCivicsMigration = await readFile(
+  "supabase/migrations/20270101184000_lms_language_civics_expansion_1.sql",
+  "utf8"
+);
 
 try {
   await db.exec(`
@@ -324,6 +328,43 @@ try {
   check((await db.query(`select count(*)::integer as count from public.learning_posts
     where id like 'lmsx-%' and is_published`)).rows[0].count === 51,
     "core curriculum expansion can be rerun without duplicate posts");
+
+  await db.exec(languageCivicsMigration);
+  const languageCivicsCount = (await db.query(`select count(*)::integer as count from public.learning_posts
+    where id like 'lmsy-%' and is_published`)).rows[0].count;
+  check(languageCivicsCount === 36,
+    `civics and language expansion publishes 36 lessons across grades 4–9 (found ${languageCivicsCount})`);
+  const languageCivicsCoverage = (await db.query(`select subject_id, grade_level, count(*)::integer as count
+    from public.learning_posts where id like 'lmsy-%' and is_published
+    group by subject_id, grade_level order by subject_id, grade_level`)).rows;
+  const expectedLanguageCivicsCoverage = [
+    ["bahasa-indonesia", 4, 1], ["bahasa-indonesia", 5, 1], ["bahasa-indonesia", 6, 1],
+    ["bahasa-indonesia", 7, 1], ["bahasa-indonesia", 8, 1], ["bahasa-indonesia", 9, 1],
+    ["bahasa-inggris", 4, 1], ["bahasa-inggris", 5, 1], ["bahasa-inggris", 6, 1],
+    ["bahasa-inggris", 7, 1], ["bahasa-inggris", 8, 1], ["bahasa-inggris", 9, 1],
+    ["pendidikan-pancasila", 4, 4], ["pendidikan-pancasila", 5, 4], ["pendidikan-pancasila", 6, 4],
+    ["pendidikan-pancasila", 7, 4], ["pendidikan-pancasila", 8, 4], ["pendidikan-pancasila", 9, 4],
+  ];
+  check(JSON.stringify(languageCivicsCoverage.map((row) => [row.subject_id, row.grade_level, row.count]))
+    === JSON.stringify(expectedLanguageCivicsCoverage),
+  "each civic and language lesson is assigned to its intended grade and subject route");
+  check((await db.query(`select count(*)::integer as count from public.learning_posts post
+    cross join lateral jsonb_array_elements(post.stages) stage
+    where post.id like 'lmsy-%' and stage->>'key'='terapkan'
+      and jsonb_array_length(stage->'activity'->'options')=4
+      and stage->'activity'->>'correct_option_id' in (
+        select option->>'id' from jsonb_array_elements(stage->'activity'->'options') option
+      )`)).rows[0].count === 36,
+    "each civics and language lesson has four choices and a valid answer key");
+  check((await db.query(`select count(*)::integer as count from public.learning_posts post
+    where post.id like 'lmsy-%' and post.is_published
+      and jsonb_array_length(post.stages)=6 and public.learning_post_stages_valid(post.stages)
+      and length(post.summary)>40 and length(post.source_reference)>60`)).rows[0].count === 36,
+    "each civics and language lesson has valid stages and a curriculum reference");
+  await db.exec(languageCivicsMigration);
+  check((await db.query(`select count(*)::integer as count from public.learning_posts
+    where id like 'lmsy-%' and is_published`)).rows[0].count === 36,
+    "civics and language expansion can be rerun without duplicate posts");
 
   console.log(`LMS PostgreSQL checks passed: ${passed}`);
 } finally {
