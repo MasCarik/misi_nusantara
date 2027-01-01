@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { LearningLabView } from "@/lib/learning-path/types";
 
 const placeNames = ["Ribuan", "Ratusan", "Puluhan", "Satuan"];
@@ -126,8 +126,11 @@ function SolidGeometryLab({ lab }: { lab: Extract<LearningLabView, { type: "soli
   const [height, setHeight] = useState(lab.height_cm);
   const [cubeSide, setCubeSide] = useState(Math.round((lab.length_cm + lab.width_cm + lab.height_cm) / 3));
   const [angle, setAngle] = useState(-24);
+  const [tilt, setTilt] = useState(-20);
   const [layer, setLayer] = useState(1);
   const [spinning, setSpinning] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const dragStart = useRef<{ pointerId: number; x: number; y: number; angle: number; tilt: number } | null>(null);
 
   const displayedLength = shape === "cube" ? cubeSide : length;
   const displayedWidth = shape === "cube" ? cubeSide : width;
@@ -156,6 +159,29 @@ function SolidGeometryLab({ lab }: { lab: Extract<LearningLabView, { type: "soli
     if (dimension === "height") setHeight(nextValue);
   }
 
+  function startRotation(event: ReactPointerEvent<HTMLDivElement>) {
+    if (event.button !== 0 && event.pointerType === "mouse") return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragStart.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, angle, tilt };
+    setDragging(true);
+    setSpinning(false);
+  }
+
+  function moveRotation(event: ReactPointerEvent<HTMLDivElement>) {
+    const start = dragStart.current;
+    if (!start || start.pointerId !== event.pointerId) return;
+    const nextAngle = start.angle + (event.clientX - start.x) * 0.8;
+    setAngle(((nextAngle + 180) % 360 + 360) % 360 - 180);
+    setTilt(Math.max(-180, Math.min(180, start.tilt - (event.clientY - start.y) * 0.8)));
+  }
+
+  function finishRotation(event: ReactPointerEvent<HTMLDivElement>) {
+    if (dragStart.current?.pointerId !== event.pointerId) return;
+    dragStart.current = null;
+    setDragging(false);
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+  }
+
   const dimensions = [
     { key: "length" as const, label: shape === "cube" ? "Panjang sisi" : "Panjang", value: displayedLength },
     { key: "width" as const, label: "Lebar", value: displayedWidth },
@@ -179,11 +205,23 @@ function SolidGeometryLab({ lab }: { lab: Extract<LearningLabView, { type: "soli
         </button>
       </div>
 
-      <div className="relative mt-3 h-64 overflow-hidden rounded-2xl border border-cyan-100/10 bg-[radial-gradient(ellipse_at_50%_44%,rgba(63,180,166,.2),transparent_46%),linear-gradient(155deg,#103b48,#071e28)]">
+      <div
+        className={`relative mt-3 h-64 overflow-hidden rounded-2xl border border-cyan-100/10 bg-[radial-gradient(ellipse_at_50%_44%,rgba(63,180,166,.2),transparent_46%),linear-gradient(155deg,#103b48,#071e28)] ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
+        onPointerDown={startRotation}
+        onPointerMove={moveRotation}
+        onPointerUp={finishRotation}
+        onPointerCancel={finishRotation}
+        onLostPointerCapture={() => {
+          dragStart.current = null;
+          setDragging(false);
+        }}
+        style={{ touchAction: "none", userSelect: "none" }}
+        aria-label="Arena putar bangun ruang. Geser ke arah mana saja untuk melihat model dari sisi berbeda."
+      >
         <div className="absolute inset-0 grid place-items-center [perspective:900px]">
           <div className="absolute left-1/2 top-1/2 [transform-style:preserve-3d]" style={{ transform: "translate(-50%, -50%)" }}>
             <div className={`solid-orbit ${spinning ? "is-spinning" : ""}`} style={{ transform: `rotateY(${angle}deg)`, transformStyle: "preserve-3d" }}>
-              <div role="img" aria-label={`${shape === "cube" ? "Kubus" : "Balok"} berukuran ${displayedLength} kali ${displayedWidth} kali ${displayedHeight} sentimeter`} className="relative [transform-style:preserve-3d]" style={{ width: solidWidth, height: solidHeight, transform: "rotateX(-20deg)" }}>
+              <div role="img" aria-label={`${shape === "cube" ? "Kubus" : "Balok"} berukuran ${displayedLength} kali ${displayedWidth} kali ${displayedHeight} sentimeter`} className="relative [transform-style:preserve-3d]" style={{ width: solidWidth, height: solidHeight, transform: `rotateX(${tilt}deg)` }}>
                 <div aria-hidden="true" className="absolute left-1/2 top-1/2 border border-white/45 text-xs font-black text-white shadow-[inset_0_0_24px_rgba(255,255,255,.14)]" style={{ ...faceGrid("#55d7ad", "#0e726e"), width: solidWidth, height: solidHeight, transform: `translate(-50%, -50%) translateZ(${solidDepth / 2}px)` }} />
                 <div aria-hidden="true" className="absolute left-1/2 top-1/2 border border-white/35" style={{ ...faceGrid("#0c5660", "#062d39"), width: solidWidth, height: solidHeight, transform: `translate(-50%, -50%) rotateY(180deg) translateZ(${solidDepth / 2}px)` }} />
                 <div aria-hidden="true" className="absolute left-1/2 top-1/2 border border-white/40" style={{ ...faceGrid("#18a18c", "#07515a"), width: solidDepth, height: solidHeight, transform: `translate(-50%, -50%) rotateY(90deg) translateZ(${solidWidth / 2}px)` }} />
@@ -194,12 +232,16 @@ function SolidGeometryLab({ lab }: { lab: Extract<LearningLabView, { type: "soli
             </div>
           </div>
         </div>
-        <div className="absolute bottom-3 left-1/2 w-[min(88%,26rem)] -translate-x-1/2 rounded-xl border border-white/10 bg-[#061b22]/85 px-3 py-2 backdrop-blur-sm">
-          <label className="block text-[11px] font-bold text-cyan-50/85">Putar sudut pandang <span className="float-right font-mono text-lime-200">{angle}°</span>
-            <input aria-label="Putar sudut pandang bangun ruang" type="range" min="-180" max="180" step="1" value={angle} onChange={(event) => setAngle(Number(event.target.value))} className="mt-1 block w-full accent-lime-300" />
+        <div className="absolute bottom-3 left-1/2 grid w-[min(92%,30rem)] -translate-x-1/2 grid-cols-2 gap-3 rounded-xl border border-white/10 bg-[#061b22]/90 px-3 py-2 backdrop-blur-sm" onPointerDown={(event) => event.stopPropagation()} onPointerMove={(event) => event.stopPropagation()}>
+          <label className="block text-[10px] font-bold text-cyan-50/85 sm:text-[11px]">Kanan · kiri <span className="float-right font-mono text-lime-200">{Math.round(angle)}°</span>
+            <input aria-label="Putar bangun ke kanan atau kiri" type="range" min="-180" max="180" step="1" value={angle} onChange={(event) => { setAngle(Number(event.target.value)); setSpinning(false); }} className="mt-1 block w-full accent-lime-300" />
+          </label>
+          <label className="block text-[10px] font-bold text-cyan-50/85 sm:text-[11px]">Atas · bawah <span className="float-right font-mono text-lime-200">{Math.round(tilt)}°</span>
+            <input aria-label="Putar bangun ke atas atau bawah" type="range" min="-180" max="180" step="1" value={tilt} onChange={(event) => { setTilt(Number(event.target.value)); setSpinning(false); }} className="mt-1 block w-full accent-cyan-200" />
           </label>
         </div>
       </div>
+      <p className="mt-2 text-center text-xs font-semibold text-cyan-50/65">{dragging ? "Model sedang diputar" : "Geser model ke kanan, kiri, atas, bawah, atau diagonal"}</p>
 
       <div className={`mt-3 grid gap-2 ${shape === "cube" ? "grid-cols-1" : "sm:grid-cols-3"}`}>
         {dimensions.slice(0, shape === "cube" ? 1 : 3).map((dimension) => (
