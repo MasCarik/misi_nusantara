@@ -60,8 +60,8 @@ export function AdventureGuide({ grade, isAuthenticated }: AdventureGuideProps) 
       label: "Tentukan tujuan",
       title: "Pilih kelas dan mapel",
       description: grade
-        ? `Kelas ${grade} menjadi jenjang aktif. Pilih mata pelajaran yang ingin kamu jelajahi.`
-        : "Pilih kelas aktif dari navigasi, lalu tentukan mata pelajaran yang ingin kamu jelajahi.",
+        ? `Kelas ${grade} menjadi jenjang aktif. Mulai dari satu mata pelajaran; jalur mapel lainnya tetap tersedia.`
+        : "Pilih kelas yang sedang kamu jalani, lalu mulai dari satu mata pelajaran. Mapel lainnya tetap tersedia.",
       icon: "compass",
       href: "#akademi",
       action: "Pilih kelas & mapel",
@@ -82,7 +82,7 @@ export function AdventureGuide({ grade, isAuthenticated }: AdventureGuideProps) 
       description: "Mainkan Misi Kilat, Latihan Acak, Ujian Akademi, atau Arena Duel. Kumpulkan poin sambil melatih pemahaman.",
       icon: "flash",
       href: playHref,
-      action: "Mulai Misi Kilat",
+      action: "Pilih mode latihan",
     },
     {
       number: "04",

@@ -368,7 +368,7 @@ export default async function DashboardPage({
             </div>
           ) : selectedGrade === null ? (
             <div className="surface-card mt-4 p-5 text-sm leading-6 text-sand-600">
-              Pilih kelas aktif lewat pemilih kelas di bagian atas untuk melihat capaian yang sesuai.
+              Pilih kelas lewat tautan kelas di navigasi atau halaman Beranda untuk melihat capaian yang sesuai.
             </div>
           ) : competencyItems.length === 0 ? (
             <div className="surface-card mt-4 p-5 text-sm leading-6 text-sand-600">
@@ -483,7 +483,7 @@ export default async function DashboardPage({
           <p className="mt-2 text-sm text-sand-600">
             {selectedGrade
               ? `Dipetakan ke fase capaian pembelajaran kelas ${jenjangDasbor}. Hanya mata pelajaran yang sudah berisi soal yang ditampilkan.`
-              : "Pilih kelas aktif lewat kapsul di bagian atas untuk melihat mata pelajaran yang tersedia."}
+              : "Pilih kelas lewat tautan kelas di navigasi untuk melihat mata pelajaran yang tersedia."}
           </p>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2">

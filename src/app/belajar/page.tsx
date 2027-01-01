@@ -3,6 +3,7 @@ import Link from "next/link";
 import { IconCheck, IconPath } from "@/components/brand/Icons";
 import { SubjectMark } from "@/components/brand/SubjectMark";
 import { AppHeader } from "@/components/layout/AppHeader";
+import { GradeChooser } from "@/components/layout/GradeChooser";
 import { LearningPathMap, type LearningPathPost } from "@/components/learning/LearningPathMap";
 import { requireAuth } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -57,7 +58,7 @@ export default async function LearningHomePage({
           </div>
         </section>
 
-        <section className="mt-8" aria-labelledby="grade-picker-title">
+        <section id="kelas-mapel" className="mt-8 scroll-mt-28" aria-labelledby="grade-picker-title">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="eyebrow text-emerald-700 dark:text-accent-200">PILIH PETUALANGAN</p>
@@ -68,9 +69,10 @@ export default async function LearningHomePage({
             </span>
           </div>
           {selectedGrade === null ? (
-            <p className="mt-4 text-sm font-semibold text-slate-600 dark:text-slate-300">
-              Pilih jenjang aktif dari pemilih kelas di navigasi untuk melihat jalur yang sesuai.
-            </p>
+            <div className="mt-4 rounded-2xl border border-emerald-950/10 bg-white/70 p-4 dark:border-white/10 dark:bg-white/[0.04]">
+              <p className="mb-3 text-sm font-extrabold text-brand-950 dark:text-white">Pilih kelas yang sedang kamu jalani</p>
+              <GradeChooser destination="learning" />
+            </div>
           ) : null}
           {selectedGrade !== null && !catalogError ? (
             <div className="relative mt-4 overflow-hidden rounded-3xl border border-cyan-900/10 bg-[linear-gradient(110deg,rgba(13,62,67,.96),rgba(16,52,66,.96)_56%,rgba(26,65,75,.96))] p-4 text-white shadow-lg dark:border-cyan-100/10 dark:shadow-[0_18px_45px_rgba(0,0,0,.16)] md:flex md:items-center md:justify-between md:gap-6 md:px-5">
@@ -155,7 +157,7 @@ export default async function LearningHomePage({
           <p className="mt-3 text-center text-xs text-slate-500 dark:text-slate-400">Pos berikutnya: {selectedCatalog.next_post_title ?? "Semua pos pada jalur ini sudah dituntaskan."}</p>
         ) : null}
         <div className="mt-7 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-950/10 bg-white/45 px-4 py-4 text-sm dark:border-white/10 dark:bg-white/[0.025]">
-          <p className="text-slate-600 dark:text-slate-300">Selesai memahami materi? Coba latihan untuk menerapkan idenya.</p>
+          <p className="text-slate-600 dark:text-slate-300">Mulai dari satu mapel. Setelah memahami materi, lanjutkan ke latihan dengan empat mode permainan.</p>
           {selectedSubject && isSubjectValidForGrade(selectedSubject.id, grade) ? (
             <Link href={`/play?kelas=${grade}&mapel=${selectedSubject.id}`} className="inline-flex min-h-10 items-center rounded-xl border border-emerald-900/15 px-4 text-sm font-extrabold text-brand-950 transition hover:bg-emerald-50 dark:border-white/15 dark:text-white dark:hover:bg-white/5">Buka latihan mapel →</Link>
           ) : null}

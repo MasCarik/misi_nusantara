@@ -15,6 +15,7 @@ import { readProfilePreferences } from "@/lib/profile/preferences";
 import { createClient } from "@/lib/supabase/server";
 import { TimeGreeting } from "@/components/layout/TimeGreeting";
 import { AdventureGuide } from "@/components/layout/AdventureGuide";
+import { GradeChooser } from "@/components/layout/GradeChooser";
 import {
   AdventureMapCanvas,
   HudBadgeIcon,
@@ -32,7 +33,7 @@ const missions = [
     description: "Lima soal ringan tanpa timer. Pas buat mulai petualangan!",
     accent: "text-amber-700",
     ring: "hover:border-amber-300",
-    cta: "Mainkan 5 soal",
+    cta: "Pilih mode",
     icon: (
       <Home3DIcon name="flash" className="h-16 w-16" depth="prominent" />
     ),
@@ -46,7 +47,7 @@ const missions = [
     description: "Soalnya berubah-ubah, jadi tiap latihan terasa berbeda.",
     accent: "text-emerald-700",
     ring: "hover:border-emerald-300",
-    cta: "Jelajahi",
+    cta: "Pilih mode",
     icon: (
       <Home3DIcon name="compass" className="h-16 w-16" depth="prominent" />
     ),
@@ -60,7 +61,7 @@ const missions = [
     description: "Tantang dirimu dengan 20 soal dan lihat hasil di akhir.",
     accent: "text-sky-700",
     ring: "hover:border-sky-300",
-    cta: "Ikuti Ujian",
+    cta: "Pilih mode",
     icon: (
       <Home3DIcon name="academy" className="h-16 w-16" depth="prominent" />
     ),
@@ -74,7 +75,7 @@ const missions = [
     description: "Pecahkan soal secepat dan setepat mungkin sebelum waktu habis.",
     accent: "text-rose-700",
     ring: "hover:border-rose-300",
-    cta: "Masuk Arena",
+    cta: "Pilih mode",
     icon: (
       <Home3DIcon name="duel" className="h-16 w-16" depth="prominent" />
     ),
@@ -144,7 +145,7 @@ export default async function Home({
                   href="#akademi"
                   className="btn-tactile-gold inline-flex items-center gap-2 rounded-xl bg-[#d8fa72] px-6 py-3.5 text-sm font-extrabold tracking-wide text-[#102b36] hover:bg-[#e9ff9c]"
                 >
-                  PILIH KELAS &amp; MAPEL
+                  {selectedGrade ? "PILIH MAPEL" : "PILIH KELAS"}
                   <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M5 12h14M13 5l7 7-7 7" />
                   </svg>
@@ -185,7 +186,9 @@ export default async function Home({
               {selectedGrade ? `Belajar di Pos · Kelas ${selectedGrade}` : "Pilih kelas dan mapelmu"}
             </h2>
             <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-300">
-              Pilih mata pelajaran untuk membuka jalur Pos Materi. Di setiap pos, kamu akan memahami konsep, mencoba aktivitas dan lab, lalu merefleksikan cara berpikirmu.
+              {selectedGrade
+                ? "Mulai dari satu mata pelajaran. Semua jalur mapel Kelas " + selectedGrade + " tetap tersedia; pelajari materi di Pos, coba aktivitas dan lab, lalu refleksikan cara berpikirmu."
+                : "Pilih kelas yang sedang kamu jalani. Setelah itu pilih satu mapel untuk memulai; semua mapel pada kelasmu tetap bisa dijelajahi."}
             </p>
             {!user ? (
               <p className="mt-2 text-xs font-semibold text-emerald-800 dark:text-emerald-200">
@@ -195,9 +198,10 @@ export default async function Home({
           </div>
 
           {selectedGrade === null ? (
-            <p className="mt-4 rounded-2xl border border-emerald-950/10 bg-white/70 px-4 py-3 text-sm font-semibold leading-6 text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
-              Pilih kelas aktif dari pemilih kelas di navigasi. Beranda akan menampilkan mapel yang sesuai dengan jenjang pilihanmu.
-            </p>
+            <div className="mt-5 rounded-2xl border border-emerald-950/10 bg-white/70 p-4 dark:border-white/10 dark:bg-white/[0.04]">
+              <p className="mb-3 text-sm font-extrabold text-brand-950 dark:text-white">Kamu sekarang duduk di kelas berapa?</p>
+              <GradeChooser />
+            </div>
           ) : <div className="grid gap-4 sm:grid-cols-2">
             {subjects.map((subject) => {
               const materialPath = `/belajar?kelas=${selectedGrade}&mapel=${subject.id}`;
@@ -232,6 +236,15 @@ export default async function Home({
               );
             })}
           </div>}
+          {selectedGrade !== null ? (
+            <details id="ubah-kelas" className="group mt-5 scroll-mt-32 rounded-2xl border border-emerald-950/10 bg-white/55 p-4 dark:border-white/10 dark:bg-white/[0.035]">
+              <summary className="min-h-11 cursor-pointer list-none text-sm font-extrabold text-emerald-900 marker:hidden focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700 dark:text-accent-100">
+                Kelas {selectedGrade} aktif <span className="ml-2 text-xs font-semibold text-slate-500 dark:text-slate-300">· Ganti kelas</span><span aria-hidden="true" className="ml-3 inline-block transition-transform group-open:rotate-180">⌄</span>
+              </summary>
+              <p className="mb-3 mt-2 text-xs leading-5 text-slate-600 dark:text-slate-300">Pilih kelas yang sesuai dengan jenjang belajarmu. Pilihan mapel dan latihan akan mengikuti kelas tersebut.</p>
+              <GradeChooser currentGrade={selectedGrade} />
+            </details>
+          ) : null}
         </section>
 
         {/* MISSION MAP */}
@@ -330,7 +343,7 @@ export default async function Home({
             accent="bg-amber-500"
             label="Jenjang Aktif"
             value={selectedGrade ? `Kelas ${selectedGrade}` : "Belum dipilih"}
-            detail={selectedGrade ? "Mengikuti pilihan Petualang" : "Pilih lewat navigasi"}
+            detail={selectedGrade ? "Mengikuti pilihan Petualang" : "Pilih di langkah belajar"}
             icon={<HudBadgeIcon tone="amber"><Home3DIcon name="star" className="h-9 w-9" /></HudBadgeIcon>}
           />
           <StatCard

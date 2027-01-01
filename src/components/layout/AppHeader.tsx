@@ -3,7 +3,6 @@ import { cookies } from "next/headers";
 import { Logo } from "@/components/brand/Logo";
 import { IconArrowLeft } from "@/components/brand/Icons";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
-import { ActiveGradePicker } from "@/components/layout/ActiveGradePicker";
 import { ACTIVE_GRADE_COOKIE, parseActiveGrade } from "@/lib/curriculum/active-grade";
 
 /**
@@ -65,7 +64,7 @@ export async function AppHeader({
             <NavLink href="/dashboard">Dasbor</NavLink>
             <NavLink href="/profile">Profil</NavLink>
             <span className="mx-1 h-6 w-px bg-brand-900/10" />
-            <ActiveGradePicker key={`desktop-grade-${activeGrade ?? "none"}`} initialGrade={activeGrade} />
+            <GradeStatusLink grade={activeGrade} />
           </nav>
         ) : null}
 
@@ -102,10 +101,25 @@ export async function AppHeader({
           <MobileNavLink href="/play">Latihan</MobileNavLink>
           <MobileNavLink href="/dashboard">Dasbor</MobileNavLink>
           <MobileNavLink href="/profile">Profil</MobileNavLink>
-          <ActiveGradePicker key={`mobile-grade-${activeGrade ?? "none"}`} initialGrade={activeGrade} />
+          <GradeStatusLink grade={activeGrade} />
         </nav>
       ) : null}
     </header>
+  );
+}
+
+function GradeStatusLink({ grade }: { grade: number | null }) {
+  const href = grade === null ? "/#akademi" : `/?kelas=${grade}#ubah-kelas`;
+  return (
+    <Link
+      href={href}
+      title={grade === null ? "Pilih kelas untuk memulai" : "Kelas aktif. Buka Beranda untuk mengganti kelas."}
+      aria-label={grade === null ? "Pilih kelas" : `Kelas ${grade} aktif. Ganti kelas dari Beranda.`}
+      className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-emerald-300/20 bg-emerald-900/[0.06] px-4 text-sm font-extrabold text-emerald-900 transition hover:border-emerald-500/30 hover:bg-emerald-50 dark:border-white/10 dark:bg-white/[0.05] dark:text-accent-100 dark:hover:bg-white/10"
+    >
+      {grade === null ? "Pilih kelas" : `Kelas ${grade}`}
+      <span aria-hidden="true" className="ml-1.5 text-xs opacity-70">↗</span>
+    </Link>
   );
 }
 

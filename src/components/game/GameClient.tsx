@@ -550,27 +550,35 @@ export function GameClient({
         ) : null}
 
         <div className="mt-7 flex flex-wrap items-center gap-3">
-          <label className="text-2xs font-extrabold uppercase tracking-wider text-sand-600">
-            Jenjang aktif
-            <select
-              aria-label="Jenjang aktif"
-              value={gradeSelected ? String(grade) : ""}
-              disabled={isPending}
-              onChange={(event) => {
-                const nextGrade = Number(event.target.value);
-                if (Number.isInteger(nextGrade)) void chooseGrade(nextGrade);
-              }}
-              className="ml-3 min-h-11 cursor-pointer rounded-full border border-brand-900/15 bg-white/85 px-4 text-sm font-extrabold normal-case tracking-normal text-brand-950 shadow-sm outline-none transition hover:border-brand-600/40 focus-visible:ring-2 focus-visible:ring-brand-600 disabled:cursor-wait disabled:opacity-60 dark:border-emerald-100/15 dark:bg-[#102f25] dark:text-[#f4f0e2]"
-            >
-              <option value="" disabled>Pilih kelas</option>
-              {Array.from(
-                { length: JENJANG_MAKSIMUM - JENJANG_MINIMUM + 1 },
-                (_, i) => JENJANG_MINIMUM + i
-              ).map((option) => (
-                <option key={option} value={option}>Kelas {option}</option>
-              ))}
-            </select>
-          </label>
+          {gradeSelected ? (
+            <div className="inline-flex flex-wrap items-center gap-3 rounded-full border border-emerald-100/15 bg-[#102f25]/70 px-4 py-2 text-sm">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-100/65">Jenjang aktif</span>
+              <span className="font-extrabold text-white">Kelas {grade}</span>
+              <Link href={`/?kelas=${grade}#ubah-kelas`} className="font-bold text-accent-200 underline decoration-accent-200/40 underline-offset-4 hover:text-white">Ganti kelas di Beranda</Link>
+            </div>
+          ) : (
+            <label className="text-2xs font-extrabold uppercase tracking-wider text-sand-600">
+              Pilih kelas
+              <select
+                aria-label="Pilih kelas"
+                value=""
+                disabled={isPending}
+                onChange={(event) => {
+                  const nextGrade = Number(event.target.value);
+                  if (Number.isInteger(nextGrade)) void chooseGrade(nextGrade);
+                }}
+                className="ml-3 min-h-11 cursor-pointer rounded-full border border-brand-900/15 bg-white/85 px-4 text-sm font-extrabold normal-case tracking-normal text-brand-950 shadow-sm outline-none transition hover:border-brand-600/40 focus-visible:ring-2 focus-visible:ring-brand-600 disabled:cursor-wait disabled:opacity-60 dark:border-emerald-100/15 dark:bg-[#102f25] dark:text-[#f4f0e2]"
+              >
+                <option value="" disabled>Pilih kelas</option>
+                {Array.from(
+                  { length: JENJANG_MAKSIMUM - JENJANG_MINIMUM + 1 },
+                  (_, i) => JENJANG_MINIMUM + i
+                ).map((option) => (
+                  <option key={option} value={option}>Kelas {option}</option>
+                ))}
+              </select>
+            </label>
+          )}
           {!gradeSelected ? <p className="mt-3 rounded-xl border border-accent-300/25 bg-accent-300/[0.08] px-4 py-3 text-sm font-semibold leading-6 text-brand-800 dark:text-emerald-50">Pilih kelasmu dulu. Setelah itu, pilihan mapel dan soal akan mengikuti jenjang tersebut.</p> : null}
         </div>
 

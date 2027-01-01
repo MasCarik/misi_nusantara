@@ -321,7 +321,7 @@ export function ProfileForm({
           Preferensi petualangan
         </h2>
         <p className="mt-2 text-sm leading-6 text-sand-600">
-          Kelas aktif menentukan materi dan latihan yang ditampilkan. Kamu bisa menggantinya kapan saja dari pemilih kelas di navigasi.
+          Kelas aktif menentukan materi dan latihan yang ditampilkan. Ganti kelas melalui kapsul kelas di navigasi atau pilihan jenjang di bagian ini.
         </p>
 
         <div className="mt-6 grid gap-5 md:grid-cols-2">
