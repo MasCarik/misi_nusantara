@@ -63,16 +63,15 @@ export default async function LearningHomePage({
               <p className="eyebrow text-emerald-700 dark:text-accent-200">PILIH PETUALANGAN</p>
               <h2 id="grade-picker-title" className="font-display mt-1 text-2xl font-extrabold text-brand-950 dark:text-white">Kelas dan mata pelajaran</h2>
             </div>
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Kelas 4–9 · sesuai jenjang</span>
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              {selectedGrade === null ? "Jenjang belum dipilih" : `Kelas ${selectedGrade} dipilih`}
+            </span>
           </div>
-          <div className="mt-4 flex flex-wrap gap-2" aria-label="Pilih kelas">
-            {Array.from({ length: 6 }, (_, index) => index + 4).map((level) => (
-              <Link key={level} href={`/belajar?kelas=${level}`} aria-current={selectedGrade === level ? "page" : undefined} className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-extrabold transition ${selectedGrade === level ? "border-brand-900 bg-brand-900 text-white shadow-md dark:border-accent-300 dark:bg-accent-300 dark:text-brand-950" : "border-emerald-950/10 bg-white/70 text-brand-950 hover:border-emerald-600/30 dark:border-white/10 dark:bg-white/[0.04] dark:text-white"}`}>
-                <span aria-hidden="true" className={`text-xs ${selectedGrade === level ? "text-accent-300 dark:text-brand-950" : "text-accent-700 dark:text-accent-200"}`}>{selectedGrade === level ? "✦" : "○"}</span>
-                Kelas {level}
-              </Link>
-            ))}
-          </div>
+          {selectedGrade === null ? (
+            <p className="mt-4 text-sm font-semibold text-slate-600 dark:text-slate-300">
+              Pilih jenjang aktif dari pemilih kelas di navigasi untuk melihat jalur yang sesuai.
+            </p>
+          ) : null}
           {selectedGrade !== null && !catalogError ? (
             <div className="relative mt-4 overflow-hidden rounded-3xl border border-cyan-900/10 bg-[linear-gradient(110deg,rgba(13,62,67,.96),rgba(16,52,66,.96)_56%,rgba(26,65,75,.96))] p-4 text-white shadow-lg dark:border-cyan-100/10 dark:shadow-[0_18px_45px_rgba(0,0,0,.16)] md:flex md:items-center md:justify-between md:gap-6 md:px-5">
               <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-16 size-44 rounded-full border-[20px] border-cyan-100/[0.045]" />

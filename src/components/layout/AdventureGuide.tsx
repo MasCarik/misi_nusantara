@@ -59,7 +59,9 @@ export function AdventureGuide({ grade, isAuthenticated }: AdventureGuideProps) 
       number: "01",
       label: "Tentukan tujuan",
       title: "Pilih kelas dan mapel",
-      description: "Pilih kelas 4–9 dan pelajaran yang ingin kamu jelajahi. Materi serta tantangannya mengikuti jenjangmu.",
+      description: grade
+        ? `Kelas ${grade} menjadi jenjang aktif. Pilih mata pelajaran yang ingin kamu jelajahi.`
+        : "Pilih kelas aktif dari navigasi, lalu tentukan mata pelajaran yang ingin kamu jelajahi.",
       icon: "compass",
       href: "#akademi",
       action: "Pilih kelas & mapel",

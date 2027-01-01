@@ -194,9 +194,11 @@ export default async function Home({
             ) : null}
           </div>
 
-          {selectedGrade === null ? <div className="mt-4 flex flex-wrap gap-2" aria-label="Pilih kelas untuk melihat mata pelajaran">
-            {[4, 5, 6, 7, 8, 9].map((grade) => <Link key={grade} href={`/?kelas=${grade}#akademi`} className="inline-flex min-h-11 items-center rounded-full border border-emerald-950/10 bg-white px-5 text-sm font-extrabold text-brand-950 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-700/30 hover:bg-emerald-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/[0.08]">Kelas {grade}</Link>)}
-          </div> : <div className="grid gap-4 sm:grid-cols-2">
+          {selectedGrade === null ? (
+            <p className="mt-4 rounded-2xl border border-emerald-950/10 bg-white/70 px-4 py-3 text-sm font-semibold leading-6 text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
+              Pilih kelas aktif dari pemilih kelas di navigasi. Beranda akan menampilkan mapel yang sesuai dengan jenjang pilihanmu.
+            </p>
+          ) : <div className="grid gap-4 sm:grid-cols-2">
             {subjects.map((subject) => {
               const materialPath = `/belajar?kelas=${selectedGrade}&mapel=${subject.id}`;
               const href = user ? materialPath : `/login?next=${encodeURIComponent(materialPath)}`;
@@ -326,9 +328,9 @@ export default async function Home({
           />
           <StatCard
             accent="bg-amber-500"
-            label="Jenjang Tersedia"
-            value="4–9"
-            detail="SD kelas 4–6 · SMP kelas 7–9"
+            label="Jenjang Aktif"
+            value={selectedGrade ? `Kelas ${selectedGrade}` : "Belum dipilih"}
+            detail={selectedGrade ? "Mengikuti pilihan Petualang" : "Pilih lewat navigasi"}
             icon={<HudBadgeIcon tone="amber"><Home3DIcon name="star" className="h-9 w-9" /></HudBadgeIcon>}
           />
           <StatCard
