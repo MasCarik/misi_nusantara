@@ -904,6 +904,94 @@ export interface Database {
         Args: { p_target_question_id: string; p_should_publish: boolean };
         Returns: boolean;
       };
+      get_learning_catalog: {
+        Args: Record<string, never>;
+        Returns: {
+          grade_level: number;
+          subject_id: string;
+          subject_name: string;
+          post_count: number;
+          completed_count: number;
+          next_post_id: string | null;
+          next_post_title: string | null;
+        }[];
+      };
+      get_learning_path: {
+        Args: { target_grade_level: number; target_subject_id: string };
+        Returns: {
+          post_id: string;
+          post_order: number;
+          objective_code: string;
+          title: string;
+          summary: string;
+          duration_minutes: number;
+          stage_count: number;
+          is_unlocked: boolean;
+          is_completed: boolean;
+          current_stage: number;
+        }[];
+      };
+      get_learning_post: {
+        Args: { target_post_id: string };
+        Returns: {
+          post_id: string;
+          grade_level: number;
+          subject_id: string;
+          post_order: number;
+          objective_code: string;
+          title: string;
+          summary: string;
+          duration_minutes: number;
+          stages: unknown;
+          current_stage: number;
+          is_completed: boolean;
+          source_reference: string | null;
+        }[];
+      };
+      save_learning_post_progress: {
+        Args: { target_post_id: string; target_stage: number; mark_completed?: boolean };
+        Returns: { current_stage: number; completed_at: string | null }[];
+      };
+      check_learning_post_activity: {
+        Args: { target_post_id: string; submitted_option_id: string };
+        Returns: { is_correct: boolean; feedback: string; correct_option_text: string | null; attempt_count: number }[];
+      };
+      get_learning_post_import_reference: {
+        Args: Record<string, never>;
+        Returns: {
+          objective_code: string;
+          objective_description: string;
+          subject_id: string;
+          subject_name: string;
+          grade_level: number;
+        }[];
+      };
+      get_learning_posts_admin: {
+        Args: { p_page_size?: number; p_page_offset?: number };
+        Returns: {
+          post_id: string;
+          grade_level: number;
+          subject_id: string;
+          subject_name: string;
+          post_order: number;
+          objective_code: string;
+          title: string;
+          summary: string;
+          duration_minutes: number;
+          stages: unknown;
+          source_reference: string | null;
+          is_published: boolean;
+          updated_at: string;
+        }[];
+      };
+      import_learning_post_batch: {
+        Args: { p_request_id: string; p_file_name: string; p_posts: unknown };
+        Returns: number;
+      };
+      set_learning_post_publication: {
+        Args: { target_post_id: string; should_publish: boolean };
+        Returns: boolean;
+      };
       get_session_question_feedback: {
         Args: { p_target_session: string };
         Returns: {

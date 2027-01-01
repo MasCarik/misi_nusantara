@@ -13,7 +13,7 @@
  * - Kepmendikbudristek No. 56/M/2022 sebagaimana diubah No. 262/M/2022
  * - Keputusan Kepala BSKAP No. 008/KR/2022 & No. 033/H/KR/2022 (Capaian Pembelajaran)
  * - Keputusan Kepala BSKAP No. 009/KR/2022 (dimensi Profil Pelajar Pancasila)
- * - Keputusan Kepala BSKAP No. 032/H/KR/2024 (pemutakhiran Capaian Pembelajaran)
+ * - Keputusan Kepala BSKAP No. 046/H/KR/2025 (Capaian Pembelajaran; menggantikan No. 032/H/KR/2024)
  * - UU No. 27/2022 tentang Pelindungan Data Pribadi
  *
  * PENTING — status verifikasi:
@@ -95,9 +95,9 @@ export const LEGAL_BASIS: readonly LegalReference[] = [
     verified: true,
   },
   {
-    id: "bskap-032-2024",
+    id: "bskap-046-2025",
     title:
-      "Keputusan Kepala BSKAP No. 032/H/KR/2024 tentang Pemutakhiran Capaian Pembelajaran",
+      "Keputusan Kepala BSKAP No. 046/H/KR/2025 tentang Capaian Pembelajaran",
     scope: "kurikulum",
     verified: true,
   },

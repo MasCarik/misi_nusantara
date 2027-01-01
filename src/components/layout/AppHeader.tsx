@@ -51,6 +51,7 @@ export function AppHeader({
             className="primary-navigation hidden items-center gap-1 rounded-2xl border border-brand-900/10 bg-white/75 p-1 text-xs font-bold text-sand-700 shadow-sm md:flex"
           >
             <NavLink href="/">Beranda</NavLink>
+            <NavLink href="/belajar">Belajar</NavLink>
             <NavLink href="/play">Peta Misi</NavLink>
             <NavLink href="/dashboard">Dasbor</NavLink>
             <NavLink href="/profile">Profil</NavLink>
@@ -86,6 +87,7 @@ export function AppHeader({
           className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-5 pb-3 text-xs font-bold text-sand-600 md:hidden"
         >
           <MobileNavLink href="/">Beranda</MobileNavLink>
+          <MobileNavLink href="/belajar">Belajar</MobileNavLink>
           <MobileNavLink href="/play">Peta Misi</MobileNavLink>
           <MobileNavLink href="/dashboard">Dasbor</MobileNavLink>
           <MobileNavLink href="/profile">Profil</MobileNavLink>

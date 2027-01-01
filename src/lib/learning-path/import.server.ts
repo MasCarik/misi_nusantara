@@ -1,0 +1,182 @@
+import { readSheet } from "read-excel-file/node";
+
+export interface LearningStage {
+  key: "temukan" | "pahami" | "jelajahi" | "nalar" | "terapkan" | "refleksikan";
+  title: string;
+  content: string;
+  activity?: {
+    question: string;
+    options: { id: string; text: string }[];
+    correct_option_id: string;
+    explanation: string;
+    hint: string;
+  };
+}
+
+export interface LearningPostImportRow {
+  id: string;
+  objective_code: string;
+  subject_id: string;
+  grade_level: number;
+  post_order: number;
+  title: string;
+  summary: string;
+  duration_minutes: number;
+  source_reference: string;
+  stages: LearningStage[];
+}
+
+export interface LearningPostImportReference {
+  objective_code: string;
+  objective_description: string;
+  subject_id: string;
+  subject_name: string;
+  grade_level: number;
+}
+
+export interface ParsedLearningPostImport {
+  fileName: string;
+  rows: LearningPostImportRow[];
+  errors: { row: number; message: string }[];
+}
+
+const REQUIRED_HEADERS = [
+  "id", "objective_code", "subject_id", "grade_level", "post_order", "title",
+  "summary", "duration_minutes", "source_reference", "stages_json",
+] as const;
+const STAGE_ORDER = ["temukan", "pahami", "jelajahi", "nalar", "terapkan", "refleksikan"];
+
+function cellText(value: unknown): string {
+  if (value === null || value === undefined) return "";
+  if (value instanceof Date) return value.toISOString();
+  return String(value).trim();
+}
+
+function parseDelimited(text: string, delimiter: "," | "\t"): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let quoted = false;
+  for (let index = text.charCodeAt(0) === 0xfeff ? 1 : 0; index < text.length; index += 1) {
+    const char = text[index];
+    if (quoted) {
+      if (char === '"' && text[index + 1] === '"') {
+        cell += '"';
+        index += 1;
+      } else if (char === '"') quoted = false;
+      else cell += char;
+    } else if (char === '"' && cell.length === 0) quoted = true;
+    else if (char === delimiter) {
+      row.push(cell);
+      cell = "";
+    } else if (char === "\n" || char === "\r") {
+      if (char === "\r" && text[index + 1] === "\n") index += 1;
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+    } else cell += char;
+  }
+  if (quoted) throw new Error("CSV memiliki tanda kutip yang belum ditutup.");
+  if (cell.length || row.length) {
+    row.push(cell);
+    rows.push(row);
+  }
+  return rows;
+}
+
+function validateStages(value: unknown): value is LearningStage[] {
+  if (!Array.isArray(value) || value.length < 4 || value.length > 6) return false;
+  let previous = -1;
+  let hasPahami = false;
+  let hasTerapkan = false;
+  for (const stage of value) {
+    if (!stage || typeof stage !== "object") return false;
+    const record = stage as Record<string, unknown>;
+    const rank = STAGE_ORDER.indexOf(String(record.key));
+    if (rank <= previous || rank < 0) return false;
+    if (typeof record.title !== "string" || record.title.trim().length < 3 || record.title.length > 100) return false;
+    if (typeof record.content !== "string" || record.content.trim().length < 40 || record.content.length > 2400) return false;
+    if (record.key === "terapkan") {
+      const activity = record.activity as Record<string, unknown> | undefined;
+      if (!activity || typeof activity.question !== "string" || activity.question.trim().length < 20 || activity.question.length > 500) return false;
+      if (!Array.isArray(activity.options) || activity.options.length < 2 || activity.options.length > 4) return false;
+      const options = activity.options as unknown[];
+      if (options.some((option) => !option || typeof option !== "object" || typeof (option as Record<string, unknown>).id !== "string" || typeof (option as Record<string, unknown>).text !== "string" || ((option as Record<string, unknown>).text as string).trim().length < 1 || ((option as Record<string, unknown>).text as string).length > 300)) return false;
+      const ids = options.map((option) => (option as Record<string, unknown>).id);
+      if (new Set(ids).size !== ids.length || !ids.includes(activity.correct_option_id)) return false;
+      if (typeof activity.explanation !== "string" || activity.explanation.trim().length < 40 || activity.explanation.length > 1800) return false;
+      if (typeof activity.hint !== "string" || activity.hint.trim().length < 10 || activity.hint.length > 500) return false;
+    }
+    hasPahami ||= record.key === "pahami";
+    hasTerapkan ||= record.key === "terapkan";
+    previous = rank;
+  }
+  return hasPahami && hasTerapkan;
+}
+
+export async function parseLearningPostImportFile(
+  file: File,
+  references: readonly LearningPostImportReference[],
+): Promise<ParsedLearningPostImport> {
+  const fileName = file.name.replace(/[\\/\u0000-\u001f]/g, "_").slice(0, 180) || "impor-materi";
+  const extension = fileName.toLowerCase().split(".").pop();
+  if (!["xlsx", "csv", "tsv"].includes(extension ?? "")) {
+    throw new Error("Format belum didukung. Unggah .xlsx, .csv, atau .tsv.");
+  }
+  if (file.size === 0 || file.size > 8 * 1024 * 1024) {
+    throw new Error("Ukuran berkas harus lebih kecil dari 8 MB.");
+  }
+  const sheetRows: unknown[][] = extension === "xlsx"
+    ? await readSheet(new Uint8Array(await file.arrayBuffer()), 1, { trim: true, worker: false }) as unknown[][]
+    : parseDelimited(new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer()), extension === "tsv" ? "\t" : ",");
+  if (sheetRows.length < 2 || sheetRows.length > 101) {
+    throw new Error("Berkas harus memiliki baris judul dan 1 sampai 100 pos materi.");
+  }
+  const headers = (sheetRows[0] ?? []).map(cellText).map((value) => value.toLowerCase().replace(/[\s-]+/g, "_"));
+  const missing = REQUIRED_HEADERS.filter((header) => !headers.includes(header));
+  if (missing.length) throw new Error(`Kolom wajib belum ada: ${missing.join(", ")}.`);
+  const columns = new Map(headers.map((header, index) => [header, index]));
+  const referenceByCode = new Map(references.map((reference) => [reference.objective_code, reference]));
+  const rows: LearningPostImportRow[] = [];
+  const errors: { row: number; message: string }[] = [];
+  const seenIds = new Set<string>();
+  for (let index = 1; index < sheetRows.length; index += 1) {
+    const cells = sheetRows[index] ?? [];
+    if (cells.every((value) => cellText(value) === "")) continue;
+    const value = (key: string) => cellText(cells[columns.get(key) ?? -1]);
+    try {
+      const id = value("id").toLowerCase();
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) throw new Error("ID pos wajib diisi dengan huruf kecil, angka, dan tanda hubung.");
+      if (seenIds.has(id)) throw new Error(`ID ${id} muncul lebih dari sekali.`);
+      seenIds.add(id);
+      const objectiveCode = value("objective_code");
+      const reference = referenceByCode.get(objectiveCode);
+      if (!reference) throw new Error(`Tujuan ${objectiveCode || "(kosong)"} tidak tersedia di daftar kurikulum.`);
+      const grade = Number(value("grade_level"));
+      const order = Number(value("post_order"));
+      const duration = Number(value("duration_minutes") || 8);
+      if (grade !== reference.grade_level || value("subject_id") !== reference.subject_id) throw new Error("Kelas atau mapel tidak cocok dengan tujuan pembelajaran.");
+      if (!Number.isInteger(order) || order < 1 || order > 200) throw new Error("Urutan pos harus berupa angka 1 sampai 200.");
+      if (!Number.isInteger(duration) || duration < 3 || duration > 60) throw new Error("Durasi harus berupa angka 3 sampai 60 menit.");
+      const title = value("title");
+      const summary = value("summary");
+      const sourceReference = value("source_reference");
+      if (title.length < 3 || title.length > 120) throw new Error("Judul harus berisi 3 sampai 120 karakter.");
+      if (summary.length < 10 || summary.length > 320) throw new Error("Ringkasan harus berisi 10 sampai 320 karakter.");
+      if (sourceReference.length < 10 || sourceReference.length > 1000) throw new Error("Rujukan harus jelas dan berisi 10 sampai 1.000 karakter.");
+      let stages: unknown;
+      try { stages = JSON.parse(value("stages_json")); } catch { throw new Error("stages_json bukan JSON yang valid."); }
+      if (!validateStages(stages)) throw new Error("Tahap harus berurutan, memuat Pahami dan Terapkan, serta berisi 4–6 langkah dengan penjelasan memadai.");
+      rows.push({
+        id, objective_code: objectiveCode, subject_id: reference.subject_id,
+        grade_level: grade, post_order: order, title, summary,
+        duration_minutes: duration, source_reference: sourceReference, stages,
+      });
+    } catch (error) {
+      errors.push({ row: index + 1, message: error instanceof Error ? error.message : "Baris belum valid." });
+    }
+  }
+  if (!rows.length && !errors.length) errors.push({ row: 0, message: "Tidak ada pos materi berisi di dalam berkas." });
+  return { fileName, rows, errors };
+}

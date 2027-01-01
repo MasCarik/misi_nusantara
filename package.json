@@ -10,6 +10,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:p0:postgres": "node scripts/test-phase-2-p0-postgres.mjs",
+    "test:lms:postgres": "node scripts/test-lms-learning-path-postgres.mjs",
     "generate:brand-icons": "node scripts/generate-brand-icons.mjs",
     "generate:expedition-bank": "vite-node --config vitest.config.mts scripts/generate-expedition-bank-migration.ts",
     "generate:general-bank": "vite-node --config vitest.config.mts scripts/generate-general-bank-migration.ts",

@@ -86,9 +86,12 @@ export default async function QuestionBankAdminPage({
               butir yang sudah lengkap dengan kunci, petunjuk, serta pembahasan.
             </p>
           </div>
-          <span className="inline-flex min-h-11 items-center self-start rounded-full border border-emerald-900/15 bg-emerald-50 px-4 text-sm font-extrabold text-emerald-950 dark:border-emerald-300/15 dark:bg-emerald-400/10 dark:text-emerald-100 md:self-auto">
-            {roleLabel[role]}
-          </span>
+          <div className="flex items-center gap-2 self-start md:self-auto">
+            <Link href="/admin/materi" className="inline-flex min-h-11 items-center rounded-xl border border-emerald-900/15 px-4 text-sm font-extrabold text-emerald-950 transition hover:bg-emerald-50 dark:border-white/15 dark:text-emerald-100 dark:hover:bg-white/5">Kelola materi belajar</Link>
+            <span className="inline-flex min-h-11 items-center rounded-full border border-emerald-900/15 bg-emerald-50 px-4 text-sm font-extrabold text-emerald-950 dark:border-emerald-300/15 dark:bg-emerald-400/10 dark:text-emerald-100">
+              {roleLabel[role]}
+            </span>
+          </div>
         </div>
 
         {noticeKey && notices[noticeKey] ? (

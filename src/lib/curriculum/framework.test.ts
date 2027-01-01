@@ -205,6 +205,11 @@ describe("dasar hukum", () => {
     expect(pdp?.scope).toBe("privasi");
   });
 
+  it("mengacu pada keputusan Capaian Pembelajaran yang berlaku untuk materi", () => {
+    expect(LEGAL_BASIS.some((reference) => reference.id === "bskap-046-2025")).toBe(true);
+    expect(LEGAL_BASIS.some((reference) => reference.id === "bskap-032-2024")).toBe(false);
+  });
+
   it("tidak ada id rujukan yang duplikat", () => {
     const ids = LEGAL_BASIS.map((r) => r.id);
     expect(new Set(ids).size).toBe(ids.length);
