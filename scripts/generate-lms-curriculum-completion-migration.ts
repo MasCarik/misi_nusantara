@@ -452,7 +452,9 @@ do $seed$
 declare
   editor_id uuid;
   lesson record;
+  objective_seed record;
   objective_id_value text;
+  topic_id_value uuid;
   next_order smallint;
 begin
   select account.id into editor_id
@@ -463,6 +465,41 @@ begin
   if editor_id is null then
     raise exception 'Verified Misi Nusantara content editor jrjoehero@gmail.com is required to publish LMS lessons.';
   end if;
+
+  for objective_seed in
+    select * from (values
+      ('mtk-7-bilangan-bulat', 7::smallint, 'Peserta didik dapat mengidentifikasi bilangan prima dan faktorisasi.'),
+      ('mtk-9-transformasi', 9::smallint, 'Peserta didik dapat menerapkan transformasi geometri.')
+    ) as seed(code, grade_level, description)
+  loop
+    select topic.id into topic_id_value
+    from public.topics topic
+    where topic.subject_id = 'matematika'
+      and topic.grade_level = objective_seed.grade_level
+      and topic.name = 'Bank utama Misi Nusantara - Kelas ' || objective_seed.grade_level::text
+    order by topic.id
+    limit 1;
+    if topic_id_value is null then
+      raise exception 'Mathematics topic for objective % is missing.', objective_seed.code;
+    end if;
+
+    insert into public.learning_objectives (
+      id, topic_id, code, description, pancasila_dimensions
+    ) values (
+      objective_seed.code, topic_id_value, objective_seed.code,
+      objective_seed.description, array['bernalar-kritis']::text[]
+    ) on conflict (code) do nothing;
+
+    select objective.id into objective_id_value
+    from public.learning_objectives objective
+    join public.topics topic on topic.id = objective.topic_id
+    where objective.code = objective_seed.code
+      and topic.grade_level = objective_seed.grade_level
+      and topic.subject_id = 'matematika';
+    if objective_id_value is null then
+      raise exception 'Mathematics objective % is missing or mismatched.', objective_seed.code;
+    end if;
+  end loop;
 
   for lesson in
     select * from (values
