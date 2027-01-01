@@ -193,7 +193,7 @@ export function ExpeditionJourney({ grade = null }: { grade?: number | null }) {
         </div>
       </div>
 
-      <div className="relative mt-3 aspect-[1200/440] min-h-40 overflow-hidden bg-transparent md:mt-4 md:min-h-0">
+      <div className="relative -mx-4 mt-3 aspect-[1200/440] min-h-40 overflow-hidden bg-transparent md:mx-0 md:mt-4 md:min-h-0">
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-center bg-no-repeat opacity-90"
@@ -304,10 +304,10 @@ export function ExpeditionJourney({ grade = null }: { grade?: number | null }) {
           );
         })}
 
-        <span className="pointer-events-none absolute left-[4%] top-3 z-10 text-[9px] font-extrabold tracking-[0.16em] text-white md:text-[10px]">
+        <span className="pointer-events-none absolute left-[9%] top-3 z-10 text-[9px] font-extrabold tracking-[0.16em] text-white md:left-[4%] md:text-[10px]">
           SABANG
         </span>
-        <span className="pointer-events-none absolute bottom-3 right-3 z-10 text-[9px] font-extrabold tracking-[0.16em] text-white md:text-[10px]">
+        <span className="pointer-events-none absolute bottom-3 right-[5%] z-10 text-[9px] font-extrabold tracking-[0.16em] text-white md:right-3 md:text-[10px]">
           MERAUKE
         </span>
 
@@ -318,7 +318,7 @@ export function ExpeditionJourney({ grade = null }: { grade?: number | null }) {
         >
           <span className="absolute bottom-1 left-1/2 h-4 w-9 -translate-x-1/2 rounded-full bg-[#d8fa72]/35 blur-md" />
           <span
-            className="relative block h-16 w-16 bg-contain bg-center bg-no-repeat drop-shadow-[0_7px_8px_rgba(3,23,30,0.42)] sm:h-[4.5rem] sm:w-[4.5rem]"
+            className="relative block h-12 w-12 bg-contain bg-center bg-no-repeat drop-shadow-[0_7px_8px_rgba(3,23,30,0.42)] sm:h-14 sm:w-14 lg:h-[4.5rem] lg:w-[4.5rem]"
             style={{ backgroundImage: "url('/mission-icons/explorer-3d.webp')" }}
           />
         </div>
