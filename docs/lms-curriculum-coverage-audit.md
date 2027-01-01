@@ -7,9 +7,9 @@ Ruang lingkup: jalur LMS untuk seluruh kelas dan mata pelajaran yang saat ini di
 
 Angka **105** yang sebelumnya terlihat adalah jumlah tujuan LMS non-ekspedisi yang telah didaftarkan pada katalog lama. Angka itu bukan jumlah resmi tujuan nasional dan bukan bukti seluruh CP kelas 4–9 selesai. CP nasional ditetapkan per fase; pembagian materi ke tiap kelas adalah scope-and-sequence produk atau ATP yang disusun satuan pendidikan.
 
-Perluasan working tree sekarang menargetkan **433 pos pada 54 jalur kelas–mapel**. Tiap jalur yang ditawarkan memiliki sedikitnya delapan pos; jalur IPS kelas 9 memiliki sembilan. Hitungan ini menutup jalur awal yang kosong atau terlalu pendek, tetapi **tidak menyatakan semua elemen CP nasional, semua ATP sekolah, semua cabang seni, atau semua bahasa daerah telah tercakup**. Cakupan penuh Pendidikan Agama dan Budi Pekerti juga belum ada.
+Produksi sekarang berisi **433 pos pada 54 jalur kelas–mapel**. Tiap jalur yang ditawarkan memiliki sedikitnya delapan pos; jalur IPS kelas 9 memiliki sembilan. Hitungan ini menutup jalur awal yang kosong atau terlalu pendek, tetapi **tidak menyatakan semua elemen CP nasional, semua ATP sekolah, semua cabang seni, atau semua bahasa daerah telah tercakup**. Cakupan penuh Pendidikan Agama dan Budi Pekerti juga belum ada.
 
-Production berisi 210 pos setelah perluasan inti sebelumnya. Migration baru `20270101185000` sampai `20270101191000` menambahkan 223 pos; `20270101192000` memperbaiki alur nalar tanpa mengubah jumlah pos. Tabel di bawah adalah hasil yang akan diverifikasi lagi setelah migration diterapkan.
+Production berisi 210 pos setelah perluasan inti sebelumnya. Migration `20270101185000` sampai `20270101191000` telah diterapkan dan menambahkan 223 pos; `20270101192000` telah memperbaiki alur nalar tanpa mengubah jumlah pos. Hasil dihitung kembali langsung dari database produksi setelah penerapan.
 
 ## Jumlah pos menurut kelas
 
@@ -56,7 +56,7 @@ Jumlah mapel aktif berbeda menurut fase. IPAS dipakai pada kelas 4–6; IPA dan 
 
 ## Pemeriksaan kualitas yang dijalankan
 
-Pengujian PostgreSQL lokal memakai PGlite untuk migration dan validasi RLS yang ada. Gelombang ini memeriksa jumlah tiap batch, distribusi kelas–mapel, enam tahap setiap pos, empat opsi, kecocokan kunci dengan opsi, referensi CP, dan idempotensi migration. Pengujian tambahan memastikan petunjuk Nalar tidak sama dengan umpan balik jawaban sebelum siswa mengirim jawaban.
+Pengujian PostgreSQL lokal memakai PGlite untuk migration dan validasi RLS yang ada. Gelombang ini memeriksa jumlah tiap batch, distribusi kelas–mapel, enam tahap setiap pos, empat opsi, kecocokan kunci dengan opsi, referensi CP, dan idempotensi migration. Pengujian tambahan memastikan petunjuk Nalar tidak sama dengan umpan balik jawaban sebelum siswa mengirim jawaban. Query produksi mengonfirmasi 433 pos, 54 rute, minimal delapan pos tiap rute, dan nol pembahasan yang bocor pada tahap Nalar yang diperbaiki.
 
 Tes tersebut membuktikan konsistensi struktur data dan penerapan migration pada database uji. Tes **tidak** membuktikan sendiri bahwa setiap uraian faktual cocok dengan seluruh buku ajar daerah, mutu praktik terbuka, atau kesesuaian lokal semua sekolah. Karena itu, laporan ini membedakan “jalur produk terisi” dari “seluruh kurikulum nasional selesai”.
 
