@@ -12,6 +12,8 @@ import { cookies } from "next/headers";
 import { ACTIVE_GRADE_COOKIE, resolveActiveGrade } from "@/lib/curriculum/active-grade";
 import { getAuthUser } from "@/lib/auth/session";
 import { readProfilePreferences } from "@/lib/profile/preferences";
+import { createClient } from "@/lib/supabase/server";
+import { TimeGreeting } from "@/components/layout/TimeGreeting";
 import {
   AdventureMapCanvas,
   HudBadgeIcon,
@@ -85,6 +87,16 @@ export default async function Home({
 }) {
   const [params, cookieStore, user] = await Promise.all([searchParams, cookies(), getAuthUser()]);
   const preferences = readProfilePreferences(user?.user_metadata);
+  const profile = user
+    ? await (await createClient())
+        .from("profiles")
+        .select("display_name")
+        .eq("id", user.id)
+        .maybeSingle()
+    : null;
+  const displayName = profile?.data?.display_name
+    ?? (typeof user?.user_metadata?.display_name === "string" ? user.user_metadata.display_name : null)
+    ?? "Petualang";
   const selectedGrade = resolveActiveGrade(params.kelas, cookieStore.get(ACTIVE_GRADE_COOKIE)?.value, preferences.preferredGrade);
   const subjects = selectedGrade === null ? [] : getPlayableSubjects(selectedGrade);
 
@@ -101,6 +113,10 @@ export default async function Home({
 
           <div className="relative z-10 grid gap-4 md:grid-cols-[minmax(0,1.3fr)_minmax(190px,0.7fr)] md:items-center md:gap-6">
             <div className="py-1 md:py-2">
+              <p className="mb-3 text-sm font-extrabold tracking-wide text-[#d8fa72]">
+                <TimeGreeting name={displayName} />
+                <span className="ml-2 font-medium text-white/75">Siap menjelajah hari ini?</span>
+              </p>
               <div className="mb-4 flex flex-wrap items-center gap-2.5">
                 <span className="inline-flex items-center gap-2 rounded-full border border-slate-100/25 bg-gradient-to-r from-white/10 to-white/5 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.14em] text-slate-100 shadow-[inset_0_1px_0_rgb(255_255_255/0.13)]">
                   <span className="h-1.5 w-1.5 rounded-full bg-slate-200 shadow-[0_0_10px_rgb(226_232_240/0.85)]" />
