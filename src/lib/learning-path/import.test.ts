@@ -19,7 +19,7 @@ describe("learning post spreadsheet import", () => {
     );
     expect(result.errors).toEqual([]);
     expect(result.rows).toHaveLength(1);
-    expect(result.rows[0]).toMatchObject({ grade_level: 4, subject_id: "matematika", post_order: 1 });
+    expect(result.rows[0]).toMatchObject({ grade_level: 4, subject_id: "matematika", post_order: 2 });
     expect(result.rows[0].stages.map((stage) => stage.key)).toEqual([
       "temukan", "pahami", "jelajahi", "nalar", "terapkan", "refleksikan",
     ]);
@@ -27,7 +27,7 @@ describe("learning post spreadsheet import", () => {
 
   it("rejects a row mapped to another grade or subject", async () => {
     const csv = (await readFile("public/panduan-impor-materi.csv", "utf8"))
-      .replace(',"matematika","4","1",', ',"ipas","5","1",');
+      .replace(',"matematika","4","2",', ',"ipas","5","2",');
     const result = await parseLearningPostImportFile(
       new File([csv], "salah-mapel.csv", { type: "text/csv" }),
       [reference],
