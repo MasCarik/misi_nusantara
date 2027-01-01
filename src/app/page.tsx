@@ -119,15 +119,6 @@ export default async function Home({
                 <TimeGreeting name={displayName} />
                 <p className="mt-1 text-xs font-semibold text-white/75 sm:text-sm">Petualangan baru menunggumu hari ini.</p>
               </div>
-              <div className="mb-4 flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center gap-2 rounded-full border border-slate-100/25 bg-gradient-to-r from-white/10 to-white/5 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.14em] text-slate-100 shadow-[inset_0_1px_0_rgb(255_255_255/0.13)]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-slate-200 shadow-[0_0_10px_rgb(226_232_240/0.85)]" />
-                  JURNAL EKSPEDISI · EDISI NUSANTARA
-                </span>
-                <span className="inline-flex items-center rounded-full border border-white/15 bg-white/8 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-white/85">
-                  {selectedGrade ? `FOKUS KELAS ${selectedGrade}` : "PILIH KELAS PETUALANG"}
-                </span>
-              </div>
 
               <h1 className="font-display max-w-3xl text-3xl font-extrabold leading-[1.08] tracking-tight md:text-4xl xl:text-5xl">
                 <span className="hero-platinum-title">Belajar jadi petualangan.</span>
