@@ -61,7 +61,7 @@ export async function AppHeader({
           >
             <NavLink href="/">Beranda</NavLink>
             <NavLink href="/belajar">Belajar</NavLink>
-            <NavLink href="/play">Peta Misi</NavLink>
+            <NavLink href="/play">Latihan</NavLink>
             <NavLink href="/dashboard">Dasbor</NavLink>
             <NavLink href="/profile">Profil</NavLink>
             <span className="mx-1 h-6 w-px bg-brand-900/10" />
@@ -84,7 +84,7 @@ export async function AppHeader({
           </Link>
           ) : (
             <Link
-              href="/play"
+              href="/#jalur-ekspedisi"
               className="shrink-0 rounded-xl border border-white/10 bg-gradient-to-b from-brand-800 to-brand-950 px-4 py-2.5 text-[11px] font-extrabold tracking-wide text-white shadow-[0_5px_14px_rgb(12_38_33/0.2),inset_0_1px_0_rgb(255_255_255/0.14)] transition hover:-translate-y-0.5 hover:from-brand-700 hover:to-brand-900 hover:shadow-[0_8px_20px_rgb(12_38_33/0.22)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
             >
               BUKA PETA
@@ -99,7 +99,7 @@ export async function AppHeader({
         >
           <MobileNavLink href="/">Beranda</MobileNavLink>
           <MobileNavLink href="/belajar">Belajar</MobileNavLink>
-          <MobileNavLink href="/play">Peta Misi</MobileNavLink>
+          <MobileNavLink href="/play">Latihan</MobileNavLink>
           <MobileNavLink href="/dashboard">Dasbor</MobileNavLink>
           <MobileNavLink href="/profile">Profil</MobileNavLink>
           <ActiveGradePicker key={`mobile-grade-${activeGrade ?? "none"}`} initialGrade={activeGrade} />

@@ -161,7 +161,7 @@ export function ExpeditionJourney({ grade = null }: { grade?: number | null }) {
   return (
     <section
       id="jalur-ekspedisi"
-      className="relative mt-7 min-w-0 overflow-hidden rounded-[1.75rem] border border-white/15 bg-[#0e3440]/85 p-4 text-white shadow-xl shadow-slate-950/15 md:mt-9 md:rounded-[2rem] md:p-5"
+      className="relative mt-7 min-w-0 scroll-mt-32 overflow-hidden rounded-[1.75rem] border border-white/15 bg-[#0e3440]/85 p-4 text-white shadow-xl shadow-slate-950/15 md:mt-9 md:scroll-mt-24 md:rounded-[2rem] md:p-5"
       aria-labelledby="expedition-journey-title"
     >
       <div
