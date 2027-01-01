@@ -8,6 +8,10 @@ import { ExpeditionJourney } from "@/components/expedition/ExpeditionJourney";
 import { getSubjectTagline } from "@/lib/game/subject-taglines";
 import { GuestProgressCard } from "@/components/game/GuestProgressCard";
 import { getPlayableSubjects } from "@/lib/game/subject-options.server";
+import { cookies } from "next/headers";
+import { ACTIVE_GRADE_COOKIE, resolveActiveGrade } from "@/lib/curriculum/active-grade";
+import { getAuthUser } from "@/lib/auth/session";
+import { readProfilePreferences } from "@/lib/profile/preferences";
 import {
   AdventureMapCanvas,
   HudBadgeIcon,
@@ -74,34 +78,19 @@ const missions = [
   },
 ];
 
-export default function Home() {
-  const subjectsByGrade = Array.from({ length: 6 }, (_, index) => index + 4).map(
-    (grade) => ({ grade, subjects: getPlayableSubjects(grade) })
-  );
-  const subjectCoverage = new Map<
-    string,
-    { id: string; name: string; questionCount: number; grades: number[] }
-  >();
-
-  for (const { grade, subjects: gradeSubjects } of subjectsByGrade) {
-    for (const subject of gradeSubjects) {
-      const coverage = subjectCoverage.get(subject.id) ?? {
-        id: subject.id,
-        name: subject.name,
-        questionCount: 0,
-        grades: [],
-      };
-      coverage.questionCount += subject.questionCount;
-      coverage.grades.push(grade);
-      subjectCoverage.set(subject.id, coverage);
-    }
-  }
-
-  const subjects = Array.from(subjectCoverage.values());
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [params, cookieStore, user] = await Promise.all([searchParams, cookies(), getAuthUser()]);
+  const preferences = readProfilePreferences(user?.user_metadata);
+  const selectedGrade = resolveActiveGrade(params.kelas, cookieStore.get(ACTIVE_GRADE_COOKIE)?.value, preferences.preferredGrade);
+  const subjects = selectedGrade === null ? [] : getPlayableSubjects(selectedGrade);
 
   return (
     <main className="min-h-screen">
-      <AppHeader variant="float" />
+      <AppHeader variant="float" grade={selectedGrade} />
 
       <div id="beranda" className="mx-auto max-w-7xl px-5 py-7 md:py-11">
         {/* HERO */}
@@ -118,7 +107,7 @@ export default function Home() {
                   JURNAL EKSPEDISI · EDISI NUSANTARA
                 </span>
                 <span className="inline-flex items-center rounded-full border border-white/15 bg-white/8 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-white/85">
-                  KELAS 4–9
+                  {selectedGrade ? `FOKUS KELAS ${selectedGrade}` : "PILIH KELAS PETUALANG"}
                 </span>
               </div>
 
@@ -135,7 +124,7 @@ export default function Home() {
 
               <div className="mt-5 flex flex-wrap items-center gap-2.5">
                 <Link
-                  href="/play"
+                  href={selectedGrade ? `/play?kelas=${selectedGrade}` : "/play"}
                   className="btn-tactile-gold inline-flex items-center gap-2 rounded-xl bg-[#d8fa72] px-6 py-3.5 text-sm font-extrabold tracking-wide text-[#102b36] hover:bg-[#e9ff9c]"
                 >
                   COBA GRATIS TANPA AKUN
@@ -167,7 +156,7 @@ export default function Home() {
           </div>
         </section>
 
-        <ExpeditionJourney />
+        <ExpeditionJourney grade={selectedGrade} />
 
         {/* HUD PREVIEW */}
         <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -196,8 +185,8 @@ export default function Home() {
           <StatCard
             accent="bg-orange-500"
             label="Mapel Tersedia"
-            value={String(subjects.length).padStart(2, "0")}
-            detail="Materi tersedia di kelas 4 sampai 9"
+            value={selectedGrade ? String(subjects.length).padStart(2, "0") : "10"}
+            detail={selectedGrade ? `Untuk kelas ${selectedGrade}` : "Pilih kelas untuk melihat mapel"}
             icon={
               <HudBadgeIcon tone="orange">
                 <Home3DIcon name="coin" className="h-9 w-9" />
@@ -274,7 +263,7 @@ export default function Home() {
 
                 <div className="relative z-10 mt-5 border-t border-emerald-950/8 pt-4 dark:border-emerald-300/10">
                   <Link
-                    href="/play"
+                    href={selectedGrade ? `/play?kelas=${selectedGrade}` : "/play"}
                     className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#d4ee70] bg-gradient-to-r from-[#d8fa72] to-[#c1ed56] px-4 text-sm font-black uppercase tracking-wide text-[#102b36] shadow-[0_4px_0_#91b833,0_8px_16px_rgba(16,43,54,.12)] transition hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/25"
                   >
                     {mission.cta}
@@ -294,18 +283,22 @@ export default function Home() {
               AKADEMI PENGETAHUAN
             </p>
             <h2 className="font-display mt-2 text-3xl font-extrabold tracking-tight text-emerald-950 md:text-4xl">
-              Kuasai Setiap Bidang Ilmu
+              {selectedGrade ? `Jelajahi mapel kelas ${selectedGrade}` : "Mulai dari kelasmu"}
             </h2>
             <p className="mt-2 text-sm text-slate-600">
-              Jelajahi mapel lintas jenjang. Jumlah soal merangkum bank soal yang tersedia pada kelas 4 sampai 9.
+              {selectedGrade
+                ? `Materi, soal, dan latihan yang tersedia untuk kelas ${selectedGrade}. Ganti kelas kapan saja lewat pemilih di atas.`
+                : "Pilih jenjang untuk melihat mata pelajaran dan latihan yang sesuai. Semua kelas 4–9 tetap bisa dijelajahi."}
             </p>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          {selectedGrade === null ? <div className="mt-5 flex flex-wrap gap-2" aria-label="Pilih kelas untuk melihat mata pelajaran">
+            {[4, 5, 6, 7, 8, 9].map((grade) => <Link key={grade} href={`/?kelas=${grade}#akademi`} className="inline-flex min-h-11 items-center rounded-full border border-emerald-950/10 bg-white px-5 text-sm font-extrabold text-brand-950 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-700/30 hover:bg-emerald-50">Kelas {grade}</Link>)}
+          </div> : <div className="grid gap-4 sm:grid-cols-2">
             {subjects.map((subject) => (
               <Link
                 key={subject.id}
-                href="/play"
+                href={`/play?kelas=${selectedGrade}&mapel=${subject.id}`}
                 className="card-premium group rounded-2xl border border-emerald-950/10 bg-white p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
               >
                 <div className="flex items-center justify-between gap-3">
@@ -316,7 +309,7 @@ export default function Home() {
                         {subject.name}
                       </h3>
                       <p className="text-[11px] font-semibold text-slate-500">
-                        Kelas {subject.grades.join(", ")}
+                        Kelas {selectedGrade} · {subject.questionCount.toLocaleString("id-ID")} soal
                       </p>
                     </div>
                   </div>
@@ -325,12 +318,12 @@ export default function Home() {
                   </span>
                 </div>
                 <div className="mt-5 flex items-center justify-between border-t border-emerald-950/10 pt-4 text-xs font-bold text-emerald-800">
-                  <span>Pilih jenjang dan mulai</span>
+                  <span>Mulai belajar dan berlatih</span>
                   <span className="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
                 </div>
               </Link>
             ))}
-          </div>
+          </div>}
         </section>
 
         {/* ACHIEVEMENT */}

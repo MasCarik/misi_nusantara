@@ -13,8 +13,8 @@ import {
   isKnownSubjectId,
   JENJANG_MAKSIMUM,
   JENJANG_MINIMUM,
-  normalizeGrade,
 } from "@/lib/curriculum/framework";
+import { ACTIVE_GRADE_COOKIE, resolveActiveGrade } from "@/lib/curriculum/active-grade";
 import { getPlayableSubjects } from "@/lib/game/subject-options.server";
 import { getExpeditionStop } from "@/lib/expedition/itinerary";
 import { readProfilePreferences } from "@/lib/profile/preferences";
@@ -24,15 +24,12 @@ export const metadata: Metadata = {
   title: "Bermain",
 };
 
-/** Jenjang contoh untuk tamu. Kelas 7 dipilih karena berada di tengah 4–9. */
-const JENJANG_CONTOH = 7;
-
 /**
  * Halaman bermain.
  *
  * Terbuka untuk tamu agar alur permainan dapat dicoba sebelum sistem
  * onboarding selesai. Jenjang kelas diambil dari keanggotaan kelas yang nyata
- * bila pengguna sudah masuk; tamu memakai kelas 7 sebagai contoh.
+ * bila pengguna sudah masuk; tamu memilih kelas sebelum memulai.
  *
  * ============================================================
  * MENGAPA JENJANG DAN MAPEL DIBACA DI SINI
@@ -63,7 +60,7 @@ export default async function PlayPage({
 
   const cookieStore = await cookies();
 
-  let grade = JENJANG_CONTOH;
+  let memberGrade: number | null = null;
   let gradeSource: "kelas" | "contoh" = "contoh";
   const profilePreferences = readProfilePreferences(user?.user_metadata);
 
@@ -80,25 +77,21 @@ export default async function PlayPage({
       | { classes?: { grade_level?: number } | null }
       | null
       | undefined;
-    const memberGrade = classRow?.classes?.grade_level;
+    const classGrade = classRow?.classes?.grade_level;
 
-    if (typeof memberGrade === "number") {
-      grade = normalizeGrade(memberGrade, JENJANG_CONTOH);
+    if (typeof classGrade === "number") {
+      memberGrade = classGrade;
       gradeSource = "kelas";
     }
   }
 
-  if (profilePreferences.preferredGrade !== null) {
-    grade = profilePreferences.preferredGrade;
-  }
-
-  // Jenjang dari alamat halaman menang atas jenjang kelas, karena pemain
-  // memang memilihnya sendiri. Nilai yang tidak sah kembali ke jenjang kelas.
-  const savedGrade = normalizeGrade(
-    cookieStore.get("misi-nusantara-grade")?.value,
-    grade
+  const selectedGrade = resolveActiveGrade(
+    params.kelas,
+    cookieStore.get(ACTIVE_GRADE_COOKIE)?.value,
+    profilePreferences.preferredGrade,
+    memberGrade
   );
-  grade = normalizeGrade(params.kelas, savedGrade);
+  const grade = selectedGrade ?? JENJANG_MINIMUM;
 
   const subjectsByGrade = Object.fromEntries(
     Array.from(
@@ -134,6 +127,7 @@ export default async function PlayPage({
                 <span className="h-1.5 w-1.5 rounded-full bg-amber-300" />
                 <ActiveGradeBadge
                   initialGrade={grade}
+                  initialGradeSelected={selectedGrade !== null}
                   contextLabel={expeditionStop ? "EKSPEDISI AKTIF" : undefined}
                 />
               </div>
@@ -145,7 +139,9 @@ export default async function PlayPage({
               <p className="mt-1 text-xs text-[#e7eee5] md:text-sm">
                 {expeditionStop
                   ? `${expeditionStop.chapterName} · ${expeditionStop.province}. Selesaikan Misi Kilat untuk membuka pos berikutnya.`
-                  : "Pilih jenjang, mata pelajaran, dan jalur tantangan yang ingin kamu tempuh. Semua kelas 4–9 tersedia."}
+                  : selectedGrade
+                    ? `Kelas ${grade} aktif. Pilih mata pelajaran dan jalur tantangan yang ingin kamu tempuh.`
+                    : "Pilih kelas terlebih dahulu. Semua jenjang kelas 4–9 tersedia."}
               </p>
             </div>
             <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/8 px-4 py-2.5">
@@ -166,6 +162,7 @@ export default async function PlayPage({
 
         <GameClient
           initialGrade={grade}
+          initialGradeSelected={selectedGrade !== null}
           subjectsByGrade={subjectsByGrade}
           initialSubjectId={initialSubjectId}
           expeditionStop={expeditionStop}

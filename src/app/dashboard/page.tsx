@@ -1,6 +1,7 @@
 ﻿import type { Metadata } from "next";
 import Link from "next/link";
 import { AppHeader } from "@/components/layout/AppHeader";
+import { cookies } from "next/headers";
 import { getSubjectTagline } from "@/lib/game/subject-taglines";
 import { SubjectMark } from "@/components/brand/SubjectMark";
 import { signOutAction } from "@/app/login/actions";
@@ -15,7 +16,8 @@ import {
 import { requireAuth } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { getPlayableSubjects } from "@/lib/game/subject-options.server";
-import { normalizeGrade, SUBJECTS } from "@/lib/curriculum/framework";
+import { JENJANG_MINIMUM, SUBJECTS } from "@/lib/curriculum/framework";
+import { ACTIVE_GRADE_COOKIE, resolveActiveGrade } from "@/lib/curriculum/active-grade";
 import {
   LEARNING_GOALS,
   readProfilePreferences,
@@ -24,9 +26,6 @@ import { levelProgress } from "@/lib/game/level";
 import { fetchCompetencySnapshot } from "@/lib/learning/progress.server";
 import { masteryStateLabel, type MasteryState } from "@/lib/learning/competency";
 import type { OrganizationRole } from "@/types/database";
-
-/** Jenjang contoh untuk tamu. Sama dengan yang dipakai halaman bermain. */
-const JENJANG_CONTOH = 7;
 
 export const metadata: Metadata = {
   title: "Dasbor",
@@ -47,8 +46,14 @@ const MASTERY_TONES: Record<MasteryState, string> = {
   ADVANCED: "border-brand-300 bg-brand-50 text-brand-900",
 };
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const user = await requireAuth("/dashboard");
+  const params = await searchParams;
+  const cookieStore = await cookies();
   const supabase = await createClient();
 
   const [
@@ -126,18 +131,17 @@ export default async function DashboardPage() {
     LEARNING_GOALS.find((goal) => goal.id === preferences.learningGoal)?.label ??
     LEARNING_GOALS[0].label;
 
-  // Jenjang diambil dari keanggotaan kelas yang nyata. Tamu dan pengguna yang
-  // belum terhubung ke kelas memakai kelas 7 sebagai contoh, sama seperti di
-  // halaman bermain — supaya dasbor dan latihan tidak menampilkan jenjang
-  // yang berbeda.
   const kelasRow = kelasData as
     | { classes?: { grade_level?: number } | null }
     | null
     | undefined;
-  const jenjangDasbor = normalizeGrade(
+  const selectedGrade = resolveActiveGrade(
+    params.kelas,
+    cookieStore.get(ACTIVE_GRADE_COOKIE)?.value,
     preferences.preferredGrade,
-    normalizeGrade(kelasRow?.classes?.grade_level, JENJANG_CONTOH)
+    kelasRow?.classes?.grade_level
   );
+  const jenjangDasbor = selectedGrade ?? JENJANG_MINIMUM;
   // ============================================================
   // MATA PELAJARAN YANG DITAMPILKAN
   // ============================================================
@@ -148,13 +152,14 @@ export default async function DashboardPage() {
   // pembatasan yang disengaja, melainkan sisa dari saat bank soalnya baru
   // berisi empat mata pelajaran.
   //
-  // Jenjangnya diambil dari kelas pemain, bukan dipatok ke kelas 7, supaya
-  // yang tampil benar-benar sesuai jenjangnya.
-  const subjects = getPlayableSubjects(jenjangDasbor);
+  const subjects = selectedGrade === null ? [] : getPlayableSubjects(jenjangDasbor);
+  const competencyItems = competencySnapshot.available
+    ? competencySnapshot.items.filter((item) => item.grade === jenjangDasbor)
+    : [];
 
   return (
     <main className="min-h-screen">
-      <AppHeader />
+      <AppHeader grade={selectedGrade} />
 
       <div className="mx-auto max-w-6xl px-5 py-8 md:py-12">
         {/* ---------- SAMBUTAN ---------- */}
@@ -349,7 +354,7 @@ export default async function DashboardPage() {
               </p>
             </div>
             <Link
-              href="/play"
+              href={selectedGrade ? `/play?kelas=${jenjangDasbor}` : "/play"}
               className="text-sm font-extrabold text-brand-700 hover:text-brand-900"
             >
               Lanjut belajar →
@@ -361,14 +366,19 @@ export default async function DashboardPage() {
               Catatan capaian belum dapat dimuat. Coba buka kembali beberapa saat
               lagi.
             </div>
-          ) : competencySnapshot.items.length === 0 ? (
+          ) : selectedGrade === null ? (
             <div className="surface-card mt-4 p-5 text-sm leading-6 text-sand-600">
-              Belum ada bukti asesmen dari misi yang selesai. Mulai satu misi
-              untuk melihat perkembangan belajarmu di sini.
+              Pilih kelas aktif lewat pemilih kelas di bagian atas untuk melihat capaian yang sesuai.
+            </div>
+          ) : competencyItems.length === 0 ? (
+            <div className="surface-card mt-4 p-5 text-sm leading-6 text-sand-600">
+              {competencySnapshot.items.length === 0
+                ? "Belum ada bukti asesmen dari misi yang selesai. Mulai satu misi untuk melihat perkembangan belajarmu di sini."
+                : `Belum ada bukti asesmen untuk kelas ${jenjangDasbor}. Pilih kelas lain bila ingin melihat capaian dari jenjang tersebut.`}
             </div>
           ) : (
             <div className="mt-4 grid gap-3 md:grid-cols-2">
-              {competencySnapshot.items.slice(0, 6).map((item) => {
+              {competencyItems.slice(0, 6).map((item) => {
                 const subjectName =
                   SUBJECTS.find((subject) => subject.id === item.subjectId)?.name ??
                   "Tujuan belajar";
@@ -409,7 +419,7 @@ export default async function DashboardPage() {
               })}
             </div>
           )}
-          {competencySnapshot.available && competencySnapshot.items.length > 0 ? (
+          {competencySnapshot.available && competencyItems.length > 0 ? (
             <p className="mt-3 text-[11px] leading-5 text-sand-500">
               Status memakai hingga 1.000 jawaban terbaru dari sesi selesai dan
               dapat berubah saat kamu berlatih lagi.
@@ -471,8 +481,9 @@ export default async function DashboardPage() {
             Mata Pelajaran Tersedia
           </h2>
           <p className="mt-2 text-sm text-sand-600">
-            Dipetakan ke fase capaian pembelajaran kelas {jenjangDasbor}.
-            Hanya mata pelajaran yang sudah berisi soal yang ditampilkan.
+            {selectedGrade
+              ? `Dipetakan ke fase capaian pembelajaran kelas ${jenjangDasbor}. Hanya mata pelajaran yang sudah berisi soal yang ditampilkan.`
+              : "Pilih kelas aktif lewat kapsul di bagian atas untuk melihat mata pelajaran yang tersedia."}
           </p>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2">

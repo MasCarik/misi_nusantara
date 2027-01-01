@@ -5,7 +5,9 @@ import { AppHeader } from "@/components/layout/AppHeader";
 import { LearningPathMap, type LearningPathPost } from "@/components/learning/LearningPathMap";
 import { requireAuth } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
-import { getSubjectsForGrade, isSubjectValidForGrade } from "@/lib/curriculum/framework";
+import { cookies } from "next/headers";
+import { getSubjectsForGrade, isSubjectValidForGrade, JENJANG_MINIMUM } from "@/lib/curriculum/framework";
+import { ACTIVE_GRADE_COOKIE, resolveActiveGrade } from "@/lib/curriculum/active-grade";
 import { readProfilePreferences } from "@/lib/profile/preferences";
 
 export const metadata: Metadata = { title: "Jalur Belajar · Misi Nusantara" };
@@ -18,11 +20,12 @@ export default async function LearningHomePage({
   const user = await requireAuth("/belajar");
   const params = await searchParams;
   const preference = readProfilePreferences(user.user_metadata);
-  const requestedGrade = typeof params.kelas === "string" ? Number(params.kelas) : preference.preferredGrade ?? 4;
-  const grade = Number.isInteger(requestedGrade) && requestedGrade >= 4 && requestedGrade <= 9 ? requestedGrade : 4;
-  const subjects = getSubjectsForGrade(grade);
+  const cookieStore = await cookies();
+  const selectedGrade = resolveActiveGrade(params.kelas, cookieStore.get(ACTIVE_GRADE_COOKIE)?.value, preference.preferredGrade);
+  const grade = selectedGrade ?? JENJANG_MINIMUM;
+  const subjects = selectedGrade === null ? [] : getSubjectsForGrade(grade);
   const requestedSubject = typeof params.mapel === "string" ? params.mapel : preference.favoriteSubject;
-  const selectedSubject = subjects.find((subject) => subject.id === requestedSubject) ?? subjects[0];
+  const selectedSubject = selectedGrade === null ? undefined : subjects.find((subject) => subject.id === requestedSubject) ?? subjects[0];
   const supabase = await createClient();
   const { data: catalog, error: catalogError } = await supabase.rpc("get_learning_catalog");
   const { data: path, error: pathError } = selectedSubject
@@ -33,7 +36,7 @@ export default async function LearningHomePage({
 
   return (
     <main className="min-h-screen pb-16">
-      <AppHeader />
+      <AppHeader grade={selectedGrade} />
       <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 md:py-10">
         <section className="relative overflow-hidden rounded-[2rem] border border-emerald-200/15 bg-[radial-gradient(ellipse_at_top_right,rgba(65,164,152,.2),transparent_42%),linear-gradient(135deg,#102d2b,#103a49_60%,#123b47)] px-5 py-7 text-white shadow-[0_24px_60px_rgba(3,20,19,.2)] md:px-9 md:py-9">
           <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-20 size-72 rounded-full border-[28px] border-white/[0.035]" />
@@ -59,7 +62,7 @@ export default async function LearningHomePage({
           </div>
           <div className="mt-4 flex flex-wrap gap-2" aria-label="Pilih kelas">
             {Array.from({ length: 6 }, (_, index) => index + 4).map((level) => (
-              <Link key={level} href={`/belajar?kelas=${level}`} aria-current={grade === level ? "page" : undefined} className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-extrabold transition ${grade === level ? "border-brand-900 bg-brand-900 text-white shadow-md dark:border-accent-300 dark:bg-accent-300 dark:text-brand-950" : "border-emerald-950/10 bg-white/70 text-brand-950 hover:border-emerald-600/30 dark:border-white/10 dark:bg-white/[0.04] dark:text-white"}`}>Kelas {level}</Link>
+              <Link key={level} href={`/belajar?kelas=${level}`} aria-current={selectedGrade === level ? "page" : undefined} className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-extrabold transition ${selectedGrade === level ? "border-brand-900 bg-brand-900 text-white shadow-md dark:border-accent-300 dark:bg-accent-300 dark:text-brand-950" : "border-emerald-950/10 bg-white/70 text-brand-950 hover:border-emerald-600/30 dark:border-white/10 dark:bg-white/[0.04] dark:text-white"}`}>Kelas {level}</Link>
             ))}
           </div>
           <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
@@ -80,7 +83,13 @@ export default async function LearningHomePage({
           </div>
         </section>
 
-        {catalogError || pathError ? (
+        {selectedGrade === null ? (
+          <section className="surface-card mt-6 rounded-3xl border border-accent-300/20 p-6 text-center md:p-8">
+            <p className="eyebrow text-accent-700 dark:text-accent-200">PILIH KELAS UNTUK MEMULAI</p>
+            <h2 className="font-display mt-2 text-2xl font-extrabold text-brand-950 dark:text-white">Jalur belajarmu menunggu</h2>
+            <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-slate-600 dark:text-slate-300">Pilih kelas pada kapsul di atas. Kami akan menampilkan mapel dan pos yang sesuai dengan jenjangmu.</p>
+          </section>
+        ) : catalogError || pathError ? (
           <p role="alert" className="mt-6 rounded-2xl border border-rose-300/50 bg-rose-50 p-4 text-sm font-semibold text-rose-900 dark:border-rose-200/15 dark:bg-rose-950/30 dark:text-rose-100">
             Jalur belajar belum dapat dimuat. Muat ulang halaman; jika tetap muncul, sistem materi sedang diperbarui.
           </p>

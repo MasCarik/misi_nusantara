@@ -1,7 +1,10 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { Logo } from "@/components/brand/Logo";
 import { IconArrowLeft } from "@/components/brand/Icons";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { ActiveGradePicker } from "@/components/layout/ActiveGradePicker";
+import { ACTIVE_GRADE_COOKIE, parseActiveGrade } from "@/lib/curriculum/active-grade";
 
 /**
  * Header aplikasi bersama.
@@ -10,18 +13,24 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
  * perubahan harus dilakukan berkali-kali dan mudah menyimpang. Satu komponen
  * memastikan navigasi konsisten di seluruh produk.
  */
-export function AppHeader({
+export async function AppHeader({
   variant = "solid",
   showNav = true,
+  grade = null,
 }: {
   /** "solid" untuk halaman dalam, "float" untuk beranda di atas hero,
    *  "focus" untuk saat bermain — tanpa navigasi, agar tidak mengalihkan
    *  perhatian dari soal. */
   variant?: "solid" | "float" | "focus";
   showNav?: boolean;
+  grade?: number | null;
 }) {
   const isFloat = variant === "float";
   const isFocus = variant === "focus";
+  const cookieGrade = showNav && !isFocus && grade === null
+    ? parseActiveGrade((await cookies()).get(ACTIVE_GRADE_COOKIE)?.value)
+    : null;
+  const activeGrade = grade ?? cookieGrade;
 
   return (
     <header
@@ -48,13 +57,15 @@ export function AppHeader({
         {showNav && !isFocus ? (
           <nav
             aria-label="Navigasi utama"
-            className="primary-navigation hidden items-center gap-1 rounded-2xl border border-brand-900/10 bg-white/75 p-1 text-xs font-bold text-sand-700 shadow-sm md:flex"
+            className="primary-navigation hidden items-center gap-0.5 rounded-2xl border border-brand-900/10 bg-white/75 p-1 text-[11px] font-bold text-sand-700 shadow-sm lg:flex"
           >
             <NavLink href="/">Beranda</NavLink>
             <NavLink href="/belajar">Belajar</NavLink>
             <NavLink href="/play">Peta Misi</NavLink>
             <NavLink href="/dashboard">Dasbor</NavLink>
             <NavLink href="/profile">Profil</NavLink>
+            <span className="mx-1 h-6 w-px bg-brand-900/10" />
+            <ActiveGradePicker key={`desktop-grade-${activeGrade ?? "none"}`} initialGrade={activeGrade} />
           </nav>
         ) : null}
 
@@ -84,13 +95,14 @@ export function AppHeader({
       {showNav && !isFocus ? (
         <nav
           aria-label="Navigasi utama seluler"
-          className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-5 pb-3 text-xs font-bold text-sand-600 md:hidden"
+          className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-5 pb-3 text-xs font-bold text-sand-600 lg:hidden"
         >
           <MobileNavLink href="/">Beranda</MobileNavLink>
           <MobileNavLink href="/belajar">Belajar</MobileNavLink>
           <MobileNavLink href="/play">Peta Misi</MobileNavLink>
           <MobileNavLink href="/dashboard">Dasbor</MobileNavLink>
           <MobileNavLink href="/profile">Profil</MobileNavLink>
+          <ActiveGradePicker key={`mobile-grade-${activeGrade ?? "none"}`} initialGrade={activeGrade} />
         </nav>
       ) : null}
     </header>

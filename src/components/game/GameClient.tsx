@@ -16,6 +16,7 @@ import {
   type ScorePayload,
   type SessionPayload,
 } from "@/app/play/actions";
+import { setActiveGradeAction } from "@/app/grade/actions";
 import {
   IconArrowLeft,
   IconArrowRight,
@@ -155,11 +156,13 @@ function recordGuestSessionIfGuest(
 
 export function GameClient({
   initialGrade,
+  initialGradeSelected,
   subjectsByGrade,
   initialSubjectId,
   expeditionStop,
 }: {
   initialGrade: number;
+  initialGradeSelected: boolean;
   /** Mata pelajaran yang benar-benar tersedia pada setiap jenjang. */
   subjectsByGrade: Readonly<Record<number, readonly SubjectOption[]>>;
   /** Mapel yang diminta lewat alamat halaman, bila memang dapat dimainkan. */
@@ -168,6 +171,7 @@ export function GameClient({
 }) {
   const [phase, setPhase] = useState<Phase>("choose");
   const [grade, setGrade] = useState(initialGrade);
+  const [gradeSelected, setGradeSelected] = useState(initialGradeSelected);
   const subjects = subjectsByGrade[grade] ?? [];
   /**
    * Mata pelajaran yang dipilih pemain.
@@ -225,6 +229,10 @@ export function GameClient({
 
   const begin = useCallback(
     (mode: GameModeId) => {
+      if (!gradeSelected) {
+        setError("Pilih kelas terlebih dahulu agar materi dan soal sesuai jenjangmu.");
+        return;
+      }
       setError(null);
       setHabitReflectionId(null);
       const context = `${mode}:${subjectId ?? ""}:${grade}:${expeditionStop?.id ?? ""}`;
@@ -272,8 +280,23 @@ export function GameClient({
     // `subjectId` WAJIB ada di sini. Tanpa itu, callback memegang nilai mapel
     // dari render pertama, sehingga memilih mapel lalu langsung menekan mode
     // akan memulai sesi dengan mapel yang lama.
-    [expeditionStop, grade, subjectId]
+    [expeditionStop, grade, gradeSelected, subjectId]
   );
+
+  const chooseGrade = useCallback(async (nextGrade: number) => {
+    setGrade(nextGrade);
+    setGradeSelected(true);
+    setSubjectId(undefined);
+    window.dispatchEvent(new CustomEvent("mission-grade-change", { detail: nextGrade }));
+    try {
+      const result = await setActiveGradeAction(nextGrade);
+      if (!result.ok) {
+        document.cookie = `misi-nusantara-grade=${nextGrade}; Path=/; Max-Age=31536000; SameSite=Lax`;
+      }
+    } catch {
+      document.cookie = `misi-nusantara-grade=${nextGrade}; Path=/; Max-Age=31536000; SameSite=Lax`;
+    }
+  }, []);
 
   // Pindahkan fokus ke judul soal saat soal berganti — penting untuk pengguna
   // pembaca layar agar tahu soal baru sudah tampil.
@@ -446,7 +469,7 @@ export function GameClient({
     const expeditionMission = expeditionStop
       ? createExpeditionMission(expeditionStop, grade)
       : null;
-    const learningGuide = getSubjectLearningGuide(subjectId, grade);
+    const learningGuide = gradeSelected ? getSubjectLearningGuide(subjectId, grade) : null;
     return (
       <div>
         <div className="max-w-2xl">
@@ -533,7 +556,7 @@ export function GameClient({
               { length: JENJANG_MAKSIMUM - JENJANG_MINIMUM + 1 },
               (_, i) => JENJANG_MINIMUM + i
             ).map((option) => {
-              const dipilih = option === grade;
+              const dipilih = gradeSelected && option === grade;
               return (
                 <button
                   key={option}
@@ -541,14 +564,7 @@ export function GameClient({
                   role="radio"
                   aria-checked={dipilih}
                   disabled={isPending}
-                  onClick={() => {
-                    setGrade(option);
-                    setSubjectId(undefined);
-                    document.cookie = `misi-nusantara-grade=${option}; Path=/; Max-Age=31536000; SameSite=Lax`;
-                    window.dispatchEvent(
-                      new CustomEvent("mission-grade-change", { detail: option })
-                    );
-                  }}
+                  onClick={() => void chooseGrade(option)}
                     className={`choice-capsule inline-flex min-h-[3.6rem] items-center rounded-full border px-4 py-2.5 text-left transition disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 ${
                     dipilih
                         ? "border-brand-900 bg-brand-900 text-white shadow-[0_3px_10px_rgb(12_38_33/0.16)]"
@@ -560,6 +576,7 @@ export function GameClient({
               );
             })}
           </div>
+          {!gradeSelected ? <p className="mt-3 rounded-xl border border-accent-300/25 bg-accent-300/[0.08] px-4 py-3 text-sm font-semibold leading-6 text-brand-800 dark:text-emerald-50">Pilih kelasmu dulu. Setelah itu, pilihan mapel dan soal akan mengikuti jenjang tersebut.</p> : null}
         </div>
 
         {/* ============================================================
@@ -573,7 +590,7 @@ export function GameClient({
             Daftarnya disusun di server, karena penyusunannya membaca bank
             soal beserta kuncinya.
             ============================================================ */}
-        {!expeditionStop && subjects.length > 1 ? (
+        {gradeSelected && !expeditionStop && subjects.length > 1 ? (
           <div className="mt-7">
             <p className="text-2xs font-extrabold uppercase tracking-wider text-sand-600">
               Pilih fokus belajarmu
@@ -682,7 +699,7 @@ export function GameClient({
           </div>
         ) : null}
 
-        <section className="relative mt-8 overflow-hidden rounded-[1.75rem] border border-[#d8fa72]/35 bg-gradient-to-br from-[#123642] via-[#17495a] to-[#216373] p-6 text-white shadow-[0_18px_46px_rgba(16,43,54,0.2)] md:p-8">
+        {gradeSelected ? <section className="relative mt-8 overflow-hidden rounded-[1.75rem] border border-[#d8fa72]/35 bg-gradient-to-br from-[#123642] via-[#17495a] to-[#216373] p-6 text-white shadow-[0_18px_46px_rgba(16,43,54,0.2)] md:p-8">
           <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-16 h-52 w-52 rounded-full border-[22px] border-white/[0.06]" />
           <div className="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-4">
@@ -713,9 +730,9 @@ export function GameClient({
               {isPending ? null : <IconArrowRight size={17} />}
             </button>
           </div>
-        </section>
+        </section> : null}
 
-        {!expeditionStop ? (
+        {gradeSelected && !expeditionStop ? (
           <div className="mt-9">
             <p className="eyebrow text-brand-700">PILIHAN TANTANGAN LAIN</p>
             <h2 className="font-display mt-2 text-2xl font-extrabold tracking-tight text-brand-950 md:text-3xl">
@@ -741,7 +758,7 @@ export function GameClient({
           </div>
         ) : null}
 
-        {!expeditionStop ? (
+        {gradeSelected && !expeditionStop ? (
           <div className="mt-8 grid gap-5 sm:grid-cols-2">
           {MODES.filter((mode) => mode.id !== "quick_mission").map((mode) => (
             <button

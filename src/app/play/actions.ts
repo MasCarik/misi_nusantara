@@ -33,7 +33,7 @@ import {
   gradeAnswer,
   recordAttempts,
 } from "@/lib/game/repository";
-import { isKnownSubjectId, normalizeGrade } from "@/lib/curriculum/framework";
+import { isKnownSubjectId, JENJANG_MINIMUM, normalizeGrade } from "@/lib/curriculum/framework";
 import { getPlayableSubjects } from "@/lib/game/subject-options.server";
 import { getExpeditionStop } from "@/lib/expedition/itinerary";
 import { getGameModeActivityAdapter } from "@/lib/activities/registry";
@@ -123,11 +123,11 @@ function toPlayable(question: Question): PlayableQuestion {
 /**
  * Menentukan jenjang kelas pengguna.
  *
- * Diambil dari keanggotaan kelas yang sebenarnya. Tamu memakai kelas 7 sebagai
- * contoh agar alur dapat dicoba sebelum onboarding selesai.
+ * Diambil dari keanggotaan atau preferensi akun. Kelas dasar hanya menjadi
+ * fallback server; halaman meminta Petualang memilih kelas sebelum bermain.
  */
 async function resolveGrade(userId: string | null): Promise<number> {
-  if (!userId) return JENJANG_CONTOH;
+  if (!userId) return JENJANG_MINIMUM;
 
   const supabase = await createClient();
   const { data } = await supabase
@@ -153,15 +153,9 @@ async function resolveGrade(userId: string | null): Promise<number> {
   // Keduanya dinormalkan supaya data tidak sah tidak sampai ke pemilih soal.
   return normalizeGrade(
     profileGrade,
-    normalizeGrade(memberGrade, JENJANG_CONTOH)
+    normalizeGrade(memberGrade, JENJANG_MINIMUM)
   );
 }
-
-/**
- * Jenjang contoh untuk tamu dan untuk pengguna yang belum terhubung ke kelas.
- * Kelas 7 dipilih karena berada di tengah rentang 4–9.
- */
-const JENJANG_CONTOH = 7;
 
 /** Seed tetap: sesi dapat direproduksi, sehingga guru bisa memutar ulang. */
 const SESSION_SEED = 20261223;

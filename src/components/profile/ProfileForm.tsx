@@ -33,7 +33,7 @@ export function ProfileForm({
   email: string;
   avatarUrl: string | null;
   avatarDisplayUrl: string | null;
-  preferredGrade: number;
+  preferredGrade: number | null;
   favoriteSubject: SubjectId | null;
   learningGoal: LearningGoal;
   subjectOptions: readonly { id: SubjectId; name: string }[];
@@ -321,7 +321,7 @@ export function ProfileForm({
           Preferensi petualangan
         </h2>
         <p className="mt-2 text-sm leading-6 text-sand-600">
-          Pilihan ini mengatur titik awal saat bermain. Kamu tetap bebas menggantinya di halaman misi.
+          Kelas aktif menentukan materi dan latihan yang ditampilkan. Kamu bisa menggantinya kapan saja dari pemilih kelas di navigasi.
         </p>
 
         <div className="mt-6 grid gap-5 md:grid-cols-2">
@@ -333,9 +333,10 @@ export function ProfileForm({
               id="preferred_grade"
               name="preferred_grade"
               required
-              defaultValue={preferredGrade}
+              defaultValue={preferredGrade ?? ""}
               className="w-full rounded-xl border border-brand-900/15 bg-sand-50 px-4 py-3 text-sm font-semibold text-brand-950 outline-none transition focus:border-brand-600 focus:bg-white focus:ring-4 focus:ring-brand-600/10 dark:focus:bg-[#102f25]"
             >
+              <option value="" disabled>Pilih kelas</option>
               {[4, 5, 6, 7, 8, 9].map((grade) => (
                 <option key={grade} value={grade}>Kelas {grade}</option>
               ))}

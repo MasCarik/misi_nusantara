@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { requireAuth } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -10,6 +11,7 @@ import {
 } from "@/lib/curriculum/framework";
 import { isLearningGoal } from "@/lib/profile/preferences";
 import { currentYear } from "@/lib/privacy/consent.server";
+import { ACTIVE_GRADE_COOKIE } from "@/lib/curriculum/active-grade";
 
 export interface ProfileActionState {
   error: string | null;
@@ -207,9 +209,19 @@ export async function updateProfileAction(
     };
   }
 
+  const cookieStore = await cookies();
+  cookieStore.set(ACTIVE_GRADE_COOKIE, String(preferredGrade), {
+    path: "/",
+    maxAge: 60 * 60 * 24 * 365,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+  });
+
   revalidatePath("/profile");
   revalidatePath("/dashboard");
   revalidatePath("/play");
+  revalidatePath("/belajar");
+  revalidatePath("/");
 
   return { error: null, message: "Profil petualang berhasil diperbarui." };
 }

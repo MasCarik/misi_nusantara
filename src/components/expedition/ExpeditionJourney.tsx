@@ -21,7 +21,7 @@ import {
   normalizeCompletedExpeditionStops,
   projectExpeditionStop,
 } from "@/lib/expedition/itinerary";
-export function ExpeditionJourney() {
+export function ExpeditionJourney({ grade = null }: { grade?: number | null }) {
   const [completedStopIds, setCompletedStopIds] = useState<string[]>([]);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isConnected, setIsConnected] = useState(false);
@@ -178,7 +178,7 @@ export function ExpeditionJourney() {
             Sabang sampai Merauke
           </h2>
           <p className="mt-2 text-sm text-white/75">
-            Jelajahi 24 pos pilihan dalam enam bab wilayah Nusantara.
+            Jelajahi 24 pos pilihan dalam enam bab wilayah Nusantara. {grade ? `Tantangan mengikuti kelas ${grade}.` : "Pilih kelas sebelum memulai tantangan."}
           </p>
         </div>
         <div
@@ -360,7 +360,7 @@ export function ExpeditionJourney() {
             </p>
           </div>
           <Link
-            href={`/play?ekspedisi=${nextStop.id}`}
+            href={`/play?${grade ? `kelas=${grade}&` : ""}ekspedisi=${nextStop.id}`}
             className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-[#d8fa72] px-4 py-2.5 text-xs font-black text-[#102b36] transition hover:bg-[#e9ff9c] lg:self-start"
           >
             Mulai misi pos
@@ -418,7 +418,7 @@ export function ExpeditionJourney() {
                   >
                     {isComplete || isNext ? (
                       <Link
-                        href={`/play?ekspedisi=${stop.id}`}
+                        href={`/play?${grade ? `kelas=${grade}&` : ""}ekspedisi=${stop.id}`}
                         className="block rounded-lg p-3 transition hover:bg-white/[0.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d8fa72]"
                       >
                         {stopContent}

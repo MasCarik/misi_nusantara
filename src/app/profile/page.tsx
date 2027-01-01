@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { ProfileForm } from "@/components/profile/ProfileForm";
 import { PrivacyPanel } from "@/components/profile/PrivacyPanel";
@@ -8,6 +9,7 @@ import { requireAuth } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { SUBJECTS } from "@/lib/curriculum/framework";
 import { readProfilePreferences } from "@/lib/profile/preferences";
+import { ACTIVE_GRADE_COOKIE, resolveActiveGrade } from "@/lib/curriculum/active-grade";
 import { decideConsent, fetchConsentRecord } from "@/lib/privacy/consent.server";
 import { resolveAvatarDisplayUrl } from "@/lib/profile/avatar.server";
 
@@ -32,6 +34,8 @@ export default async function ProfilePage() {
   const displayName =
     profile?.display_name ?? metadataName ?? user.email?.split("@")[0] ?? "Petualang";
   const preferences = readProfilePreferences(user.user_metadata);
+  const cookieStore = await cookies();
+  const activeGrade = resolveActiveGrade(cookieStore.get(ACTIVE_GRADE_COOKIE)?.value, preferences.preferredGrade);
   const avatarDisplayUrl = await resolveAvatarDisplayUrl(
     supabase,
     user.id,
@@ -48,7 +52,7 @@ export default async function ProfilePage() {
 
   return (
     <main className="min-h-screen">
-      <AppHeader />
+      <AppHeader grade={activeGrade} />
 
       <div className="mx-auto max-w-4xl px-5 py-8 md:py-12">
         <Link
@@ -84,12 +88,13 @@ export default async function ProfilePage() {
 
         <div className="mt-6">
           <ProfileForm
+            key={`profile-form-${activeGrade ?? "none"}`}
             profileId={user.id}
             displayName={displayName}
             email={user.email ?? ""}
             avatarUrl={profile?.avatar_url ?? null}
             avatarDisplayUrl={avatarDisplayUrl}
-            preferredGrade={preferences.preferredGrade ?? 7}
+            preferredGrade={activeGrade}
             favoriteSubject={preferences.favoriteSubject}
             learningGoal={preferences.learningGoal}
             subjectOptions={SUBJECTS.map(({ id, name }) => ({ id, name }))}
