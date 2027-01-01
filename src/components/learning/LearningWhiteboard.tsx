@@ -228,9 +228,7 @@ export function LearningWhiteboard() {
             }}
             className={`grid size-8 place-items-center rounded-full border-2 transition ${color === ink.value && tool === "pen" ? "border-brand-900 ring-2 ring-accent-400 ring-offset-2 dark:border-white dark:ring-offset-[#102b36]" : "border-white shadow-sm hover:scale-105"}`}
             style={{ backgroundColor: ink.value }}
-          >
-            {color === ink.value && tool === "pen" ? <span aria-hidden="true" className="text-xs font-black text-white">✓</span> : null}
-          </button>
+          />
         ))}
       </div>
 
@@ -245,7 +243,7 @@ export function LearningWhiteboard() {
         onPointerCancel={finishStroke}
         className="mt-3 block h-52 w-full touch-none rounded-xl border border-slate-300 bg-[#fffef8] shadow-inner cursor-crosshair sm:h-64"
       />
-      <p className="mt-2 text-[11px] leading-5 text-slate-500 dark:text-slate-400">Coretan hanya untuk membantu mengerjakan soal ini dan tidak disimpan ke akun.</p>
+      <p className="mt-2 text-[11px] leading-5 text-slate-500 dark:text-slate-400">Coretan membantu memahami materi ini, tidak dinilai, dan tidak disimpan ke akun.</p>
     </div>
   );
 }

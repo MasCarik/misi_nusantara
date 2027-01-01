@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { checkLearningPostActivityAction } from "@/app/belajar/actions";
+import { IconPen } from "@/components/brand/Icons";
 import { LearningWhiteboard } from "@/components/learning/LearningWhiteboard";
 import type { ChoiceLearningActivity, LearningActivityView } from "@/lib/learning-path/types";
 
@@ -104,7 +105,7 @@ export function LearningActivityWidget({
       <h3 id="learning-activity-question" className="mt-2 text-base font-extrabold leading-7 text-brand-950 dark:text-white">{activity.question}</h3>
       <details className="group mt-4 rounded-xl border border-emerald-950/10 bg-white/35 px-3 dark:border-white/10 dark:bg-white/[0.025]">
         <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 text-sm font-extrabold text-brand-950 marker:content-none dark:text-white">
-          <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-300/20 text-brand-900 dark:text-accent-200">✎</span>
+          <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-300/20 text-brand-900 dark:text-accent-200"><IconPen size={18} /></span>
           <span className="min-w-0 flex-1">Buka papan coret</span>
           <span className="hidden text-xs font-semibold text-slate-500 sm:inline dark:text-slate-400">Mouse · sentuh · stylus</span>
           <span aria-hidden="true" className="text-lg text-accent-700 transition-transform group-open:rotate-180 dark:text-accent-200">⌄</span>

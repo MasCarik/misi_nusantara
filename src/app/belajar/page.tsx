@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { IconPath } from "@/components/brand/Icons";
+import { IconCheck, IconPath } from "@/components/brand/Icons";
 import { SubjectMark } from "@/components/brand/SubjectMark";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { LearningPathMap, type LearningPathPost } from "@/components/learning/LearningPathMap";
@@ -121,7 +121,7 @@ export default async function LearningHomePage({
                       <span className="block text-sm font-extrabold leading-5 text-brand-950 dark:text-white">{subject.name}</span>
                       <span className="mt-1 block text-xs text-slate-500 dark:text-slate-300">{count ? `${completed} dari ${count} pos selesai` : "Jalur materi sedang disiapkan"}</span>
                     </span>
-                    <span aria-hidden="true" className={`grid size-9 shrink-0 place-items-center rounded-xl border transition ${active ? "border-lime-200/25 bg-lime-200 text-brand-950 shadow-[0_4px_12px_rgba(190,242,100,.18)]" : "border-white/5 bg-brand-900/5 text-accent-700 group-hover:border-cyan-200/20 group-hover:bg-cyan-100/10 dark:bg-white/[0.06] dark:text-accent-200"}`}>{completed >= count && count > 0 ? <span className="text-sm">✓</span> : active ? <IconPath size={17} /> : <span className="text-lg">→</span>}</span>
+                    <span aria-hidden="true" className={`grid size-9 shrink-0 place-items-center rounded-xl border transition ${active ? "border-lime-200/25 bg-lime-200 text-brand-950 shadow-[0_4px_12px_rgba(190,242,100,.18)]" : "border-white/5 bg-brand-900/5 text-accent-700 group-hover:border-cyan-200/20 group-hover:bg-cyan-100/10 dark:bg-white/[0.06] dark:text-accent-200"}`}>{completed >= count && count > 0 ? <IconCheck size={17} /> : active ? <IconPath size={17} /> : <span className="text-lg">→</span>}</span>
                   </span>
                   {count > 0 ? (
                     <span role="progressbar" aria-label={`Progres ${subject.name}: ${completed} dari ${count} pos`} aria-valuemin={0} aria-valuemax={count} aria-valuenow={Math.min(completed, count)} className="relative mt-4 flex gap-1.5">

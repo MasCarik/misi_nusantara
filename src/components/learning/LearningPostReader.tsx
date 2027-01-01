@@ -5,6 +5,7 @@ import { useState } from "react";
 import { saveLearningPostProgressAction } from "@/app/belajar/actions";
 import { ExplorationLab } from "@/components/learning/ExplorationLab";
 import { LearningActivityWidget } from "@/components/learning/LearningActivityWidget";
+import { LearningWhiteboard } from "@/components/learning/LearningWhiteboard";
 import { ReflectionJournal } from "@/components/learning/ReflectionJournal";
 import { StudyCards } from "@/components/learning/StudyCards";
 import type { LearningStageView } from "@/lib/learning-path/types";
@@ -101,6 +102,18 @@ export function LearningPostReader({
           {stage.lab ? <ExplorationLab key={`${postId}-${stage.key}-lab`} lab={stage.lab} /> : null}
           {stage.cards?.length ? <StudyCards key={`${postId}-${stage.key}-cards`} cards={stage.cards} /> : null}
           {stage.activity ? <LearningActivityWidget key={`${postId}-${stage.key}-activity`} postId={postId} activity={stage.activity} onCorrectChange={setActivityPassed} /> : null}
+          {stage.key === "nalar" && !stage.activity ? (
+            <details className="group mt-5">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-xl border border-emerald-950/10 bg-emerald-50/40 px-4 py-3 text-sm font-extrabold text-brand-950 transition hover:bg-emerald-50 marker:content-none dark:border-white/10 dark:bg-white/[0.025] dark:text-white dark:hover:bg-white/[0.05]">
+                <span>Ruang coret untuk menyusun alasan</span>
+                <span className="shrink-0 text-xs font-semibold text-slate-500 dark:text-slate-400">Buka papan</span>
+              </summary>
+              <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                Gambar, buat tabel, atau tulis langkah dengan tangan sebelum mencoba tantangan. Coretan ini tidak dinilai.
+              </p>
+              <LearningWhiteboard key={`${postId}-${stage.key}-whiteboard`} />
+            </details>
+          ) : null}
           {/*
             Tempat menulis refleksi hanya muncul pada tahap `refleksikan`.
             Sebelumnya tahap ini hanya berisi teks bacaan, sehingga visi

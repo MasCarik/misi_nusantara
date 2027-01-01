@@ -279,6 +279,16 @@ export function IconCheck({ size = 24, ...props }: IconProps) {
   );
 }
 
+/** Papan coret — pensil padat dengan garis pantul sebagai aksen. */
+export function IconPen({ size = 24, ...props }: IconProps) {
+  return (
+    <Icon size={size} {...props}>
+      <path d="m4.1 16.9-.8 4 4-.8L20 7.4a2.1 2.1 0 0 0-3-3L4.1 16.9Z" fill={FILL} />
+      <path d="m14.8 6.6 3 3M5.5 16.4l2.1 2.1" stroke="#fff" strokeOpacity="0.7" strokeWidth="1.5" strokeLinecap="round" />
+    </Icon>
+  );
+}
+
 /** Perlu dicoba lagi — bohlam berisi, bukan garis. */
 export function IconSpark({ size = 24, ...props }: IconProps) {
   return (
