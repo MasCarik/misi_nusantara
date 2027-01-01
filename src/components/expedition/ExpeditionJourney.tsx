@@ -193,8 +193,8 @@ export function ExpeditionJourney({ grade = null }: { grade?: number | null }) {
         </div>
       </div>
 
-      <div className="relative -mx-4 mt-3 aspect-[1200/440] min-h-40 overflow-hidden bg-transparent md:mx-0 md:mt-4 md:min-h-0">
-        <div className="absolute inset-x-[6%] top-[9%] bottom-[3%]">
+      <div className="relative -mx-4 mt-3 aspect-[1200/520] min-h-40 overflow-hidden bg-transparent md:mx-0 md:mt-4 md:aspect-[1200/440] md:min-h-0">
+        <div className="absolute inset-x-[8%] top-[15%] bottom-[14%] md:top-[8%] md:bottom-[8%]">
           <div
             aria-hidden="true"
             className="absolute inset-0 bg-center bg-no-repeat opacity-90"
@@ -308,18 +308,18 @@ export function ExpeditionJourney({ grade = null }: { grade?: number | null }) {
           <span className="pointer-events-none absolute left-[12%] top-[7%] z-10 text-[9px] font-extrabold tracking-[0.16em] text-white md:left-[4%] md:top-3 md:text-[10px]">
             SABANG
           </span>
-          <span className="pointer-events-none absolute bottom-[2%] right-[5%] z-10 text-[9px] font-extrabold tracking-[0.16em] text-white md:bottom-3 md:right-3 md:text-[10px]">
+          <span className="pointer-events-none absolute bottom-[6%] right-[10%] z-10 text-[9px] font-extrabold tracking-[0.16em] text-white md:bottom-3 md:right-3 md:text-[10px]">
             MERAUKE
           </span>
 
           <div
             aria-hidden="true"
-            className="traveler-marker pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2"
+            className="traveler-marker pointer-events-none absolute z-20"
             style={travelerStyle}
           >
             <span className="absolute bottom-1 left-1/2 h-4 w-9 -translate-x-1/2 rounded-full bg-[#d8fa72]/35 blur-md" />
             <span
-              className="relative block h-12 w-12 bg-contain bg-center bg-no-repeat drop-shadow-[0_7px_8px_rgba(3,23,30,0.42)] sm:h-14 sm:w-14 lg:h-[4.5rem] lg:w-[4.5rem]"
+              className="relative block h-9 w-9 bg-contain bg-center bg-no-repeat drop-shadow-[0_7px_8px_rgba(3,23,30,0.42)] sm:h-12 sm:w-12 lg:h-[4.5rem] lg:w-[4.5rem]"
               style={{ backgroundImage: "url('/mission-icons/explorer-3d.webp')" }}
             />
           </div>
