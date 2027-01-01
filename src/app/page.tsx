@@ -385,7 +385,7 @@ export default async function Home({
             Akademi Petualang &bull; Jelajahi Ilmu, Taklukkan Tantangan.
           </p>
           <p className="mt-3 text-[11px] text-slate-400">
-            &copy; 2026 Misi Nusantara. Semua hak dilindungi.
+            &copy; {new Date().getFullYear()} Misi Nusantara. Semua hak dilindungi.
           </p>
         </footer>
       </div>
