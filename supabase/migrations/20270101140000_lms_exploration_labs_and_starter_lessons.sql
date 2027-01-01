@@ -98,7 +98,7 @@ begin
           {"key":"nalar","title":"Bandingkan dari kiri","content":"Bandingkan 4.206 dengan 4.260. Ribuan dan ratusannya sama. Pada puluhan, digit 0 lebih kecil daripada digit 6, sehingga bilangan kedua lebih besar. Jangan mulai dari satuan ketika tempat yang lebih besar sudah berbeda."},
           {"key":"terapkan","title":"Gunakan strategi pada bilangan baru","content":"Baca pertanyaan sampai selesai. Bandingkan kedua bilangan dari nilai tempat terbesar; saat menemukan digit pertama yang berbeda, gunakan digit itu untuk menentukan mana yang lebih besar.","activity":{"type":"choice","question":"Pada tempat pertama yang berbeda, bilangan mana yang lebih besar: 5.018 atau 5.081?","options":[{"id":"a","text":"5.018, karena digit satuannya 8"},{"id":"b","text":"5.081, karena digit puluhannya 8 lebih besar daripada 1"},{"id":"c","text":"Keduanya sama, karena memiliki 5 ribuan"}],"correct_option_id":"b","hint":"Ribuan dan ratusan sama. Lanjutkan ke digit puluhan sebelum melihat satuan.","explanation":"Pada tempat puluhan, 5.018 memiliki 1 puluhan dan 5.081 memiliki 8 puluhan. Digit berbeda pertama ada di puluhan, jadi 5.081 lebih besar."}},
           {"key":"refleksikan","title":"Ceritakan cara berpikirmu","content":"Bagian mana yang paling membantu: melihat posisi digit atau mencoba blok nilai tempat? Jelaskan mengapa angka 0 tetap perlu ditulis pada bilangan 5.018."}
-        ]::jsonb,
+        ]$$::jsonb,
         'Kelas 4 Matematika: nilai tempat dan perbandingan bilangan cacah hingga 10.000.'
       ),
       (
@@ -114,7 +114,7 @@ begin
           {"key":"nalar","title":"Jangan samakan uap dan awan","content":"Uap air berupa gas dan tidak tampak seperti awan. Awan tersusun dari butir air sangat kecil atau kristal es yang terbentuk setelah uap mendingin. Perubahan itu menjelaskan mengapa awan dapat berkembang sebelum hujan turun."},
           {"key":"terapkan","title":"Susun perjalanan air","content":"Urutkan perubahan yang dialami air ketika Matahari menghangatkan permukaan hingga air kembali terkumpul. Ingat bahwa hujan bukan tahap pertama dalam perjalanan ini.","activity":{"type":"sequence","question":"Susun tahap siklus air dari air permukaan hingga kembali terkumpul.","items":[{"id":"hujan","text":"Air turun dari awan sebagai hujan."},{"id":"uap","text":"Sebagian air menguap karena menerima panas."},{"id":"terkumpul","text":"Air meresap atau mengalir dan terkumpul kembali."},{"id":"awan","text":"Uap mendingin dan mengembun membentuk awan."}],"correct_order":["uap","awan","hujan","terkumpul"],"hint":"Mulai dari air permukaan yang menerima panas, lalu ikuti perubahannya di udara.","explanation":"Air menguap, uap mendingin dan mengembun membentuk awan, lalu turun sebagai hujan. Sesudah itu air meresap atau mengalir dan terkumpul kembali."}},
           {"key":"refleksikan","title":"Hubungkan dengan lingkungan","content":"Sebutkan satu tempat di sekitarmu yang menyimpan atau mengalirkan air hujan. Jelaskan bagaimana menjaga tempat itu dapat membantu air tetap tersedia dan lingkungan tetap aman."}
-        ]::jsonb,
+        ]$$::jsonb,
         'Kelas 4 IPAS: tahapan siklus air, sesuai Panduan Mata Pelajaran IPAS 2025 Fase B.'
       ),
       (
@@ -130,7 +130,7 @@ begin
           {"key":"nalar","title":"Periksa dengan substitusi","content":"Setelah memperoleh x = 5, masukkan kembali nilainya ke bentuk awal: 3 × 5 + 4 = 15 + 4 = 19. Substitusi memeriksa apakah langkah penyelesaian benar-benar mempertahankan kesetaraan."},
           {"key":"terapkan","title":"Selesaikan persamaan serupa","content":"Pilih operasi yang mengisolasi variabel. Kerjakan operasi yang sama di kedua ruas, kemudian substitusikan hasilmu ke persamaan awal untuk memeriksa kesetaraan.","activity":{"type":"choice","question":"Jika 2x + 3 = 13, nilai x yang membuat kedua ruas sama adalah …","options":[{"id":"a","text":"5"},{"id":"b","text":"8"},{"id":"c","text":"10"}],"correct_option_id":"a","hint":"Kurangi 3 pada kedua ruas, lalu bagi kedua ruas dengan 2.","explanation":"Dari 2x + 3 = 13, kurangi 3 pada kedua ruas sehingga 2x = 10. Bagi kedua ruas dengan 2 dan diperoleh x = 5. Substitusi memberi 2(5) + 3 = 13."}},
           {"key":"refleksikan","title":"Cek kesetaraan","content":"Mengapa operasi pada satu ruas saja dapat merusak kesetaraan? Sebutkan cara lain yang dapat kamu gunakan untuk memeriksa nilai variabel yang diperoleh."}
-        ]::jsonb,
+        ]$$::jsonb,
         'Kelas 7 Matematika: bentuk aljabar dan persamaan linear, Capaian Pembelajaran Fase D.'
       ),
       (
@@ -146,7 +146,7 @@ begin
           {"key":"nalar","title":"Uji apakah bukti sepadan","content":"Sumber yang dapat ditelusuri belum otomatis membuktikan semua klaim. Pastikan lokasi dan periode pada data cocok, lalu periksa apakah metode penghitungan memungkinkan perbandingan yang adil."},
           {"key":"terapkan","title":"Pilih langkah verifikasi","content":"Tentukan tindakan pertama yang paling membantu menguji klaim. Tahan keputusan untuk membagikan sampai sumber dan bukti yang relevan bisa diperiksa.","activity":{"type":"choice","question":"Apa langkah paling kuat sebelum membagikan klaim perubahan jumlah pohon di suatu kota?","options":[{"id":"a","text":"Mencari sumber data asal, waktu, cakupan wilayah, dan metode penghitungannya"},{"id":"b","text":"Menganggap klaim benar karena banyak akun telah membagikannya"},{"id":"c","text":"Memeriksa warna dan desain gambar unggahan"}],"correct_option_id":"a","hint":"Pikirkan bukti yang dapat diperiksa ulang dan apakah cakupannya cocok dengan klaim.","explanation":"Sumber data asal, waktu, cakupan, dan metode membantu memeriksa apakah perbandingan benar-benar mendukung klaim. Popularitas dan desain unggahan bukan bukti perubahan jumlah pohon."}},
           {"key":"refleksikan","title":"Tentukan alasanmu","content":"Sebutkan dua hal yang masih perlu diketahui sebelum klaim contoh dapat dinilai. Jelaskan mengapa sumber yang bisa dilacak tetap perlu dibandingkan dengan isi klaimnya."}
-        ]::jsonb,
+        ]$$::jsonb,
         'Kelas 9 Bahasa Indonesia: literasi digital, pemeriksaan sumber dan batas klaim; contoh klaim pada materi ini fiktif.'
       )
     ) as data(post_id, grade_level, subject_id, objective_code, title, summary, duration_minutes, source_reference, stages)
