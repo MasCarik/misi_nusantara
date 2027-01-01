@@ -3,6 +3,7 @@
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { LearningLabView } from "@/lib/learning-path/types";
 import { AreaGridLab, ElectricCircuitLab, PythagorasLab, QuadraticGraphLab } from "@/components/learning/InteractiveSubjectLabs";
+import { FractionModelLab } from "@/components/learning/FractionModelLab";
 
 const placeNames = ["Ribuan", "Ratusan", "Puluhan", "Satuan"];
 const placeValues = [1000, 100, 10, 1];
@@ -305,6 +306,7 @@ function SourceCheckLab({ lab }: { lab: Extract<LearningLabView, { type: "source
 
 export function ExplorationLab({ lab }: { lab: LearningLabView }) {
   switch (lab.type) {
+    case "fraction_model": return <FractionModelLab lab={lab} />;
     case "place_value": return <PlaceValueLab lab={lab} />;
     case "water_cycle": return <WaterCycleLab lab={lab} />;
     case "balance_equation": return <BalanceEquationLab lab={lab} />;

@@ -6,6 +6,17 @@ export interface LearningStudyCard {
 }
 
 export type LearningLabView =
+  | {
+      type: "fraction_model";
+      title: string;
+      focus: "parts" | "equivalence" | "comparison" | "operations" | "conversion" | "signed_operations";
+      numerator_a: number;
+      denominator_a: number;
+      numerator_b: number;
+      denominator_b: number;
+      sign_a: -1 | 1;
+      sign_b: -1 | 1;
+    }
   | { type: "place_value"; title: string; initial: number }
   | { type: "water_cycle"; title: string }
   | { type: "balance_equation"; title: string; coefficient: number; constant: number; result: number }

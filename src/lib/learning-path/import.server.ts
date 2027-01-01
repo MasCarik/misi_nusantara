@@ -10,6 +10,17 @@ export interface LearningStage {
 }
 
 export type LearningLabConfig =
+  | {
+      type: "fraction_model";
+      title: string;
+      focus: "parts" | "equivalence" | "comparison" | "operations" | "conversion" | "signed_operations";
+      numerator_a: number;
+      denominator_a: number;
+      numerator_b: number;
+      denominator_b: number;
+      sign_a: -1 | 1;
+      sign_b: -1 | 1;
+    }
   | { type: "place_value"; title: string; initial: number }
   | { type: "water_cycle"; title: string }
   | { type: "balance_equation"; title: string; coefficient: number; constant: number; result: number }
@@ -152,7 +163,18 @@ function validateStages(value: unknown): value is LearningStage[] {
       if (!record.lab || typeof record.lab !== "object") return false;
       const lab = record.lab as Record<string, unknown>;
       if (typeof lab.title !== "string" || lab.title.trim().length < 3 || lab.title.length > 100) return false;
-      if (lab.type === "place_value") {
+      if (lab.type === "fraction_model") {
+        const fractions = [
+          [lab.numerator_a, lab.denominator_a],
+          [lab.numerator_b, lab.denominator_b],
+        ];
+        if (!hasOnlyKeys(lab, ["type", "title", "focus", "numerator_a", "denominator_a", "numerator_b", "denominator_b", "sign_a", "sign_b"])
+          || !["parts", "equivalence", "comparison", "operations", "conversion", "signed_operations"].includes(String(lab.focus))
+          || fractions.some(([numerator, denominator]) => typeof numerator !== "number" || !Number.isInteger(numerator)
+            || typeof denominator !== "number" || !Number.isInteger(denominator) || denominator < 2 || denominator > 100
+            || numerator < 0 || numerator > denominator)
+          || (lab.sign_a !== -1 && lab.sign_a !== 1) || (lab.sign_b !== -1 && lab.sign_b !== 1)) return false;
+      } else if (lab.type === "place_value") {
         if (!hasOnlyKeys(lab, ["type", "title", "initial"]) || typeof lab.initial !== "number" || !Number.isInteger(lab.initial) || lab.initial < 0 || lab.initial > 9999) return false;
       } else if (lab.type === "water_cycle") {
         if (!hasOnlyKeys(lab, ["type", "title"])) return false;
