@@ -53,3 +53,22 @@ Peta dapat menampilkan semua pilihan kelas dan mapel yang sah. Jalur yang belum 
 ## Laboratorium interaktif lintas materi
 
 Migration `20270101160000_lms_interactive_subject_labs.sql` adds validated configurations and curriculum-linked lessons for grade 4 area/perimeter, grade 8 Pythagorean theorem, grade 9 quadratic functions, and grade 9 ideal series circuits. Each model exposes a small set of controls and updates its diagram and calculation together. The circuit is explicitly labeled as a conceptual ideal model, not an instruction for building a real circuit. These labs support exploration; the lesson explanation and application check remain the learning sequence.
+
+## Pengisian jalur untuk seluruh tujuan aktif
+
+Migration `20270101170000_lms_curriculum_objective_lessons.sql` mengisi seluruh 105 tujuan belajar non-ekspedisi yang aktif pada katalog LMS, tersebar pada 51 kombinasi kelas dan mata pelajaran. Sebanyak 103 pos menggunakan soal bank yang cocok dengan tujuan. Dua pos Matematika yang belum memiliki soal aktif—faktorisasi prima kelas 7 dan transformasi geometri kelas 9—ditulis langsung dengan contoh hitung serta latihan pilihan ganda yang lengkap. Tujuan ekspedisi tetap berada di jalur ekspedisi, bukan digandakan sebagai pos LMS. Dengan demikian, “lengkap” di sini berarti seluruh katalog tujuan LMS non-ekspedisi yang aktif pada proyek telah memiliki materi, bukan klaim bahwa satu susunan ini mencakup semua ATP lokal sekolah.
+
+Generator `scripts/generate-lms-curriculum-completion-migration.ts` membuat setiap pos dari tujuan yang sama: dua contoh berurutan memakai prompt serta pembahasan masing-masing, dan cek penerapan memakai soal, pilihan, kunci, petunjuk, serta pembahasan yang dipasangkan dari satu entri bank. Contoh dipilih tanpa pengulangan ID; bahasa daerah memakai satu keluarga ragam bahasa per pos. Migration memvalidasi tujuan, kelas, mapel, dan tahapan sebelum menerbitkan materi, melewati tujuan yang sudah memiliki pos terbit, dan aman dijalankan ulang.
+
+| Kelas | Kombinasi kelas–mapel aktif | Pos tujuan yang tercakup |
+| --- | ---: | ---: |
+| 4 | 8 | 21 |
+| 5 | 8 | 14 |
+| 6 | 8 | 16 |
+| 7 | 9 | 19 |
+| 8 | 9 | 17 |
+| 9 | 9 | 18 |
+
+Jumlah mapel aktif berbeda per fase: IPAS untuk kelas 4–6 dan IPA/IPS untuk kelas 7–9. Enam tujuan ekspedisi tidak dihitung sebagai pos LMS karena sudah memiliki jalur belajar tersendiri.
+
+Migration ini sudah dijalankan terhadap skema LMS baru di PostgreSQL tertanam lokal. Pemeriksaan memastikan 105 tujuan terbit pada 51 jalur, semua tahap lolos fungsi validasi database, urutan pos rapat per jalur, dan eksekusi ulang tidak menggandakan pos. Ini memeriksa migration pada fixture lokal; penerapan ke Supabase tetap dilakukan lewat migration proyek.
