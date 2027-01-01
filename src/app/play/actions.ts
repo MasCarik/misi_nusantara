@@ -28,6 +28,7 @@ import {
   fetchPlayerSummary,
   abandonSession,
   fetchSessionAttempts,
+  fetchSessionQuestionFeedback,
   fetchQuestionsForGrade,
   gradeAnswer,
   recordAttempts,
@@ -633,6 +634,13 @@ export async function submitSessionAction(
     // angka yang dikirim klien.
   }
 
+  const persistedFeedback = user && sessionId
+    ? await fetchSessionQuestionFeedback(sessionId)
+    : [];
+  const persistedFeedbackByQuestion = new Map(
+    persistedFeedback.map((item) => [item.questionId, item])
+  );
+
   return {
     totalPoints,
     maxPoints: result.maxPoints,
@@ -648,8 +656,13 @@ export async function submitSessionAction(
       isCorrect: a.isCorrect,
       awardedPoints: a.awardedPoints,
       feedback: a.feedback,
-      explanation: findBuiltInExplanation(a.questionId)?.explanation ?? null,
-      correctAnswer: findCorrectAnswerText(a.questionId),
+      explanation:
+        persistedFeedbackByQuestion.get(a.questionId)?.explanation ??
+        findBuiltInExplanation(a.questionId)?.explanation ??
+        null,
+      correctAnswer:
+        persistedFeedbackByQuestion.get(a.questionId)?.correctAnswer ??
+        findCorrectAnswerText(a.questionId),
       comboCount: a.comboCount,
       multiplier: a.multiplier,
     })),

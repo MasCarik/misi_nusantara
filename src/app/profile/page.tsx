@@ -23,6 +23,7 @@ export default async function ProfilePage() {
     .select("display_name, avatar_url, birth_year")
     .eq("id", user.id)
     .maybeSingle();
+  const { data: bankRole } = await supabase.rpc("get_question_bank_role");
 
   const metadataName =
     typeof user.user_metadata?.display_name === "string"
@@ -95,6 +96,25 @@ export default async function ProfilePage() {
             birthYear={profile?.birth_year ?? null}
           />
         </div>
+
+        {bankRole ? (
+          <Link
+            href="/admin/bank-soal"
+            className="surface-card mt-6 flex flex-col gap-2 rounded-2xl border border-emerald-950/10 p-5 transition hover:border-emerald-700/30 hover:shadow-md dark:border-white/10 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <span>
+              <span className="block text-xs font-black uppercase tracking-widest text-emerald-700 dark:text-accent-200">
+                RUANG KERJA EDITORIAL · {bankRole}
+              </span>
+              <span className="mt-1 block font-display text-lg font-extrabold text-brand-950 dark:text-white">
+                Kelola bank soal dan impor berkas
+              </span>
+            </span>
+            <span className="text-sm font-extrabold text-emerald-800 dark:text-emerald-200">
+              Buka pusat bank soal →
+            </span>
+          </Link>
+        ) : null}
 
         <div className="mt-6">
           <PrivacyPanel

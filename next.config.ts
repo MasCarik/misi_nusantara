@@ -54,6 +54,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   experimental: {
+    serverActions: {
+      bodySizeLimit: "10mb",
+    },
     // Turbopack runs webpack loaders (below: @tailwindcss/turbopack) in a child
     // process pool that connects over a loopback TCP socket. On Windows those
     // sockets can be refused with `EACCES`, which fails `next build` at

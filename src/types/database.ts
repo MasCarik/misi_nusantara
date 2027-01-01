@@ -397,6 +397,83 @@ export interface Database {
           },
         ];
       };
+      question_feedback: {
+        Row: {
+          question_id: string;
+          explanation: string;
+          hint: string;
+          source_reference: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          question_id: string;
+          explanation: string;
+          hint: string;
+          source_reference?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          explanation?: string;
+          hint?: string;
+          source_reference?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "question_feedback_question_id_fkey";
+            columns: ["question_id"];
+            isOneToOne: true;
+            referencedRelation: "questions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      question_bank_staff: {
+        Row: {
+          user_id: string;
+          role: "admin" | "operator";
+          is_active: boolean;
+          created_by: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          user_id: string;
+          role: "admin" | "operator";
+          is_active?: boolean;
+          created_by: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          role?: "admin" | "operator";
+          is_active?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      question_bank_import_batches: {
+        Row: {
+          request_id: string;
+          imported_by: string;
+          file_name: string;
+          payload_hash: string;
+          question_count: number;
+          question_ids: string[];
+          created_at: string;
+        };
+        Insert: {
+          request_id: string;
+          imported_by: string;
+          file_name: string;
+          payload_hash: string;
+          question_count: number;
+          question_ids: string[];
+          created_at?: string;
+        };
+        Update: never;
+        Relationships: [];
+      };
       game_sessions: {
         Row: {
           id: string;
@@ -740,6 +817,101 @@ export interface Database {
       is_package_billing_admin: {
         Args: Record<string, never>;
         Returns: boolean;
+      };
+      is_question_bank_superadmin: {
+        Args: Record<string, never>;
+        Returns: boolean;
+      };
+      get_question_bank_role: {
+        Args: Record<string, never>;
+        Returns: string | null;
+      };
+      has_question_bank_role: {
+        Args: { accepted_roles: string[] };
+        Returns: boolean;
+      };
+      get_question_bank_import_reference: {
+        Args: Record<string, never>;
+        Returns: {
+          objective_id: string;
+          objective_code: string;
+          objective_description: string;
+          subject_id: string;
+          subject_name: string;
+          grade_level: number;
+        }[];
+      };
+      get_question_bank_questions: {
+        Args: {
+          p_page_size?: number;
+          p_page_offset?: number;
+        };
+        Returns: {
+          id: string;
+          objective_code: string;
+          subject_id: string;
+          subject_name: string;
+          grade_level: number;
+          difficulty: number;
+          question_type: string;
+          prompt: string;
+          options: unknown;
+          correct_answer: string | null;
+          is_published: boolean;
+          explanation: string | null;
+          hint: string | null;
+          source_reference: string | null;
+          created_at: string;
+        }[];
+      };
+      get_question_bank_stats: {
+        Args: Record<string, never>;
+        Returns: {
+          total_count: number;
+          published_count: number;
+          draft_count: number;
+          imported_count: number;
+        }[];
+      };
+      get_question_bank_staff: {
+        Args: Record<string, never>;
+        Returns: {
+          user_id: string;
+          email: string;
+          display_name: string | null;
+          role: string;
+          is_active: boolean;
+          created_at: string;
+        }[];
+      };
+      set_question_bank_staff: {
+        Args: {
+          p_target_email: string;
+          p_target_role: string;
+          p_should_be_active: boolean;
+        };
+        Returns: boolean;
+      };
+      import_question_batch: {
+        Args: {
+          p_request_id: string;
+          p_file_name: string;
+          p_rows: unknown;
+        };
+        Returns: number;
+      };
+      set_question_publication: {
+        Args: { p_target_question_id: string; p_should_publish: boolean };
+        Returns: boolean;
+      };
+      get_session_question_feedback: {
+        Args: { p_target_session: string };
+        Returns: {
+          question_id: string;
+          explanation: string;
+          hint: string;
+          correct_answer: string | null;
+        }[];
       };
       create_package_order: {
         Args: {

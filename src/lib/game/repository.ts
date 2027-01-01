@@ -27,6 +27,13 @@ export interface PlayerSummary {
   readonly streakDays: number;
 }
 
+export interface SessionQuestionFeedback {
+  readonly questionId: string;
+  readonly explanation: string | null;
+  readonly hint: string | null;
+  readonly correctAnswer: string | null;
+}
+
 /**
  * Mengambil soal yang boleh dilihat pengguna saat ini.
  *
@@ -137,6 +144,26 @@ export async function fetchSessionAttempts(
     response: row.response,
     isCorrect: row.is_correct,
     awardedPoints: row.awarded_points,
+  }));
+}
+
+/**
+ * Memuat kunci dan pembahasan DB hanya setelah sesi ditutup. RPC mengikat
+ * hasil ke pemilik sesi dan hanya mengembalikan soal yang sudah dijawab.
+ */
+export async function fetchSessionQuestionFeedback(
+  sessionId: string
+): Promise<SessionQuestionFeedback[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("get_session_question_feedback", {
+    p_target_session: sessionId,
+  });
+  if (error || !data) return [];
+  return data.map((row) => ({
+    questionId: row.question_id,
+    explanation: row.explanation,
+    hint: row.hint,
+    correctAnswer: row.correct_answer,
   }));
 }
 
