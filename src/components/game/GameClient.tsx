@@ -9,6 +9,7 @@ import {
   useTransition,
 } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   startSessionAction,
   submitSessionAction,
@@ -169,6 +170,7 @@ export function GameClient({
   initialSubjectId?: string;
   expeditionStop?: ExpeditionStop;
 }) {
+  const router = useRouter();
   const [phase, setPhase] = useState<Phase>("choose");
   const [grade, setGrade] = useState(initialGrade);
   const [gradeSelected, setGradeSelected] = useState(initialGradeSelected);
@@ -288,6 +290,11 @@ export function GameClient({
     setGradeSelected(true);
     setSubjectId(undefined);
     window.dispatchEvent(new CustomEvent("mission-grade-change", { detail: nextGrade }));
+    const url = new URL(window.location.href);
+    url.searchParams.set("kelas", String(nextGrade));
+    url.searchParams.delete("mapel");
+    url.searchParams.delete("tujuan");
+    router.replace(`${url.pathname}${url.search}${url.hash}`, { scroll: false });
     try {
       const result = await setActiveGradeAction(nextGrade);
       if (!result.ok) {
@@ -296,7 +303,7 @@ export function GameClient({
     } catch {
       document.cookie = `misi-nusantara-grade=${nextGrade}; Path=/; Max-Age=31536000; SameSite=Lax`;
     }
-  }, []);
+  }, [router]);
 
   // Pindahkan fokus ke judul soal saat soal berganti — penting untuk pengguna
   // pembaca layar agar tahu soal baru sudah tampil.
@@ -542,40 +549,28 @@ export function GameClient({
           </section>
         ) : null}
 
-        {/* Kelas tetap terbuka untuk seluruh jenjang yang didukung. */}
-        <div className="mt-7">
-          <p className="text-2xs font-extrabold uppercase tracking-wider text-sand-600">
-            Pilih kelasmu
-          </p>
-          <div
-            role="radiogroup"
-            aria-label="Pilih jenjang kelas"
-            className="mt-3 flex flex-wrap gap-2"
-          >
-            {Array.from(
-              { length: JENJANG_MAKSIMUM - JENJANG_MINIMUM + 1 },
-              (_, i) => JENJANG_MINIMUM + i
-            ).map((option) => {
-              const dipilih = gradeSelected && option === grade;
-              return (
-                <button
-                  key={option}
-                  type="button"
-                  role="radio"
-                  aria-checked={dipilih}
-                  disabled={isPending}
-                  onClick={() => void chooseGrade(option)}
-                    className={`choice-capsule inline-flex min-h-[3.6rem] items-center rounded-full border px-4 py-2.5 text-left transition disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 ${
-                    dipilih
-                        ? "border-brand-900 bg-brand-900 text-white shadow-[0_3px_10px_rgb(12_38_33/0.16)]"
-                        : "border-brand-900/12 bg-white/80 text-brand-900 hover:border-brand-600/40 hover:bg-white dark:border-emerald-100/15 dark:bg-[#102f25] dark:text-[#f4f0e2] dark:hover:border-accent-300/40 dark:hover:bg-[#184332]"
-                  }`}
-                >
-                  Kelas {option}
-                </button>
-              );
-            })}
-          </div>
+        <div className="mt-7 flex flex-wrap items-center gap-3">
+          <label className="text-2xs font-extrabold uppercase tracking-wider text-sand-600">
+            Jenjang aktif
+            <select
+              aria-label="Jenjang aktif"
+              value={gradeSelected ? String(grade) : ""}
+              disabled={isPending}
+              onChange={(event) => {
+                const nextGrade = Number(event.target.value);
+                if (Number.isInteger(nextGrade)) void chooseGrade(nextGrade);
+              }}
+              className="ml-3 min-h-11 cursor-pointer rounded-full border border-brand-900/15 bg-white/85 px-4 text-sm font-extrabold normal-case tracking-normal text-brand-950 shadow-sm outline-none transition hover:border-brand-600/40 focus-visible:ring-2 focus-visible:ring-brand-600 disabled:cursor-wait disabled:opacity-60 dark:border-emerald-100/15 dark:bg-[#102f25] dark:text-[#f4f0e2]"
+            >
+              <option value="" disabled>Pilih kelas</option>
+              {Array.from(
+                { length: JENJANG_MAKSIMUM - JENJANG_MINIMUM + 1 },
+                (_, i) => JENJANG_MINIMUM + i
+              ).map((option) => (
+                <option key={option} value={option}>Kelas {option}</option>
+              ))}
+            </select>
+          </label>
           {!gradeSelected ? <p className="mt-3 rounded-xl border border-accent-300/25 bg-accent-300/[0.08] px-4 py-3 text-sm font-semibold leading-6 text-brand-800 dark:text-emerald-50">Pilih kelasmu dulu. Setelah itu, pilihan mapel dan soal akan mengikuti jenjang tersebut.</p> : null}
         </div>
 
