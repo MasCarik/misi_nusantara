@@ -5,6 +5,7 @@ import { useState } from "react";
 import { saveLearningPostProgressAction } from "@/app/belajar/actions";
 import { ExplorationLab } from "@/components/learning/ExplorationLab";
 import { LearningActivityWidget } from "@/components/learning/LearningActivityWidget";
+import { ReflectionJournal } from "@/components/learning/ReflectionJournal";
 import { StudyCards } from "@/components/learning/StudyCards";
 import type { LearningStageView } from "@/lib/learning-path/types";
 
@@ -100,6 +101,15 @@ export function LearningPostReader({
           {stage.lab ? <ExplorationLab key={`${postId}-${stage.key}-lab`} lab={stage.lab} /> : null}
           {stage.cards?.length ? <StudyCards key={`${postId}-${stage.key}-cards`} cards={stage.cards} /> : null}
           {stage.activity ? <LearningActivityWidget key={`${postId}-${stage.key}-activity`} postId={postId} activity={stage.activity} onCorrectChange={setActivityPassed} /> : null}
+          {/*
+            Tempat menulis refleksi hanya muncul pada tahap `refleksikan`.
+            Sebelumnya tahap ini hanya berisi teks bacaan, sehingga visi
+            "siswa menyebut hal yang dipahami dan strategi berpikirnya" tidak
+            punya tempat untuk terjadi.
+          */}
+          {stage.key === "refleksikan" ? (
+            <ReflectionJournal key={`${postId}-${stage.key}-reflection`} postId={postId} />
+          ) : null}
         </section>
 
         {sourceReference ? (
