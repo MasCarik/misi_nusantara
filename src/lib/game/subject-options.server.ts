@@ -5,7 +5,7 @@
  * MENGAPA HANYA MEMUAT YANG PUNYA SOAL
  * ============================================================
  *
- * Kurikulum mendukung sepuluh mata pelajaran, tetapi tidak semuanya sudah
+ * Kurikulum memuat beberapa mata pelajaran, tetapi tidak semuanya sudah
  * punya soal di setiap jenjang. Menampilkan mata pelajaran yang belum berisi
  * soal membuat pemain memilihnya, lalu masuk ke permainan yang soalnya berasal
  * dari mata pelajaran lain — dan itu tampak seperti aplikasi rusak, padahal

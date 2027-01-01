@@ -87,6 +87,15 @@ describe("aturan IPAS: mata pelajaran gabungan khusus SD", () => {
     }
   });
 
+  it("Informatika sebagai mapel tersendiri tersedia mulai Fase D", () => {
+    for (const grade of [4, 5, 6]) {
+      expect(isSubjectValidForGrade("informatika", grade)).toBe(false);
+    }
+    for (const grade of [7, 8, 9]) {
+      expect(isSubjectValidForGrade("informatika", grade)).toBe(true);
+    }
+  });
+
   it("IPAS ditandai sebagai mata pelajaran gabungan SD", () => {
     expect(getSubjectById("ipas")?.isIntegratedSdSubject).toBe(true);
     expect(getSubjectById("ipa")?.isIntegratedSdSubject).toBeUndefined();

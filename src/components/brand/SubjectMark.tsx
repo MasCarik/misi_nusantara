@@ -6,7 +6,7 @@ type SubjectArtwork = {
   position: string;
 };
 
-const SUBJECT_ARTWORK: Record<SubjectId, SubjectArtwork> = {
+const SUBJECT_ARTWORK: Partial<Record<SubjectId, SubjectArtwork>> = {
   matematika: { src: "/subject-icons/subjects-core-sprite.webp", position: "0% 0%" },
   "bahasa-indonesia": { src: "/subject-icons/subjects-core-sprite.webp", position: "100% 0%" },
   "bahasa-inggris": { src: "/subject-icons/subjects-core-sprite.webp", position: "0% 100%" },
@@ -36,6 +36,7 @@ const SUBJECT_TONES: Record<SubjectId, string> = {
   "seni-budaya":
     "border-fuchsia-200 bg-fuchsia-50 dark:border-fuchsia-300/20 dark:bg-fuchsia-300/10",
   pjok: "border-red-200 bg-red-50 dark:border-red-300/20 dark:bg-red-300/10",
+  informatika: "border-cyan-200 bg-cyan-50 dark:border-cyan-300/20 dark:bg-cyan-300/10",
 };
 
 export function SubjectMark({
@@ -46,14 +47,14 @@ export function SubjectMark({
   compact?: boolean;
 }) {
   const knownSubjectId = subjectId as SubjectId;
-  const artwork = SUBJECT_ARTWORK[knownSubjectId] ?? SUBJECT_ARTWORK["bahasa-indonesia"];
+  const artwork = SUBJECT_ARTWORK[knownSubjectId];
   const tone = SUBJECT_TONES[knownSubjectId] ?? SUBJECT_TONES["bahasa-indonesia"];
-  const artworkStyle: CSSProperties = {
+  const artworkStyle: CSSProperties | undefined = artwork ? {
     backgroundImage: `url('${artwork.src}')`,
     backgroundPosition: artwork.position,
     backgroundRepeat: "no-repeat",
     backgroundSize: "200% 200%",
-  };
+  } : undefined;
 
   return (
     <span
@@ -62,10 +63,16 @@ export function SubjectMark({
         compact ? "h-7 w-7 rounded-lg" : "h-11 w-11"
       }`}
     >
-      <span
-        className={compact ? "h-[26px] w-[26px]" : "h-10 w-10"}
-        style={artworkStyle}
-      />
+      {artwork ? (
+        <span
+          className={compact ? "h-[26px] w-[26px]" : "h-10 w-10"}
+          style={artworkStyle}
+        />
+      ) : (
+        <span className={`font-mono font-black text-cyan-800 dark:text-cyan-200 ${compact ? "text-lg" : "text-2xl"}`}>
+          ⌘
+        </span>
+      )}
     </span>
   );
 }

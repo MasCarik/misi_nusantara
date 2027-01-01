@@ -1,8 +1,8 @@
-# Jalur Belajar Misi Nusantara
+﻿# Jalur Belajar Misi Nusantara
 
 ## Pengalaman siswa
 
-Setiap pasangan **kelas × mata pelajaran** adalah jalur tersendiri. Materi diterbitkan sebagai Pos 1, Pos 2, dan seterusnya. Siswa dapat mengulang pos yang sudah selesai; pos berikutnya baru terbuka setelah pos sebelumnya dituntaskan. Pos terkunci tetap terlihat di peta jalur agar siswa tahu rute belajarnya.
+Setiap pasangan **kelas Ã— mata pelajaran** adalah jalur tersendiri. Materi diterbitkan sebagai Pos 1, Pos 2, dan seterusnya. Siswa dapat mengulang pos yang sudah selesai; pos berikutnya baru terbuka setelah pos sebelumnya dituntaskan. Pos terkunci tetap terlihat di peta jalur agar siswa tahu rute belajarnya.
 
 Setiap pos memakai alur yang dekat dengan arah pendidikan Misi Nusantara:
 
@@ -13,9 +13,9 @@ Setiap pos memakai alur yang dekat dengan arah pendidikan Misi Nusantara:
 5. **Terapkan** gagasan pada situasi baru.
 6. **Refleksikan** strategi dan pemahaman.
 
-Materi boleh memakai 4–6 tahap, tetap berurutan, dan wajib memiliki tahap Pahami dan Terapkan. Tahap dapat memuat kartu belajar berpasangan: siswa mencoba menjawab pertanyaan pemantik sebelum membuka inti gagasan. Laboratorium mini memberi kendali langsung pada model numerasi, sains, aljabar, pemeriksaan sumber, atau geometri 3D. Simulator volume menunjukkan hubungan ukuran alas, lapisan kubus satuan, dan isi bangun. Lab bersifat eksplorasi dan tidak menyamar sebagai pengukuran dunia nyata. Tahap Terapkan mendukung pilihan jawaban, menyusun urutan, dan mengelompokkan contoh. Jenis tugas dipilih sesuai tujuan; tidak semua materi perlu memakai permainan yang sama. Jawaban dan pembahasan disimpan di server; siswa mendapat petunjuk saat keliru dan penjelasan setelah benar. Pos baru dapat dituntaskan setelah cek penerapan dijawab benar. Aktivitas ini tidak memberi XP, koin, nilai mastery, atau bukti kompetensi.
+Materi boleh memakai 4â€“6 tahap, tetap berurutan, dan wajib memiliki tahap Pahami dan Terapkan. Tahap dapat memuat kartu belajar berpasangan: siswa mencoba menjawab pertanyaan pemantik sebelum membuka inti gagasan. Laboratorium mini memberi kendali langsung pada model numerasi, sains, aljabar, pemeriksaan sumber, atau geometri 3D. Simulator volume menunjukkan hubungan ukuran alas, lapisan kubus satuan, dan isi bangun. Lab bersifat eksplorasi dan tidak menyamar sebagai pengukuran dunia nyata. Tahap Terapkan mendukung pilihan jawaban, menyusun urutan, dan mengelompokkan contoh. Jenis tugas dipilih sesuai tujuan; tidak semua materi perlu memakai permainan yang sama. Jawaban dan pembahasan disimpan di server; siswa mendapat petunjuk saat keliru dan penjelasan setelah benar. Pos baru dapat dituntaskan setelah cek penerapan dijawab benar. Aktivitas ini tidak memberi XP, koin, nilai mastery, atau bukti kompetensi.
 
-Interaksi disesuaikan dengan jenjang. Untuk kelas 4–6, gunakan konteks konkret, instruksi singkat, dua sampai empat langkah, petunjuk kecil, dan satu keputusan pada satu waktu. Untuk kelas 7–9, gunakan hubungan antarkonsep, bukti, perbandingan alasan, atau pemeriksaan klaim; kurangi petunjuk dan minta siswa menjelaskan strategi. Jawaban terbuka dan proyek belum otomatis dinilai.
+Interaksi disesuaikan dengan jenjang. Untuk kelas 4â€“6, gunakan konteks konkret, instruksi singkat, dua sampai empat langkah, petunjuk kecil, dan satu keputusan pada satu waktu. Untuk kelas 7â€“9, gunakan hubungan antarkonsep, bukti, perbandingan alasan, atau pemeriksaan klaim; kurangi petunjuk dan minta siswa menjelaskan strategi. Jawaban terbuka dan proyek belum otomatis dinilai.
 
 ## Kurasi kurikulum
 
@@ -24,7 +24,7 @@ Setiap pos terikat ke kode tujuan belajar yang sudah ada di `learning_objectives
 ## Alur kelola materi
 
 - `/admin/materi` hanya dapat dibuka oleh Superadmin, Admin, atau Operator bank soal.
-- Operator dapat mengimpor XLSX, CSV, atau TSV hingga 100 pos per batch. Impor divalidasi di server lalu disimpan sebagai draf. `activity` mendukung `choice` (opsi dan `correct_option_id`), `sequence` (item dan `correct_order`), atau `categorize` (item, kategori, dan `correct_assignments`). Setiap aktivitas memerlukan pertanyaan, penjelasan, dan petunjuk. `cards` berisi 1–4 pasangan `prompt`/`reveal` per tahap dan bukan asesmen. `lab` mendukung model nilai tempat, siklus air, neraca persamaan, pemeriksaan sumber digital, dan simulator volume kubus/balok 3D.
+- Operator dapat mengimpor XLSX, CSV, atau TSV hingga 100 pos per batch. Impor divalidasi di server lalu disimpan sebagai draf. `activity` mendukung `choice` (opsi dan `correct_option_id`), `sequence` (item dan `correct_order`), atau `categorize` (item, kategori, dan `correct_assignments`). Setiap aktivitas memerlukan pertanyaan, penjelasan, dan petunjuk. `cards` berisi 1â€“4 pasangan `prompt`/`reveal` per tahap dan bukan asesmen. `lab` mendukung model nilai tempat, siklus air, neraca persamaan, pemeriksaan sumber digital, dan simulator volume kubus/balok 3D.
 - Pada aktivitas `sequence`, susunan awal `items` harus berbeda dari `correct_order`; server menolak materi yang langsung menampilkan urutan benar. Siswa dapat menyusun ulang dengan tombol aksesibel. Aktivitas `categorize` meminta kelompok untuk setiap contoh. Contoh payload lengkap ada di `docs/lms-interactive-activity-examples.md`.
 - Impor memakai `request_id` idempoten. Retry dengan ID dan isi identik mengembalikan hasil yang sama; ID dengan isi lain ditolak.
 - Hanya Admin dan Superadmin yang dapat menerbitkan atau menarik pos.
@@ -56,19 +56,26 @@ Migration `20270101160000_lms_interactive_subject_labs.sql` adds validated confi
 
 ## Pengisian jalur untuk seluruh tujuan aktif
 
-Migration `20270101170000_lms_curriculum_objective_lessons.sql` mengisi seluruh 105 tujuan belajar non-ekspedisi yang aktif pada katalog LMS, tersebar pada 51 kombinasi kelas dan mata pelajaran. Sebanyak 103 pos menggunakan soal bank yang cocok dengan tujuan. Dua pos Matematika yang belum memiliki tujuan di database—faktorisasi prima kelas 7 dan transformasi geometri kelas 9—mendaftarkan tujuannya ke topik kelas yang sudah ada, lalu menyajikan contoh hitung serta latihan pilihan ganda yang lengkap. Tujuan ekspedisi tetap berada di jalur ekspedisi, bukan digandakan sebagai pos LMS. Dengan demikian, “lengkap” di sini berarti seluruh katalog tujuan LMS non-ekspedisi yang aktif pada proyek telah memiliki materi, bukan klaim bahwa satu susunan ini mencakup semua ATP lokal sekolah.
+Migration `20270101170000_lms_curriculum_objective_lessons.sql` mengisi seluruh 105 tujuan belajar non-ekspedisi yang aktif pada katalog LMS, tersebar pada 51 kombinasi kelas dan mata pelajaran. Sebanyak 103 pos menggunakan soal bank yang cocok dengan tujuan. Dua pos Matematika yang belum memiliki tujuan di databaseâ€”faktorisasi prima kelas 7 dan transformasi geometri kelas 9â€”mendaftarkan tujuannya ke topik kelas yang sudah ada, lalu menyajikan contoh hitung serta latihan pilihan ganda yang lengkap. Tujuan ekspedisi tetap berada di jalur ekspedisi, bukan digandakan sebagai pos LMS. Dengan demikian, â€œlengkapâ€ di sini berarti seluruh katalog tujuan LMS non-ekspedisi yang aktif pada proyek telah memiliki materi, bukan klaim bahwa satu susunan ini mencakup semua ATP lokal sekolah.
 
 Generator `scripts/generate-lms-curriculum-completion-migration.ts` membuat setiap pos dari tujuan yang sama: dua contoh berurutan memakai prompt serta pembahasan masing-masing, dan cek penerapan memakai soal, pilihan, kunci, petunjuk, serta pembahasan yang dipasangkan dari satu entri bank. Contoh dipilih tanpa pengulangan ID; bahasa daerah memakai satu keluarga ragam bahasa per pos. Migration memvalidasi tujuan, kelas, mapel, dan tahapan sebelum menerbitkan materi, melewati tujuan yang sudah memiliki pos terbit, dan aman dijalankan ulang.
 
-| Kelas | Kombinasi kelas–mapel aktif | Pos tujuan yang tercakup |
+| Kelas | Kombinasi kelasâ€“mapel aktif | Pos tujuan yang tercakup |
 | --- | ---: | ---: |
 | 4 | 8 | 21 |
 | 5 | 8 | 14 |
 | 6 | 8 | 16 |
-| 7 | 9 | 19 |
-| 8 | 9 | 17 |
-| 9 | 9 | 18 |
+| 7 | 10 | 25 |
+| 8 | 10 | 23 |
+| 9 | 10 | 24 |
 
-Jumlah mapel aktif berbeda per fase: IPAS untuk kelas 4–6 dan IPA/IPS untuk kelas 7–9. Enam tujuan ekspedisi tidak dihitung sebagai pos LMS karena sudah memiliki jalur belajar tersendiri.
+Jumlah mapel aktif berbeda per fase: IPAS untuk kelas 4â€“6 dan IPA/IPS untuk kelas 7â€“9. Informatika ditambahkan sebagai jalur Fase D pada kelas 7â€“9. Enam tujuan ekspedisi tidak dihitung sebagai pos LMS karena sudah memiliki jalur belajar tersendiri.
 
-Migration ini sudah dijalankan terhadap skema LMS baru di PostgreSQL tertanam lokal. Pemeriksaan memastikan 105 tujuan terbit pada 51 jalur, semua tahap lolos fungsi validasi database, urutan pos rapat per jalur, dan eksekusi ulang tidak menggandakan pos. Ini memeriksa migration pada fixture lokal; penerapan ke Supabase tetap dilakukan lewat migration proyek.
+## Informatika Fase D
+
+Migration `20270101181000_lms_informatika_fase_d.sql` menambahkan 18 pos Informatika: enam pos pada masing-masing kelas 7, 8, dan 9. Urutannya bergerak dari dekomposisi, algoritma, dan data menuju pemrograman, pengujian, pemodelan, keamanan, etika, serta proyek digital. Tuntutan per kelas adalah rancangan Misi Nusantara yang diturunkan dari CP Fase D, bukan ATP nasional yang ditetapkan untuk satu kelas tertentu. CP menyatakan fondasi Informatika Fase Aâ€“C terintegrasi dengan mata pelajaran lain dan menetapkan CP Informatika tersendiri mulai Fase D.
+
+Perluasan ini menaikkan rancangan katalog working tree dari 105 menjadi 123 pos dan dari 51 menjadi 54 kombinasi kelasâ€“mapel. Ini belum berarti seluruh CP semua mapel atau seluruh pilihan ATP sekolah tercakup. Audit gap dan batas klaim ada di `docs/lms-curriculum-coverage-audit.md`.
+
+Migration `20270101170000_lms_curriculum_objective_lessons.sql` sudah dijalankan terhadap skema LMS baru di PostgreSQL tertanam lokal. Migration Informatika juga diuji pada fixture yang sama: 18 pos terbit, enam per kelas 7â€“9, urutan aktivitas valid, empat opsi per aktivitas, dan tiap kunci ada pada daftar opsi. Pengujian memakai PostgreSQL tertanam lokal; migration belum diterapkan ke Supabase.
+

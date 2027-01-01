@@ -145,6 +145,7 @@ export type SubjectId =
   | "matematika"
   | "bahasa-indonesia"
   | "bahasa-inggris"
+  | "informatika"
   | "ipas"
   | "ipa"
   | "ips"
@@ -184,6 +185,12 @@ export const SUBJECTS: readonly Subject[] = [
     id: "bahasa-inggris",
     name: "Bahasa Inggris",
     phases: ["A", "B", "C", "D", "E", "F"],
+    verified: true,
+  },
+  {
+    id: "informatika",
+    name: "Informatika",
+    phases: ["D", "E", "F"],
     verified: true,
   },
   {

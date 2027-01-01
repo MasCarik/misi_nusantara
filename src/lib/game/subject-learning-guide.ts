@@ -42,6 +42,17 @@ const SUBJECT_GUIDES: Readonly<Record<SubjectId, SubjectLearningGuide>> = {
       smp: ["Baca konteks", "Tafsirkan makna", "Pilih ungkapan"],
     },
   },
+  informatika: {
+    title: "Berpikir komputasional dan warga digital",
+    description: {
+      sd: "Belajar mengenali pola dan menggunakan teknologi dengan aman di sekitar kita.",
+      smp: "Uraikan masalah, rancang solusi yang dapat diuji, lalu pertimbangkan dampaknya bagi pengguna.",
+    },
+    steps: {
+      sd: ["Amati masalah", "Cari pola", "Uji langkah"],
+      smp: ["Uraikan masalah", "Rancang solusi", "Uji dan perbaiki"],
+    },
+  },
   ipas: {
     title: "Alam dan kehidupan manusia",
     description: {

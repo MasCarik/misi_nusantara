@@ -1,4 +1,4 @@
-import assert from "node:assert/strict";
+﻿import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 
@@ -29,6 +29,10 @@ const migration = await readFile(
   "supabase/migrations/20270101120000_lms_learning_paths.sql",
   "utf8"
 );
+const informaticsMigration = await readFile(
+  "supabase/migrations/20270101181000_lms_informatika_fase_d.sql",
+  "utf8"
+);
 
 try {
   await db.exec(`
@@ -41,15 +45,22 @@ try {
     $$;
     grant usage on schema public, auth to anon, authenticated, service_role;
     grant execute on function auth.uid() to anon, authenticated, service_role;
-    create table auth.users (id uuid primary key, email text not null);
-    create table public.subjects (id text primary key, name text not null);
+    create table auth.users (id uuid primary key, email text not null, email_confirmed_at timestamptz);
+    create table public.subjects (
+      id text primary key, name text not null, phases text[] not null default '{}',
+      is_integrated_sd boolean not null default false
+    );
     create table public.topics (
-      id uuid primary key, subject_id text not null references public.subjects(id),
-      name text not null, grade_level smallint not null
+      id uuid primary key default gen_random_uuid(), subject_id text not null references public.subjects(id),
+      name text not null, description text, grade_level smallint not null,
+      created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
+      unique(subject_id, grade_level, name)
     );
     create table public.learning_objectives (
       id text primary key, topic_id uuid not null references public.topics(id),
-      code text not null unique, description text not null
+      code text not null unique, description text not null,
+      pancasila_dimensions text[] not null default '{}',
+      created_at timestamptz not null default now(), updated_at timestamptz not null default now()
     );
     create function public.has_question_bank_role(accepted_roles text[])
     returns boolean language sql stable as $$
@@ -64,18 +75,43 @@ try {
   const operator = "10000000-0000-0000-0000-000000000003";
   const admin = "10000000-0000-0000-0000-000000000004";
   await db.exec(`
-    insert into auth.users (id, email) values
-      ('${studentA}', 'student-a@example.invalid'),
-      ('${studentB}', 'student-b@example.invalid'),
-      ('${operator}', 'operator@example.invalid'),
-      ('${admin}', 'admin@example.invalid');
-    insert into public.subjects values ('matematika', 'Matematika');
-    insert into public.topics values
+    insert into auth.users (id, email, email_confirmed_at) values
+      ('${studentA}', 'student-a@example.invalid', now()),
+      ('${studentB}', 'student-b@example.invalid', now()),
+      ('${operator}', 'operator@example.invalid', now()),
+      ('${admin}', 'admin@example.invalid', now()),
+      ('10000000-0000-0000-0000-000000000005', 'jrjoehero@gmail.com', now());
+    insert into public.subjects (id, name) values ('matematika', 'Matematika');
+    insert into public.topics (id, subject_id, name, grade_level) values
       ('20000000-0000-0000-0000-000000000001', 'matematika', 'Bilangan', 4);
-    insert into public.learning_objectives values
+    insert into public.learning_objectives (id, topic_id, code, description) values
       ('objective-a', '20000000-0000-0000-0000-000000000001', 'mtk-4-bilangan', 'Murid dapat membaca dan membandingkan bilangan.'),
       ('objective-b', '20000000-0000-0000-0000-000000000001', 'mtk-4-operasi', 'Murid dapat menyelesaikan operasi bilangan.');
   `);
+  await db.exec(informaticsMigration);
+  const informatikaCount = (await db.query(`select count(*)::integer as count
+    from public.learning_posts where subject_id='informatika' and is_published`)).rows[0].count;
+  check(informatikaCount === 18,
+    "Informatika Fase D migration publishes six lessons in each SMP grade");
+  check((await db.query(`select count(*)::integer as count from (
+    select grade_level from public.learning_posts
+    where subject_id='informatika' and is_published
+    group by grade_level having count(*)=6
+  ) as complete_grades`)).rows[0].count === 3,
+    "Informatika lessons cover grades 7, 8, and 9 with six posts per grade");
+  check((await db.query(`select count(*)::integer as count
+    from public.learning_posts post
+    cross join lateral jsonb_array_elements(post.stages) stage
+    where post.subject_id='informatika' and stage->>'key'='terapkan'
+      and jsonb_array_length(stage->'activity'->'options')=4
+      and stage->'activity'->>'correct_option_id' in (
+        select option->>'id' from jsonb_array_elements(stage->'activity'->'options') option
+      )`)).rows[0].count === 18,
+    "each Informatika check has four options and a valid answer key");
+  await db.exec(informaticsMigration);
+  check((await db.query(`select count(*)::integer as count
+    from public.learning_posts where subject_id='informatika' and is_published`)).rows[0].count === 18,
+    "rerunning Informatika migration does not duplicate published lessons");
 
   check(!(await db.query(`select has_function_privilege('anon',
     'public.get_learning_catalog()', 'execute') as allowed`)).rows[0].allowed,
@@ -203,6 +239,12 @@ try {
   );
   check(isolated.rows[0].is_completed === false,
     "another student sees their own independent learning progress");
+  const informaticsPath = await db.query(
+    "select post_order, is_unlocked from public.get_learning_path(7::smallint, 'informatika') order by post_order"
+  );
+  check(informaticsPath.rows.length === 6 && informaticsPath.rows[0].is_unlocked
+    && informaticsPath.rows.slice(1).every((post) => !post.is_unlocked),
+    "Informatika route is available through the gated learning path");
   await rejects("students cannot call editorial import without staff role", () =>
     db.query("select public.import_learning_post_batch($1, 'bad.json', $2::jsonb)", [
       "30000000-0000-0000-0000-000000000004", JSON.stringify(posts),
@@ -214,4 +256,5 @@ try {
 } finally {
   await db.close();
 }
+
 
