@@ -50,7 +50,6 @@ export function ActiveGradePicker({ initialGrade = null }: { initialGrade?: numb
         <option value="" disabled>Pilih kelas</option>
         {[4, 5, 6, 7, 8, 9].map((option) => <option key={option} value={option}>Kelas {option}</option>)}
       </select>
-      <span aria-hidden="true" className="ml-1 text-[9px] text-accent-700 dark:text-accent-200">▼</span>
     </label>
   );
 }
