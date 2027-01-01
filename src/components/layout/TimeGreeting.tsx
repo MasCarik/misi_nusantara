@@ -21,5 +21,12 @@ export function TimeGreeting({ name }: { name: string }) {
   }, []);
 
   const safeName = name.trim() || "Petualang";
-  return <span aria-live="polite">{greeting}, {safeName}!</span>;
+  return (
+    <span
+      aria-live="polite"
+      className="font-display block text-2xl font-black leading-tight tracking-tight text-[#edffad] drop-shadow-[0_2px_10px_rgba(216,250,114,.18)] sm:text-3xl"
+    >
+      {greeting}, {safeName}!
+    </span>
+  );
 }

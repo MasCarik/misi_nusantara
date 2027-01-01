@@ -14,6 +14,7 @@ import { getAuthUser } from "@/lib/auth/session";
 import { readProfilePreferences } from "@/lib/profile/preferences";
 import { createClient } from "@/lib/supabase/server";
 import { TimeGreeting } from "@/components/layout/TimeGreeting";
+import { AdventureGuide } from "@/components/layout/AdventureGuide";
 import {
   AdventureMapCanvas,
   HudBadgeIcon,
@@ -113,10 +114,10 @@ export default async function Home({
 
           <div className="relative z-10 grid gap-4 md:grid-cols-[minmax(0,1.3fr)_minmax(190px,0.7fr)] md:items-center md:gap-6">
             <div className="py-1 md:py-2">
-              <p className="mb-3 text-sm font-extrabold tracking-wide text-[#d8fa72]">
+              <div className="mb-4">
                 <TimeGreeting name={displayName} />
-                <span className="ml-2 font-medium text-white/75">Siap menjelajah hari ini?</span>
-              </p>
+                <p className="mt-1 text-xs font-semibold text-white/75 sm:text-sm">Petualangan baru menunggumu hari ini.</p>
+              </div>
               <div className="mb-4 flex flex-wrap items-center gap-2.5">
                 <span className="inline-flex items-center gap-2 rounded-full border border-slate-100/25 bg-gradient-to-r from-white/10 to-white/5 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.14em] text-slate-100 shadow-[inset_0_1px_0_rgb(255_255_255/0.13)]">
                   <span className="h-1.5 w-1.5 rounded-full bg-slate-200 shadow-[0_0_10px_rgb(226_232_240/0.85)]" />
@@ -143,16 +144,16 @@ export default async function Home({
                   href={selectedGrade ? `/play?kelas=${selectedGrade}` : "/play"}
                   className="btn-tactile-gold inline-flex items-center gap-2 rounded-xl bg-[#d8fa72] px-6 py-3.5 text-sm font-extrabold tracking-wide text-[#102b36] hover:bg-[#e9ff9c]"
                 >
-                  COBA GRATIS TANPA AKUN
+                  MULAI MISI KILAT
                   <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M5 12h14M13 5l7 7-7 7" />
                   </svg>
                 </Link>
                 <Link
-                  href="#jalur-ekspedisi"
+                  href="#cara-bertualang"
                   className="inline-flex items-center rounded-xl border border-white/20 bg-white/8 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-white/15"
                 >
-                  Lihat peta misi
+                  Lihat alur petualangan
                 </Link>
                 <Link
                   href="/paket"
@@ -171,6 +172,8 @@ export default async function Home({
             </div>
           </div>
         </section>
+
+        <AdventureGuide grade={selectedGrade} isAuthenticated={Boolean(user)} />
 
         <ExpeditionJourney grade={selectedGrade} />
 
