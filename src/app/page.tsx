@@ -23,11 +23,12 @@ const missions = [
     title: "Misi Kilat",
     badge: "Cepat & ringan",
     description: "Lima soal ringan tanpa timer. Pas buat mulai petualangan!",
-    surface: "bg-amber-50 border-amber-200/80 text-amber-700",
     accent: "text-amber-700",
     ring: "hover:border-amber-300",
     cta: "Mainkan 5 soal",
-    icon: <Home3DIcon name="flash" className="h-12 w-12" />,
+    icon: (
+      <Home3DIcon name="flash" className="h-16 w-16" depth="prominent" />
+    ),
   },
   {
     number: "02",
@@ -36,11 +37,12 @@ const missions = [
     title: "Latihan Acak",
     badge: "Adaptif",
     description: "Soalnya berubah-ubah, jadi tiap latihan terasa berbeda.",
-    surface: "bg-emerald-50 border-emerald-200/80 text-emerald-700",
     accent: "text-emerald-700",
     ring: "hover:border-emerald-300",
     cta: "Jelajahi",
-    icon: <Home3DIcon name="compass" className="h-12 w-12" />,
+    icon: (
+      <Home3DIcon name="compass" className="h-16 w-16" depth="prominent" />
+    ),
   },
   {
     number: "03",
@@ -49,11 +51,12 @@ const missions = [
     title: "Ujian Akademi",
     badge: "Terstruktur",
     description: "Tantang dirimu dengan 20 soal dan lihat hasil di akhir.",
-    surface: "bg-sky-50 border-sky-200/80 text-sky-700",
     accent: "text-sky-700",
     ring: "hover:border-sky-300",
     cta: "Ikuti Ujian",
-    icon: <Home3DIcon name="academy" className="h-12 w-12" />,
+    icon: (
+      <Home3DIcon name="academy" className="h-16 w-16" depth="prominent" />
+    ),
   },
   {
     number: "04",
@@ -62,11 +65,12 @@ const missions = [
     title: "Arena Duel",
     badge: "Kompetitif",
     description: "Pecahkan soal secepat dan setepat mungkin sebelum waktu habis.",
-    surface: "bg-rose-50 border-rose-200/80 text-rose-700",
     accent: "text-rose-700",
     ring: "hover:border-rose-300",
     cta: "Masuk Arena",
-    icon: <Home3DIcon name="duel" className="h-12 w-12" />,
+    icon: (
+      <Home3DIcon name="duel" className="h-16 w-16" depth="prominent" />
+    ),
   },
 ];
 
@@ -235,9 +239,7 @@ export default function Home() {
               >
                 <NusantaraCornerOrnament className="absolute right-0 top-0 h-28 w-28 text-emerald-900 dark:text-amber-300" />
                 <div className="relative z-10 flex items-start justify-between gap-4">
-                  <div
-                    className={`flex h-14 w-14 items-center justify-center rounded-2xl border shadow-xs ${mission.surface}`}
-                  >
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center">
                     {mission.icon}
                   </div>
                   <div className="flex flex-col items-end gap-1.5">

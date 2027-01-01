@@ -16,9 +16,11 @@ export type Home3DIconName = keyof typeof artwork;
 export function Home3DIcon({
   name,
   className = "h-10 w-10",
+  depth = "standard",
 }: {
   name: Home3DIconName;
   className?: string;
+  depth?: "standard" | "prominent";
 }) {
   return (
     <Image
@@ -27,8 +29,12 @@ export function Home3DIcon({
       aria-hidden="true"
       width={512}
       height={512}
-      sizes="(max-width: 640px) 48px, 56px"
-      className={`object-contain drop-shadow-[0_3px_4px_rgba(10,26,28,.28)] ${className}`}
+      sizes={depth === "prominent" ? "64px" : "(max-width: 640px) 48px, 56px"}
+      className={`object-contain ${
+        depth === "prominent"
+          ? "drop-shadow-[0_8px_8px_rgba(3,23,30,.42)]"
+          : "drop-shadow-[0_3px_4px_rgba(10,26,28,.28)]"
+      } ${className}`}
     />
   );
 }
