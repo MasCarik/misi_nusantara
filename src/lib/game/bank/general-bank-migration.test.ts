@@ -40,6 +40,10 @@ const INDONESIAN_K5_K9_MIGRATION = readFileSync(
   join(process.cwd(), "supabase/migrations/20270101000600_expand_indonesian_k5_k9_curriculum_bank.sql"),
   "utf8"
 );
+const INFORMATIKA_BANK_MIGRATION = readFileSync(
+  join(process.cwd(), "supabase/migrations/20270101182000_seed_informatika_question_bank.sql"),
+  "utf8"
+);
 const GENERAL_QUESTIONS = BANK_ENTRIES.filter(
   ({ question }) => !question.contextRef?.startsWith("expedition-")
 );
@@ -108,6 +112,8 @@ describe("seed bank umum untuk sesi akun", () => {
       await db.exec(INDONESIAN_K4_REBALANCE_MIGRATION);
       await db.exec(INDONESIAN_K5_K9_MIGRATION);
       await db.exec(INDONESIAN_K5_K9_MIGRATION);
+      await db.exec(INFORMATIKA_BANK_MIGRATION);
+      await db.exec(INFORMATIKA_BANK_MIGRATION);
 
       const counts = await db.query<{ questions: number; keys: number; objectives: number }>(`
         select

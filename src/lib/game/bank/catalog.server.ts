@@ -26,6 +26,7 @@ import {
   BAHASA_INGGRIS_BANK_ENTRIES,
   BAHASA_INGGRIS_QUESTIONS,
 } from "./bahasa-inggris";
+import { INFORMATIKA_BANK_ENTRIES, INFORMATIKA_QUESTIONS } from "./informatika";
 import { IPA_IPAS_BANK_ENTRIES, IPA_IPAS_QUESTIONS } from "./ipa-ipas";
 import { IPS_BANK_ENTRIES, IPS_QUESTIONS } from "./ips";
 import {
@@ -56,6 +57,7 @@ export const SOURCES: readonly BankSource[] = [
   { subjectId: "matematika", questions: MATEMATIKA_QUESTIONS, entries: MATEMATIKA_BANK_ENTRIES },
   { subjectId: "bahasa-indonesia", questions: BAHASA_INDONESIA_QUESTIONS, entries: BAHASA_INDONESIA_BANK_ENTRIES },
   { subjectId: "bahasa-inggris", questions: BAHASA_INGGRIS_QUESTIONS, entries: BAHASA_INGGRIS_BANK_ENTRIES },
+  { subjectId: "informatika", questions: INFORMATIKA_QUESTIONS, entries: INFORMATIKA_BANK_ENTRIES },
   {
     subjectId: "ipa-ipas",
     questions: [

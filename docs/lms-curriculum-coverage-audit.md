@@ -42,7 +42,8 @@ Total 105 adalah baseline sebelum perluasan Informatika. Working tree sekarang m
 
 ## Kesenjangan katalog yang memengaruhi klaim “lengkap”
 
-1. **Informatika kelas 7–9 baru mulai tercakup.** Migration `20270101180000_lms_informatika_fase_d.sql` menambah enam pos per kelas untuk berpikir komputasional, data, sistem, jaringan, keamanan/etika, dan proses rekayasa. Ini adalah urutan inti produk turunan CP Fase D, belum klaim seluruh kemungkinan ATP atau proyek Informatika.
+1. **Informatika kelas 7–9 baru mulai tercakup.** Migration `20270101181000_lms_informatika_fase_d.sql` menambah enam pos per kelas untuk berpikir komputasional, data, sistem, jaringan, keamanan/etika, dan proses rekayasa. Ini adalah urutan inti produk turunan CP Fase D, belum klaim seluruh kemungkinan ATP atau proyek Informatika.
+   Jalur itu disertai 126 soal awal (42 per kelas) di migration `20270101182000_seed_informatika_question_bank.sql`; jumlah ini belum mencapai sasaran produk 400 soal per mapel per kelas.
 2. **Pendidikan Agama dan Budi Pekerti belum ada.** CP memiliki jalur berbeda menurut agama/kepercayaan. Keputusan 020 Tahun 2026 hanya mengubah CP agama dan budi pekerti. Satu konten generik lintas agama tidak layak dibuat; setiap jalur harus menjaga ajaran, istilah, dan sumber tradisinya.
 3. **Muatan lokal tidak seragam secara nasional.** Cakupan Bahasa Daerah perlu memiliki penanda bahasa/daerah yang jelas. Sampai pilihan wilayah tersedia, materi yang ada harus menyatakan ragam yang digunakan pada tiap pos.
 

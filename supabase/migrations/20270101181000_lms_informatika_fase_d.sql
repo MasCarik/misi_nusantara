@@ -4,7 +4,7 @@
 begin;
 
 insert into public.subjects (id, name, phases, is_integrated_sd)
-values ('informatika', 'Informatika', array['D','E','F']::text[], false)
+values ('informatika', 'Informatika', array['D']::text[], false)
 on conflict (id) do update
 set name = excluded.name, phases = excluded.phases,
     is_integrated_sd = excluded.is_integrated_sd;

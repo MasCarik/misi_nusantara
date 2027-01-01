@@ -75,7 +75,9 @@ Jumlah mapel aktif berbeda per fase: IPAS untuk kelas 4â€“6 dan IPA/IPS unt
 
 Migration `20270101181000_lms_informatika_fase_d.sql` menambahkan 18 pos Informatika: enam pos pada masing-masing kelas 7, 8, dan 9. Urutannya bergerak dari dekomposisi, algoritma, dan data menuju pemrograman, pengujian, pemodelan, keamanan, etika, serta proyek digital. Tuntutan per kelas adalah rancangan Misi Nusantara yang diturunkan dari CP Fase D, bukan ATP nasional yang ditetapkan untuk satu kelas tertentu. CP menyatakan fondasi Informatika Fase Aâ€“C terintegrasi dengan mata pelajaran lain dan menetapkan CP Informatika tersendiri mulai Fase D.
 
+Migration `20270101182000_seed_informatika_question_bank.sql` menambah 126 soal Informatika (42 per kelas 7â€“9), masing-masing terhubung ke tujuan materi, berkunci, memiliki petunjuk dan pembahasan, serta tersebar pada lima label kesulitan. Ini membuat jalur materi dapat dilanjutkan ke latihan mapel yang sama. Stok tersebut adalah fondasi awal; belum memenuhi target bank soal 400 per mapel per kelas.
+
 Perluasan ini menaikkan rancangan katalog working tree dari 105 menjadi 123 pos dan dari 51 menjadi 54 kombinasi kelasâ€“mapel. Ini belum berarti seluruh CP semua mapel atau seluruh pilihan ATP sekolah tercakup. Audit gap dan batas klaim ada di `docs/lms-curriculum-coverage-audit.md`.
 
-Migration `20270101170000_lms_curriculum_objective_lessons.sql` sudah dijalankan terhadap skema LMS baru di PostgreSQL tertanam lokal. Migration Informatika juga diuji pada fixture yang sama: 18 pos terbit, enam per kelas 7â€“9, urutan aktivitas valid, empat opsi per aktivitas, dan tiap kunci ada pada daftar opsi. Pengujian memakai PostgreSQL tertanam lokal; migration belum diterapkan ke Supabase.
+Migration `20270101170000_lms_curriculum_objective_lessons.sql` sudah dijalankan terhadap skema LMS baru di PostgreSQL tertanam lokal. Migration Informatika dan banknya diuji pada fixture PostgreSQL tertanam: 18 pos terbit, 126 soal, sebaran kelas, idempotensi, kecocokan kunci, dan hak akses jalur belajar terverifikasi. Migration belum diterapkan ke Supabase.
 

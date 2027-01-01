@@ -33,6 +33,10 @@ const informaticsMigration = await readFile(
   "supabase/migrations/20270101181000_lms_informatika_fase_d.sql",
   "utf8"
 );
+const informaticsBankMigration = await readFile(
+  "supabase/migrations/20270101182000_seed_informatika_question_bank.sql",
+  "utf8"
+);
 
 try {
   await db.exec(`
@@ -61,6 +65,16 @@ try {
       code text not null unique, description text not null,
       pancasila_dimensions text[] not null default '{}',
       created_at timestamptz not null default now(), updated_at timestamptz not null default now()
+    );
+    create table public.questions (
+      id text primary key, objective_id text not null references public.learning_objectives(id),
+      subject_id text not null references public.subjects(id), grade_level smallint not null,
+      difficulty smallint not null, question_type text not null, prompt text not null,
+      options jsonb not null, context_ref text, is_published boolean not null default false
+    );
+    create table public.question_keys (
+      question_id text primary key references public.questions(id), correct_option_id text,
+      accepted_answers text[] not null default '{}'
     );
     create function public.has_question_bank_role(accepted_roles text[])
     returns boolean language sql stable as $$
@@ -112,6 +126,22 @@ try {
   check((await db.query(`select count(*)::integer as count
     from public.learning_posts where subject_id='informatika' and is_published`)).rows[0].count === 18,
     "rerunning Informatika migration does not duplicate published lessons");
+  await db.exec(informaticsBankMigration);
+  check((await db.query(`select count(*)::integer as count from public.questions
+    where subject_id='informatika' and is_published`)).rows[0].count === 126,
+    "Informatika bank migration publishes 42 differentiated questions per SMP grade");
+  check((await db.query(`select count(*)::integer as count from public.questions question
+    left join public.question_keys answer on answer.question_id=question.id
+    where question.subject_id='informatika' and question.is_published
+      and (answer.question_id is null or not exists (
+        select 1 from jsonb_array_elements(question.options) option
+        where option->>'id'=answer.correct_option_id
+      ))`)).rows[0].count === 0,
+    "every published Informatika question has a key present among its choices");
+  await db.exec(informaticsBankMigration);
+  check((await db.query(`select count(*)::integer as count from public.questions
+    where subject_id='informatika' and is_published`)).rows[0].count === 126,
+    "rerunning Informatika bank migration does not duplicate questions");
 
   check(!(await db.query(`select has_function_privilege('anon',
     'public.get_learning_catalog()', 'execute') as allowed`)).rows[0].allowed,

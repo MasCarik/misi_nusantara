@@ -15,6 +15,7 @@
     "generate:expedition-bank": "vite-node --config vitest.config.mts scripts/generate-expedition-bank-migration.ts",
     "generate:general-bank": "vite-node --config vitest.config.mts scripts/generate-general-bank-migration.ts",
     "generate:session-coverage": "vite-node --config vitest.config.mts scripts/generate-session-coverage-migration.ts",
+    "generate:informatika-bank": "vite-node --config vitest.config.mts scripts/generate-informatika-bank-migration.ts",
     "generate:ipa-source-bank": "vite-node --config vitest.config.mts scripts/generate-ipa-source-bank-migration.ts",
     "generate:other-sourced-bank": "vite-node --config vitest.config.mts scripts/generate-mapel-sumber-lanjutan-migration.ts",
     "generate:math-400-supplement": "vite-node --config vitest.config.mts scripts/generate-math-400-supplement-migration.ts",

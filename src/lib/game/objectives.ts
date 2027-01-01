@@ -260,6 +260,43 @@ export const OBJECTIVE_DESCRIPTIONS: Readonly<Record<string, string>> = {
   "expedition-9-jelajah-wilayah":
     "Peserta didik menerapkan pengetahuan tentang wilayah, sejarah, dan budaya untuk menjawab pertanyaan kontekstual.",
 
+  "inf-7-dekomposisi":
+    "Peserta didik dapat menguraikan masalah komputasional menjadi bagian yang terkelola dan saling terkait.",
+  "inf-7-algoritma":
+    "Peserta didik dapat menyusun dan menguji urutan instruksi yang jelas untuk menyelesaikan masalah.",
+  "inf-7-data":
+    "Peserta didik dapat mengumpulkan, mengelompokkan, dan menyajikan data dengan konteks yang jelas.",
+  "inf-7-sistem-komputer":
+    "Peserta didik dapat menjelaskan alur masukan, pemrosesan, keluaran, dan penyimpanan pada sistem komputer.",
+  "inf-7-jaringan":
+    "Peserta didik dapat menjelaskan pertukaran data melalui jaringan dan menggunakan layanan digital dengan aman.",
+  "inf-7-warga-digital":
+    "Peserta didik dapat menjaga privasi, keamanan akun, dan tanggung jawab saat berkomunikasi digital.",
+  "inf-8-pola-algoritma":
+    "Peserta didik dapat menemukan pola dan abstraksi untuk menyusun solusi yang lebih ringkas.",
+  "inf-8-olah-data":
+    "Peserta didik dapat mengolah data dengan rumus serta memeriksa kewajaran hasilnya.",
+  "inf-8-sistem-data":
+    "Peserta didik dapat menjelaskan cara sistem komputer memproses dan menyimpan data.",
+  "inf-8-verifikasi-digital":
+    "Peserta didik dapat memeriksa sumber, waktu, konteks, dan bukti pada informasi digital.",
+  "inf-8-program":
+    "Peserta didik dapat menggunakan percabangan, pengulangan, dan pengujian pada program sederhana.",
+  "inf-8-hak-cipta":
+    "Peserta didik dapat menghormati privasi dan ketentuan hak cipta saat membuat karya digital.",
+  "inf-9-model-simulasi":
+    "Peserta didik dapat membuat model komputasional sederhana dan menjelaskan asumsi serta batasnya.",
+  "inf-9-analisis-data":
+    "Peserta didik dapat menilai pola data dengan memperhatikan sebaran, sampel, satuan, dan metode.",
+  "inf-9-jaringan-keamanan":
+    "Peserta didik dapat menilai risiko jaringan dan menerapkan perlindungan akun serta data.",
+  "inf-9-rancang-program":
+    "Peserta didik dapat merancang, menguji, dan memperbaiki program berdasarkan kebutuhan dan bukti.",
+  "inf-9-dampak-teknologi":
+    "Peserta didik dapat menimbang manfaat, risiko, akses, privasi, dan dampak sosial teknologi.",
+  "inf-9-proyek-digital":
+    "Peserta didik dapat mengembangkan solusi digital secara kolaboratif melalui purwarupa dan pengujian pengguna.",
+
 };
 
 /**

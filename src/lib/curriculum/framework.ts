@@ -190,7 +190,7 @@ export const SUBJECTS: readonly Subject[] = [
   {
     id: "informatika",
     name: "Informatika",
-    phases: ["D", "E", "F"],
+    phases: ["D"],
     verified: true,
   },
   {
