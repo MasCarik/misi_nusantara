@@ -1,4 +1,4 @@
-﻿import assert from "node:assert/strict";
+import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 
@@ -43,6 +43,38 @@ const coreExpansionMigration = await readFile(
 );
 const languageCivicsMigration = await readFile(
   "supabase/migrations/20270101184000_lms_language_civics_expansion_1.sql",
+  "utf8"
+);
+const cultureMovementMigration = await readFile(
+  "supabase/migrations/20270101185000_lms_culture_movement_expansion_1.sql",
+  "utf8"
+);
+const mathPathMigration = await readFile(
+  "supabase/migrations/20270101186000_lms_math_path_expansion_1.sql",
+  "utf8"
+);
+const scienceSocialMigration = await readFile(
+  "supabase/migrations/20270101187000_lms_science_social_path_expansion_1.sql",
+  "utf8"
+);
+const languagePathMigration = await readFile(
+  "supabase/migrations/20270101188000_lms_language_path_expansion_2.sql",
+  "utf8"
+);
+const civicsLocalLanguageMigration = await readFile(
+  "supabase/migrations/20270101189000_lms_civics_local_language_expansion_2.sql",
+  "utf8"
+);
+const artsMovementMigration = await readFile(
+  "supabase/migrations/20270101190000_lms_arts_movement_expansion_2.sql",
+  "utf8"
+);
+const informaticsPathMigration = await readFile(
+  "supabase/migrations/20270101191000_lms_informatika_path_expansion_2.sql",
+  "utf8"
+);
+const reasoningStageRepairMigration = await readFile(
+  "supabase/migrations/20270101192000_lms_reasoning_stage_repair.sql",
   "utf8"
 );
 
@@ -365,6 +397,265 @@ try {
   check((await db.query(`select count(*)::integer as count from public.learning_posts
     where id like 'lmsy-%' and is_published`)).rows[0].count === 36,
     "civics and language expansion can be rerun without duplicate posts");
+
+  await db.exec(cultureMovementMigration);
+  const cultureMovementCount = (await db.query(`select count(*)::integer as count from public.learning_posts
+    where id like 'lmsz-%' and is_published`)).rows[0].count;
+  check(cultureMovementCount === 42,
+    `arts, movement, and regional-language expansion publishes 42 lessons (found ${cultureMovementCount})`);
+  const cultureMovementCoverage = (await db.query(`select subject_id, grade_level, count(*)::integer as count
+    from public.learning_posts where id like 'lmsz-%' and is_published
+    group by subject_id, grade_level order by subject_id, grade_level`)).rows;
+  const expectedCultureMovementCoverage = [
+    ["bahasa-daerah", 4, 2], ["bahasa-daerah", 5, 2], ["bahasa-daerah", 6, 2],
+    ["bahasa-daerah", 7, 2], ["bahasa-daerah", 8, 2], ["bahasa-daerah", 9, 2],
+    ["pjok", 4, 2], ["pjok", 5, 2], ["pjok", 6, 2],
+    ["pjok", 7, 2], ["pjok", 8, 2], ["pjok", 9, 2],
+    ["seni-budaya", 4, 3], ["seni-budaya", 5, 3], ["seni-budaya", 6, 3],
+    ["seni-budaya", 7, 3], ["seni-budaya", 8, 3], ["seni-budaya", 9, 3],
+  ];
+  check(JSON.stringify(cultureMovementCoverage.map((row) => [row.subject_id, row.grade_level, row.count]))
+    === JSON.stringify(expectedCultureMovementCoverage),
+  "all six arts, movement, and regional-language routes receive the intended lesson counts");
+  check((await db.query(`select count(*)::integer as count from public.learning_posts post
+    cross join lateral jsonb_array_elements(post.stages) stage
+    where post.id like 'lmsz-%' and stage->>'key'='terapkan'
+      and jsonb_array_length(stage->'activity'->'options')=4
+      and stage->'activity'->>'correct_option_id' in (
+        select option->>'id' from jsonb_array_elements(stage->'activity'->'options') option
+      )`)).rows[0].count === 42,
+    "each arts, movement, and regional-language lesson has four choices and a valid answer key");
+  check((await db.query(`select count(*)::integer as count from public.learning_posts post
+    where post.id like 'lmsz-%' and post.is_published
+      and jsonb_array_length(post.stages)=6 and public.learning_post_stages_valid(post.stages)
+      and length(post.summary)>40 and length(post.source_reference)>60`)).rows[0].count === 42,
+    "each lesson has valid stages and a curriculum reference");
+  check((await db.query(`select count(*)::integer as count from public.learning_posts post
+    where post.id like 'lmsz-bd-%' and post.source_reference like '%Contoh bahasa daerah menyebut ragam%'`)).rows[0].count === 12,
+    "regional-language lessons identify the example language scope instead of claiming universal vocabulary");
+  await db.exec(cultureMovementMigration);
+  check((await db.query(`select count(*)::integer as count from public.learning_posts
+    where id like 'lmsz-%' and is_published`)).rows[0].count === 42,
+    "arts, movement, and regional-language expansion can be rerun without duplicate posts");
+
+  await db.exec(mathPathMigration);
+  const mathPathCount = (await db.query(`select count(*)::integer as count from public.learning_posts
+    where id like 'lmsm-%' and is_published`)).rows[0].count;
+  check(mathPathCount === 15,
+    `mathematics expansion publishes 15 lessons for grades with remaining domain gaps (found ${mathPathCount})`);
+  const mathRouteCoverage = (await db.query(`select grade_level, count(*)::integer as count
+    from public.learning_posts where id like 'lmsm-%' and is_published
+    group by grade_level order by grade_level`)).rows;
+  check(JSON.stringify(mathRouteCoverage.map((row) => [row.grade_level, row.count]))
+    === JSON.stringify([[5, 5], [6, 3], [7, 2], [8, 3], [9, 2]]),
+  "mathematics additions address grade 5–9 routes without altering the grade 4 route");
+  check((await db.query(`select count(*)::integer as count from public.learning_posts post
+    cross join lateral jsonb_array_elements(post.stages) stage
+    where post.id like 'lmsm-%' and stage->>'key'='terapkan'
+      and stage->'activity'->>'correct_option_id' in (
+        select option->>'id' from jsonb_array_elements(stage->'activity'->'options') option
+      ) and public.learning_post_stages_valid(post.stages)`)).rows[0].count === 15,
+    "each Mathematics lesson has valid stages and an answer key present in its choices");
+  await db.exec(mathPathMigration);
+  check((await db.query(`select count(*)::integer as count from public.learning_posts
+    where id like 'lmsm-%' and is_published`)).rows[0].count === 15,
+    "Mathematics expansion can be rerun without duplicate posts");
+
+  await db.exec(scienceSocialMigration);
+  const scienceSocialCount = (await db.query(`select count(*)::integer as count from public.learning_posts
+    where id like 'lmsn-%' and is_published`)).rows[0].count;
+  check(scienceSocialCount === 37,
+    `science/social-science expansion publishes 37 lessons across grades 4–9 (found ${scienceSocialCount})`);
+  const scienceSocialCoverage = (await db.query(`select subject_id, grade_level, count(*)::integer as count
+    from public.learning_posts where id like 'lmsn-%' and is_published
+    group by subject_id, grade_level order by subject_id, grade_level`)).rows;
+  const expectedScienceSocialCoverage = [
+    ["ipa", 7, 4], ["ipa", 8, 4], ["ipa", 9, 4],
+    ["ipas", 4, 4], ["ipas", 5, 4], ["ipas", 6, 4],
+    ["ips", 7, 4], ["ips", 8, 4], ["ips", 9, 5],
+  ];
+  check(JSON.stringify(scienceSocialCoverage.map((row) => [row.subject_id, row.grade_level, row.count]))
+    === JSON.stringify(expectedScienceSocialCoverage),
+  "integrated and separate science/social-science additions match the intended phase routes");
+  check((await db.query(`select count(*)::integer as count from public.learning_posts post
+    cross join lateral jsonb_array_elements(post.stages) stage
+    where post.id like 'lmsn-%' and stage->>'key'='terapkan'
+      and jsonb_array_length(stage->'activity'->'options')=4
+      and stage->'activity'->>'correct_option_id' in (
+        select option->>'id' from jsonb_array_elements(stage->'activity'->'options') option
+    )`)).rows[0].count === 37,
+    "each science/social-science lesson has four choices and a supported answer key");
+  check((await db.query(`select count(*)::integer as count from public.learning_posts post
+    where post.id like 'lmsn-%' and post.is_published
+      and jsonb_array_length(post.stages)=6 and public.learning_post_stages_valid(post.stages)
+      and length(post.summary)>40 and length(post.source_reference)>60`)).rows[0].count === 37,
+    "each science/social-science lesson has six valid stages and a curriculum reference");
+  await db.exec(scienceSocialMigration);
+  check((await db.query(`select count(*)::integer as count from public.learning_posts
+    where id like 'lmsn-%' and is_published`)).rows[0].count === 37,
+    "science/social-science expansion can be rerun without duplicate posts");
+
+  await db.exec(languagePathMigration);
+  const languagePathCount = (await db.query(`select count(*)::integer as count from public.learning_posts
+    where (id like 'lmsb-%' or id like 'lmse-%') and is_published`)).rows[0].count;
+  check(languagePathCount === 33,
+    `Bahasa Indonesia and English expansion publishes 33 focused lessons (found ${languagePathCount})`);
+  const languageRouteCoverage = (await db.query(`select subject_id,grade_level,count(*)::integer as count
+    from public.learning_posts where (id like 'lmsb-%' or id like 'lmse-%') and is_published
+    group by subject_id,grade_level order by subject_id,grade_level`)).rows;
+  const expectedLanguageRouteCoverage = [
+    ["bahasa-indonesia",5,2],["bahasa-indonesia",6,2],["bahasa-indonesia",7,2],
+    ["bahasa-indonesia",8,2],["bahasa-indonesia",9,2],
+    ["bahasa-inggris",4,4],["bahasa-inggris",5,4],["bahasa-inggris",6,4],
+    ["bahasa-inggris",7,3],["bahasa-inggris",8,4],["bahasa-inggris",9,4],
+  ];
+  check(JSON.stringify(languageRouteCoverage.map((row) => [row.subject_id,row.grade_level,row.count]))
+    === JSON.stringify(expectedLanguageRouteCoverage),
+  "language additions fill the planned grade routes without moving existing lesson order");
+  check((await db.query(`select count(*)::integer as count from public.learning_posts post
+    cross join lateral jsonb_array_elements(post.stages) stage
+    where (post.id like 'lmsb-%' or post.id like 'lmse-%') and stage->>'key'='terapkan'
+      and jsonb_array_length(stage->'activity'->'options')=4
+      and stage->'activity'->>'correct_option_id' in (
+        select option->>'id' from jsonb_array_elements(stage->'activity'->'options') option
+    )`)).rows[0].count === 33,
+    "each language lesson has four choices and a supported answer key");
+  check((await db.query(`select count(*)::integer as count from public.learning_posts post
+    where (post.id like 'lmsb-%' or post.id like 'lmse-%') and post.is_published
+      and jsonb_array_length(post.stages)=6 and public.learning_post_stages_valid(post.stages)
+      and length(post.summary)>40 and length(post.source_reference)>60`)).rows[0].count === 33,
+    "each language lesson has six valid stages and a curriculum reference");
+  await db.exec(languagePathMigration);
+  check((await db.query(`select count(*)::integer as count from public.learning_posts
+    where (id like 'lmsb-%' or id like 'lmse-%') and is_published`)).rows[0].count === 33,
+    "language path expansion can be rerun without duplicate posts");
+
+  await db.exec(civicsLocalLanguageMigration);
+  const civicsLocalCount = (await db.query(`select count(*)::integer as count from public.learning_posts
+    where (id like 'lmsp-pp-%' or id like 'lmsz2-bd-%') and is_published`)).rows[0].count;
+  check(civicsLocalCount === 48,
+    `civics and local-language expansion publishes 48 lessons (found ${civicsLocalCount})`);
+  const civicsLocalCoverage = (await db.query(`select subject_id,grade_level,count(*)::integer as count
+    from public.learning_posts where (id like 'lmsp-pp-%' or id like 'lmsz2-bd-%') and is_published
+    group by subject_id,grade_level order by subject_id,grade_level`)).rows;
+  const expectedCivicsLocalCoverage = [
+    ["bahasa-daerah",4,5],["bahasa-daerah",5,5],["bahasa-daerah",6,5],
+    ["bahasa-daerah",7,5],["bahasa-daerah",8,5],["bahasa-daerah",9,5],
+    ["pendidikan-pancasila",4,3],["pendidikan-pancasila",5,3],["pendidikan-pancasila",6,3],
+    ["pendidikan-pancasila",7,3],["pendidikan-pancasila",8,3],["pendidikan-pancasila",9,3],
+  ];
+  check(JSON.stringify(civicsLocalCoverage.map((row) => [row.subject_id,row.grade_level,row.count]))
+    === JSON.stringify(expectedCivicsLocalCoverage),
+  "civics and local-language additions fill each intended grade route");
+  check((await db.query(`select count(*)::integer as count from public.learning_posts post
+    cross join lateral jsonb_array_elements(post.stages) stage
+    where (post.id like 'lmsp-pp-%' or post.id like 'lmsz2-bd-%') and stage->>'key'='terapkan'
+      and jsonb_array_length(stage->'activity'->'options')=4
+      and stage->'activity'->>'correct_option_id' in (
+        select option->>'id' from jsonb_array_elements(stage->'activity'->'options') option
+    )`)).rows[0].count === 48,
+    "each civics and local-language lesson has four choices and a supported answer key");
+  check((await db.query(`select count(*)::integer as count from public.learning_posts post
+    where (post.id like 'lmsp-pp-%' or post.id like 'lmsz2-bd-%')
+      and jsonb_array_length(post.stages)=6 and public.learning_post_stages_valid(post.stages)
+      and length(post.summary)>40 and length(post.source_reference)>60`)).rows[0].count === 48,
+    "each civics and local-language lesson has six valid stages and a curriculum reference");
+  check((await db.query(`select count(*)::integer as count from public.learning_posts post
+    cross join lateral jsonb_array_elements(post.stages) nalar
+    cross join lateral jsonb_array_elements(post.stages) apply_stage
+    where (post.id like 'lmsb-%' or post.id like 'lmse-%' or post.id like 'lmsp-pp-%' or post.id like 'lmsz2-bd-%')
+      and nalar->>'key'='nalar' and apply_stage->>'key'='terapkan'
+      and nalar->>'content'=apply_stage->'activity'->>'explanation'`)).rows[0].count === 0,
+    "reasoning prompts do not reveal application feedback before the learner answers");
+  await db.exec(civicsLocalLanguageMigration);
+  check((await db.query(`select count(*)::integer as count from public.learning_posts
+    where (id like 'lmsp-pp-%' or id like 'lmsz2-bd-%') and is_published`)).rows[0].count === 48,
+    "civics and local-language expansion can be rerun without duplicate posts");
+
+  await db.exec(artsMovementMigration);
+  const artsMovementCount = (await db.query(`select count(*)::integer as count from public.learning_posts
+    where (id like 'lmsa2-art-%' or id like 'lmsa2-pjok-%') and is_published`)).rows[0].count;
+  check(artsMovementCount === 42,
+    `arts and movement expansion publishes 42 lessons (found ${artsMovementCount})`);
+  const artsMovementCoverage = (await db.query(`select subject_id,grade_level,count(*)::integer as count
+    from public.learning_posts where (id like 'lmsa2-art-%' or id like 'lmsa2-pjok-%') and is_published
+    group by subject_id,grade_level order by subject_id,grade_level`)).rows;
+  const expectedArtsMovementCoverage = [
+    ["pjok",4,3],["pjok",5,3],["pjok",6,3],["pjok",7,3],["pjok",8,3],["pjok",9,3],
+    ["seni-budaya",4,4],["seni-budaya",5,4],["seni-budaya",6,4],
+    ["seni-budaya",7,4],["seni-budaya",8,4],["seni-budaya",9,4],
+  ];
+  check(JSON.stringify(artsMovementCoverage.map((row) => [row.subject_id,row.grade_level,row.count]))
+    === JSON.stringify(expectedArtsMovementCoverage),
+  "arts and movement additions fill each intended grade route");
+  check((await db.query(`select count(*)::integer as count from public.learning_posts post
+    cross join lateral jsonb_array_elements(post.stages) stage
+    where (post.id like 'lmsa2-art-%' or post.id like 'lmsa2-pjok-%') and stage->>'key'='terapkan'
+      and jsonb_array_length(stage->'activity'->'options')=4
+      and stage->'activity'->>'correct_option_id' in (
+        select option->>'id' from jsonb_array_elements(stage->'activity'->'options') option
+    )`)).rows[0].count === 42,
+    "each arts and movement lesson has four choices and a supported answer key");
+  check((await db.query(`select count(*)::integer as count from public.learning_posts post
+    where (post.id like 'lmsa2-art-%' or post.id like 'lmsa2-pjok-%')
+      and jsonb_array_length(post.stages)=6 and public.learning_post_stages_valid(post.stages)
+      and length(post.summary)>40 and length(post.source_reference)>60`)).rows[0].count === 42,
+    "each arts and movement lesson has six valid stages and a curriculum reference");
+  await db.exec(artsMovementMigration);
+  check((await db.query(`select count(*)::integer as count from public.learning_posts
+    where (id like 'lmsa2-art-%' or id like 'lmsa2-pjok-%') and is_published`)).rows[0].count === 42,
+    "arts and movement expansion can be rerun without duplicate posts");
+
+  await db.exec(informaticsPathMigration);
+  check((await db.query(`select count(*)::integer as count from public.learning_posts
+    where id like 'lmsi2-%' and is_published`)).rows[0].count === 6,
+    "Informatics expansion publishes two lessons on each grade 7–9 route");
+  const informaticsPathCoverage = (await db.query(`select grade_level,count(*)::integer as count
+    from public.learning_posts where id like 'lmsi2-%' and is_published
+    group by grade_level order by grade_level`)).rows;
+  check(JSON.stringify(informaticsPathCoverage.map((row) => [row.grade_level,row.count]))
+    === JSON.stringify([[7,2],[8,2],[9,2]]),
+    "Informatics additions address modelling, testing, security, and project evaluation by grade");
+  check((await db.query(`select count(*)::integer as count from public.learning_posts post
+    cross join lateral jsonb_array_elements(post.stages) stage
+    where post.id like 'lmsi2-%' and stage->>'key'='terapkan'
+      and jsonb_array_length(stage->'activity'->'options')=4
+      and stage->'activity'->>'correct_option_id' in (
+        select option->>'id' from jsonb_array_elements(stage->'activity'->'options') option
+    )`)).rows[0].count === 6,
+    "each Informatics lesson has four choices and a supported answer key");
+  check((await db.query(`select count(*)::integer as count from public.learning_posts post
+    where post.id like 'lmsi2-%' and jsonb_array_length(post.stages)=6
+      and public.learning_post_stages_valid(post.stages) and length(post.summary)>40
+      and length(post.source_reference)>60`)).rows[0].count === 6,
+    "each Informatics lesson has six valid stages and a curriculum reference");
+  await db.exec(informaticsPathMigration);
+  check((await db.query(`select count(*)::integer as count from public.learning_posts
+    where id like 'lmsi2-%' and is_published`)).rows[0].count === 6,
+    "Informatics path expansion can be rerun without duplicate posts");
+
+  await db.exec(reasoningStageRepairMigration);
+  check((await db.query(`select count(*)::integer as count from public.learning_posts post
+    cross join lateral jsonb_array_elements(post.stages) nalar
+    cross join lateral jsonb_array_elements(post.stages) apply_stage
+    where post.is_published
+      and (post.id like 'lmsx-%' or post.id like 'lmsy-%' or post.id like 'lms-inf-%')
+      and nalar->>'key'='nalar' and apply_stage->>'key'='terapkan'
+      and nalar->>'content' <> apply_stage->'activity'->>'explanation'`)).rows[0].count === 105,
+    "existing core, civic, language, and Informatics lessons separate reasoning prompts from answer feedback");
+  await db.exec(reasoningStageRepairMigration);
+  check((await db.query(`select count(*)::integer as count from public.learning_posts post
+    where post.is_published and (post.id like 'lmsx-%' or post.id like 'lmsy-%' or post.id like 'lms-inf-%')`)).rows[0].count === 105,
+    "reasoning-stage repair can be rerun without changing the lesson count");
+
+  const finalLessonCount = (await db.query(`select count(*)::integer as count
+    from public.learning_posts where is_published`)).rows[0].count;
+  check(finalLessonCount === 330,
+    `clean integration fixture contains 328 expansion lessons and two access-control fixtures (found ${finalLessonCount})`);
+  const finalRouteCoverage = (await db.query(`select grade_level,subject_id,count(*)::integer as count
+    from public.learning_posts where is_published group by grade_level,subject_id`)).rows;
+  check(finalRouteCoverage.length === 54 && finalRouteCoverage.every((route) => route.count > 0),
+    "the clean integration fixture publishes at least one lesson in all 54 offered grade-subject routes");
 
   console.log(`LMS PostgreSQL checks passed: ${passed}`);
 } finally {

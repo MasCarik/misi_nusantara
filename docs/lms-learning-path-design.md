@@ -1,4 +1,4 @@
-﻿# Jalur Belajar Misi Nusantara
+# Jalur Belajar Misi Nusantara
 
 ## Pengalaman siswa
 
@@ -77,7 +77,6 @@ Migration `20270101181000_lms_informatika_fase_d.sql` menambahkan 18 pos Informa
 
 Migration `20270101182000_seed_informatika_question_bank.sql` menambah 126 soal Informatika (42 per kelas 7â€“9), masing-masing terhubung ke tujuan materi, berkunci, memiliki petunjuk dan pembahasan, serta tersebar pada lima label kesulitan. Ini membuat jalur materi dapat dilanjutkan ke latihan mapel yang sama. Stok tersebut adalah fondasi awal; belum memenuhi target bank soal 400 per mapel per kelas.
 
-Perluasan ini menaikkan rancangan katalog working tree dari 105 menjadi 123 pos dan dari 51 menjadi 54 kombinasi kelasâ€“mapel. Ini belum berarti seluruh CP semua mapel atau seluruh pilihan ATP sekolah tercakup. Audit gap dan batas klaim ada di `docs/lms-curriculum-coverage-audit.md`.
+Perluasan inti dan seluruh jalur yang sedang dikerjakan menargetkan 433 pos pada 54 kombinasi kelas–mapel yang ditawarkan: setidaknya delapan pos per jalur, dengan sembilan pos IPS kelas 9. Tujuh migration baru `20270101185000` sampai `20270101191000` menambah total 223 pos di atas katalog produksi 210; `20270101192000` memisahkan petunjuk bernalar dari umpan balik jawaban pada 105 pos perluasan yang sudah ada. Angka 433 menggambarkan jalur produk yang terisi, bukan klaim bahwa semua CP, ATP sekolah, bahasa daerah, cabang seni, atau pembelajaran agama telah dituntaskan. Rincian dan batas cakupan ada di `docs/lms-curriculum-coverage-audit.md`.
 
-Migration `20270101170000_lms_curriculum_objective_lessons.sql`, migration Informatika `20270101181000_lms_informatika_fase_d.sql`, seed soal `20270101182000_seed_informatika_question_bank.sql`, dan perluasan inti `20270101183000_lms_core_path_expansion_1.sql` telah diterapkan ke Supabase produksi. Katalog produksi berisi 174 pos LMS, termasuk 18 pos Informatika dan 126 soal Informatika. Migration `20270101184000_lms_language_civics_expansion_1.sql` menambah 36 pos Pancasila, Bahasa Indonesia, dan Bahasa Inggris. Kedua perluasan inti lolos 41 pemeriksaan PostgreSQL tertanam termasuk sebaran jalur, kunci aktivitas, tahapan, dan idempotensi. Jika migration berikutnya diterapkan, katalog menjadi 210 pos. Jumlah itu bukan klaim kelengkapan kurikulum.
-
+Migration LMS awal dan perluasan sampai `20270101184000_lms_language_civics_expansion_1.sql` sudah diterapkan di Supabase produksi dan membentuk 210 pos. Migration `20270101185000_lms_culture_movement_expansion_1.sql`, `20270101186000_lms_math_path_expansion_1.sql`, `20270101187000_lms_science_social_path_expansion_1.sql`, `20270101188000_lms_language_path_expansion_2.sql`, `20270101189000_lms_civics_local_language_expansion_2.sql`, `20270101190000_lms_arts_movement_expansion_2.sql`, `20270101191000_lms_informatika_path_expansion_2.sql`, dan `20270101192000_lms_reasoning_stage_repair.sql` telah diuji di PGlite; penerapan production menunggu proses rilis. Audit cakupan membedakan tes struktur dan migration dari validitas kurikulum penuh.

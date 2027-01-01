@@ -1,68 +1,71 @@
 # Audit Cakupan Pembelajaran Kelas 4–9
 
 Tanggal audit: 1 Januari 2027  
-Ruang lingkup: jalur LMS Misi Nusantara yang aktif di working tree dan katalog mata pelajaran aplikasi.
+Ruang lingkup: jalur LMS untuk seluruh kelas dan mata pelajaran yang saat ini ditawarkan Misi Nusantara.
 
 ## Kesimpulan
 
-Angka 105 adalah jumlah tujuan LMS non-ekspedisi yang sudah terdaftar dan masing-masing memiliki pos terbit. Angka itu **bukan** jumlah resmi tujuan belajar nasional dan **belum membuktikan seluruh materi kelas 4–9 sudah tercakup**. CP nasional ditetapkan per fase, sedangkan urutan dan pembagian per kelas harus disusun sebagai scope-and-sequence produk atau ATP satuan pendidikan.
+Angka **105** yang sebelumnya terlihat adalah jumlah tujuan LMS non-ekspedisi yang telah didaftarkan pada katalog lama. Angka itu bukan jumlah resmi tujuan nasional dan bukan bukti seluruh CP kelas 4–9 selesai. CP nasional ditetapkan per fase; pembagian materi ke tiap kelas adalah scope-and-sequence produk atau ATP yang disusun satuan pendidikan.
 
-Kurikulum LMS memakai Fase B untuk kelas 4, Fase C untuk kelas 5–6, dan Fase D untuk kelas 7–9. Karena satu fase mencakup beberapa kelas, kelengkapan harus diperiksa pada dua tingkat: seluruh elemen/ruang lingkup CP muncul di sepanjang fase, dan urutan per kelas memiliki prasyarat serta peningkatan tuntutan yang masuk akal.
+Perluasan working tree sekarang menargetkan **433 pos pada 54 jalur kelas–mapel**. Tiap jalur yang ditawarkan memiliki sedikitnya delapan pos; jalur IPS kelas 9 memiliki sembilan. Hitungan ini menutup jalur awal yang kosong atau terlalu pendek, tetapi **tidak menyatakan semua elemen CP nasional, semua ATP sekolah, semua cabang seni, atau semua bahasa daerah telah tercakup**. Cakupan penuh Pendidikan Agama dan Budi Pekerti juga belum ada.
 
-## Cakupan LMS saat ini
+Production berisi 210 pos setelah perluasan inti sebelumnya. Migration baru `20270101185000` sampai `20270101191000` menambahkan 223 pos; `20270101192000` memperbaiki alur nalar tanpa mengubah jumlah pos. Tabel di bawah adalah hasil yang akan diverifikasi lagi setelah migration diterapkan.
 
-Angka produksi yang sudah diterapkan berjumlah 174 pos: baseline 105 ditambah 18 pos Informatika dan 51 pos perluasan inti. Migration gelombang berikutnya menambah 36 pos Pancasila, Bahasa Indonesia, dan Bahasa Inggris; migration itu masih berada di working tree. Tabel menunjukkan cakupan setelah gelombang berikutnya dijalankan, bukan angka produksi saat ini.
+## Jumlah pos menurut kelas
 
-| Kelas | Matematika | B. Indonesia | B. Inggris | IPAS / IPA / IPS | Pancasila | Daerah | Seni | PJOK | Informatika | Jumlah pos |
+| Kelas | Matematika | B. Indonesia | B. Inggris | IPAS / IPA / IPS | Pancasila | Daerah | Seni | PJOK | Informatika | Total |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 4 | 8 | 8 | 4 | IPAS 4 | 5 | 1 | 1 | 3 | – | 34 |
-| 5 | 3 | 6 | 4 | IPAS 4 | 5 | 1 | 1 | 3 | – | 27 |
-| 6 | 5 | 6 | 4 | IPAS 4 | 5 | 1 | 1 | 3 | – | 29 |
-| 7 | 6 | 6 | 5 | IPA 4, IPS 4 | 5 | 1 | 1 | 3 | 6 | 41 |
-| 8 | 5 | 6 | 4 | IPA 4, IPS 4 | 5 | 1 | 1 | 3 | 6 | 39 |
-| 9 | 6 | 6 | 4 | IPA 4, IPS 4 | 5 | 1 | 1 | 3 | 6 | 40 |
-| **Total** | **33** | **38** | **25** | **36** | **30** | **6** | **6** | **18** | **18** | **210** |
+| 4 | 8 | 8 | 8 | IPAS 8 | 8 | 8 | 8 | 8 | – | **64** |
+| 5 | 8 | 8 | 8 | IPAS 8 | 8 | 8 | 8 | 8 | – | **64** |
+| 6 | 8 | 8 | 8 | IPAS 8 | 8 | 8 | 8 | 8 | – | **64** |
+| 7 | 8 | 8 | 8 | IPA 8, IPS 8 | 8 | 8 | 8 | 8 | 8 | **80** |
+| 8 | 8 | 8 | 8 | IPA 8, IPS 8 | 8 | 8 | 8 | 8 | 8 | **80** |
+| 9 | 8 | 8 | 8 | IPA 8, IPS 9 | 8 | 8 | 8 | 8 | 8 | **81** |
+| **Total** | **48** | **48** | **48** | **73** | **48** | **48** | **48** | **48** | **24** | **433** |
 
-Migration `20270101183000_lms_core_path_expansion_1.sql` menambah 51 pos pada 21 jalur Matematika, Bahasa Inggris, IPAS, IPA, dan IPS. Migration `20270101184000_lms_language_civics_expansion_1.sql` menambah 36 pos Pancasila, Bahasa Indonesia, dan Bahasa Inggris. Rancangan katalog setelah keduanya berjumlah 210 pos pada 54 kombinasi kelas–mapel. Angka itu tetap **belum berarti materi kelas 4–9 lengkap**: Bahasa Daerah dan Seni masih hanya satu pos per kelas, beberapa jalur lain masih tipis, dan cakupan tiap domain CP belum seluruhnya diturunkan menjadi urutan belajar yang memadai. Jumlah pos tidak dipakai sendirian sebagai ukuran kelengkapan.
+Jumlah mapel aktif berbeda menurut fase. IPAS dipakai pada kelas 4–6; IPA dan IPS menjadi jalur terpisah pada kelas 7–9. Informatika ditawarkan pada kelas 7–9.
 
-## Pemeriksaan per mata pelajaran
+## Penambahan pada working tree
 
-| Mata pelajaran | Elemen/ruang lingkup yang harus ditampung jalur | Temuan awal |
+| Migration | Isi | Pos baru |
+|---|---|---:|
+| `20270101185000_lms_culture_movement_expansion_1.sql` | Bahasa Daerah, Seni dan Budaya, PJOK | 42 |
+| `20270101186000_lms_math_path_expansion_1.sql` | Matematika kelas 5–9 | 15 |
+| `20270101187000_lms_science_social_path_expansion_1.sql` | IPAS, IPA, IPS | 37 |
+| `20270101188000_lms_language_path_expansion_2.sql` | Bahasa Indonesia, Bahasa Inggris | 33 |
+| `20270101189000_lms_civics_local_language_expansion_2.sql` | Pendidikan Pancasila, Bahasa Daerah | 48 |
+| `20270101190000_lms_arts_movement_expansion_2.sql` | Seni dan Budaya, PJOK | 42 |
+| `20270101191000_lms_informatika_path_expansion_2.sql` | Informatika kelas 7–9 | 6 |
+| **Jumlah** |  | **223** |
+
+`20270101192000_lms_reasoning_stage_repair.sql` memperbaiki tahap Nalar pada 105 pos perluasan inti, Pancasila/bahasa, dan Informatika yang telah ada. Petunjuk berpikir kini terpisah dari pembahasan jawaban yang muncul setelah siswa menjawab. Ini juga menghilangkan pengungkapan kunci sebelum tantangan pada materi yang sebelumnya mengulang pertanyaan yang sama.
+
+## Cakupan dan batas tiap mapel
+
+| Mapel | Arah materi yang sudah diperluas | Batas yang tetap perlu dijaga |
 |---|---|---|
-| Matematika | Bilangan, aljabar, pengukuran, geometri, analisis data dan peluang, disertai penalaran/pemecahan masalah | Gelombang inti menambah dua pos tiap kelas, termasuk data, sudut, skala, aljabar, grafik, volume, kesebangunan, dan peluang. Total menjadi 3–8 per kelas; jalur belum mencakup seluruh elemen dan prasyarat secara konsisten. |
-| Bahasa Indonesia | Menyimak; membaca dan memirsa; berbicara dan mempresentasikan; menulis; bahasa, sastra, dan bernalar | Satu pos ditambahkan per kelas tentang menulis runtut, merangkum, sumber, diskusi, perbandingan bukti, dan tanggapan argumen. Total menjadi 6–8; praktik menyimak dan presentasi tetap perlu diperluas. |
-| Bahasa Inggris | Menyimak–berbicara; membaca–memirsa; menulis–mempresentasikan, berkembang dari konteks keseharian | Dua pos ditambahkan per kelas sepanjang dua gelombang. Total menjadi 4–5; jalur masih kekurangan praktik lisan dan teks yang lebih beragam. |
-| IPAS kelas 4–6 | Keterampilan inkuiri serta konsep alam dan sosial yang terintegrasi | Tiga pos ditambahkan tiap kelas sehingga total empat. Ini memperluas ekosistem, bahan, energi, Bumi, tubuh, listrik, lingkungan, dan Bulan; domain sosial dan keterampilan proses masih perlu diperluas. |
-| IPA kelas 7–9 | Pemahaman sains dan keterampilan proses/inkuiri lintas fisika, kimia, biologi, serta bumi dan antariksa | Tiga pos ditambahkan tiap kelas sehingga total empat. Topik mencakup klasifikasi/materi/gaya; organ/energi/ekosistem; pewarisan/gelombang/bioteknologi. Praktik inkuiri dan beberapa domain masih kurang. |
-| IPS kelas 7–9 | Keruangan/geografi, sejarah, kehidupan sosial, ekonomi, dan keterampilan membaca bukti | Tiga pos ditambahkan tiap kelas sehingga total empat. Peta/sumber/sebab-akibat/perdagangan/data penduduk ditambahkan; cakupan sejarah, sosial, ekonomi, dan geografi belum menjadi jalur penuh. |
-| Pendidikan Pancasila | Pancasila, UUD NRI 1945, Bhinneka Tunggal Ika, dan NKRI | Empat pos ditambahkan tiap kelas. Total menjadi lima; hak/tanggung jawab, keberagaman, musyawarah, aturan, dan partisipasi mulai tercakup, tetapi urutan CP dan aktivitas kewargaan masih perlu diperdalam. |
-| Bahasa Daerah | Kompetensi bahasa/sastra berdasarkan bahasa dan kebijakan daerah | Hanya 1 pos per kelas. Bank saat ini memuat contoh beberapa ragam bahasa, jadi tidak boleh mengklaim satu jalur universal untuk semua daerah. |
-| Seni dan Budaya | Apresiasi, kreasi, refleksi, dan dampak pada cabang seni yang dipilih satuan pendidikan | Hanya 1 pos per kelas. Jalur perlu menjelaskan cakupan cabang seni dan tidak menyamakan semua cabang menjadi hafalan fakta. |
-| PJOK | Gerak dan permainan, kebugaran, aktivitas ritmik/senam, kesehatan, keselamatan, dan keputusan aktivitas aman | Tiga pos per kelas adalah awal; perlu dipastikan semua elemen fase dan praktik aman terwakili. Materi aplikasi tetap konseptual, bukan pengganti instruksi praktik guru. |
+| Matematika | Bilangan, pecahan/desimal, pengukuran, rasio, data, geometri, persamaan, peluang, dan pemodelan. | Materi bertahap mengikuti cakupan fase, tetapi daftar delapan pos per kelas bukan seluruh latihan atau ATP matematika sekolah. Bank soal tetap terpisah dan lebih besar. |
+| Bahasa Indonesia | Gagasan utama, ringkasan, sumber, paragraf, tokoh dan bukti cerita, sudut pandang, revisi, sintesis, dan argumen. | Keterampilan menyimak, berdiskusi, presentasi, sastra, dan menulis memerlukan tugas terbuka serta praktik, bukan hanya pilihan ganda. |
+| Bahasa Inggris | Informasi teks pendek, urutan instruksi, rutinitas, perbandingan, arah, pengumuman, sebab-akibat, narasi, permintaan formal, dan pemeriksaan sumber. | Jalur ini adalah fondasi tertulis. Mendengarkan dan berbicara harus disertai audio, interaksi, serta umpan balik penggunaan bahasa yang belum disediakan pada seluruh pos. |
+| IPAS / IPA / IPS | Inkuiri dasar, lingkungan, energi dan tubuh; sains lintas fisika/kimia/biologi; peta, sumber, ekonomi, penduduk, sejarah dan keberlanjutan. | Praktikum sains dan kerja lapangan IPS tidak dapat digantikan oleh bacaan atau soal pilihan ganda. Guru perlu menghubungkan pos dengan pengamatan nyata. |
+| Pendidikan Pancasila | Aturan, hak dan tanggung jawab, musyawarah, keberagaman, konstitusi, layanan publik, partisipasi, dan penilaian kebijakan. | Pengetahuan kewargaan perlu dipadukan dengan dialog dan tindakan partisipatif di lingkungan siswa. |
+| Bahasa Daerah | Menyimak, konteks, ungkapan, tulisan, variasi, tradisi lisan, sumber, dokumentasi, dan perubahan bahasa. | Contoh bahasa serta pedoman **wajib disesuaikan dengan bahasa/daerah sekolah**. Jalur generik tidak dapat mewakili semua bahasa daerah; kosakata atau aksara khusus memerlukan varian lokal. |
+| Seni dan Budaya | Mengamati unsur karya, pola, bunyi, ruang, pertunjukan, komposisi, kritik berbukti, adaptasi dan atribusi. | Cabang seni yang dipilih sekolah berbeda. Pos teks tidak menggantikan penciptaan karya, latihan, apresiasi langsung, atau penilaian proses. |
+| PJOK | Keseimbangan, gerak, permainan, pemanasan, hidrasi, strategi, pemulihan, keselamatan, bukti kesehatan, dan inklusi. | Aktivitas fisik perlu menyesuaikan kemampuan dan lingkungan. Pos ini tidak menggantikan praktik terawasi atau nasihat tenaga kesehatan. |
+| Informatika | Pemikiran komputasional, pemodelan, algoritma, data, jaringan, debugging, keamanan, privasi, dan evaluasi solusi. | Jalur produk diturunkan dari CP Fase D. Proyek praktik masih perlu memberi ruang membuat, menguji, dan menjelaskan artefak siswa. |
 
-## Kesenjangan katalog yang memengaruhi klaim “lengkap”
+## Pemeriksaan kualitas yang dijalankan
 
-1. **Informatika kelas 7–9 baru mulai tercakup.** Migration `20270101181000_lms_informatika_fase_d.sql` menambah enam pos per kelas untuk berpikir komputasional, data, sistem, jaringan, keamanan/etika, dan proses rekayasa. Ini adalah urutan inti produk turunan CP Fase D, belum klaim seluruh kemungkinan ATP atau proyek Informatika.
-   Jalur itu disertai 126 soal awal (42 per kelas) di migration `20270101182000_seed_informatika_question_bank.sql`; jumlah ini belum mencapai sasaran produk 400 soal per mapel per kelas.
-2. **Pendidikan Agama dan Budi Pekerti belum ada.** CP memiliki jalur berbeda menurut agama/kepercayaan. Keputusan 020 Tahun 2026 hanya mengubah CP agama dan budi pekerti. Satu konten generik lintas agama tidak layak dibuat; setiap jalur harus menjaga ajaran, istilah, dan sumber tradisinya.
-3. **Muatan lokal tidak seragam secara nasional.** Cakupan Bahasa Daerah perlu memiliki penanda bahasa/daerah yang jelas. Sampai pilihan wilayah tersedia, materi yang ada harus menyatakan ragam yang digunakan pada tiap pos.
+Pengujian PostgreSQL lokal memakai PGlite untuk migration dan validasi RLS yang ada. Gelombang ini memeriksa jumlah tiap batch, distribusi kelas–mapel, enam tahap setiap pos, empat opsi, kecocokan kunci dengan opsi, referensi CP, dan idempotensi migration. Pengujian tambahan memastikan petunjuk Nalar tidak sama dengan umpan balik jawaban sebelum siswa mengirim jawaban.
 
-## Definisi selesai untuk rilis jalur inti
+Tes tersebut membuktikan konsistensi struktur data dan penerapan migration pada database uji. Tes **tidak** membuktikan sendiri bahwa setiap uraian faktual cocok dengan seluruh buku ajar daerah, mutu praktik terbuka, atau kesesuaian lokal semua sekolah. Karena itu, laporan ini membedakan “jalur produk terisi” dari “seluruh kurikulum nasional selesai”.
 
-Jalur inti tidak dinyatakan selesai hanya karena seluruh tujuan yang kebetulan ada di database sudah memiliki pos. Kriteria yang digunakan untuk pekerjaan lanjut:
+## Kriteria dan sumber
 
-- Setiap kelas 4–9 dan setiap mapel yang ditawarkan memiliki urutan pos terbit tanpa lubang.
-- Setiap elemen atau domain CP mapel tercakup oleh setidaknya satu tujuan terukur yang ditautkan ke pos tertentu.
-- Urutan kelas tidak mengulang satu topik dengan label berbeda; prasyarat dan peningkatan dari konkret ke abstrak terlihat.
-- Setiap pos mengajarkan satu gagasan terfokus dengan penjelasan yang benar, contoh yang dikerjakan, tantangan yang menguji gagasan yang sama, pembahasan yang menunjukkan alasan, dan rujukan yang dapat ditelusuri.
-- Keterampilan praktik yang tidak dapat dinilai dengan pilihan ganda diberi aktivitas/panduan yang sesuai, bukan dipaksa menjadi fakta hafalan.
-- Mata pelajaran, bahasa daerah, atau varian agama yang belum dibangun disebut sebagai gap katalog dan tidak dihitung sebagai cakupan selesai.
+- Setiap jalur mapel yang ditawarkan pada kelasnya terisi dan urutannya tidak mempunyai lubang.
+- Tiap pos memiliki gagasan fokus, contoh, tantangan, petunjuk, umpan balik, dan sumber kurikulum.
+- Kesulitan dan konteks meningkat menurut fase; kegiatan yang memerlukan praktik diberi batas keselamatan dan tidak dipaksakan menjadi hafalan.
+- Bahasa daerah dan praktik seni/PJOK disesuaikan dengan konteks sekolah.
+- Mata pelajaran agama dan cakupan lokal yang belum disusun disebut sebagai pekerjaan tersisa, bukan dihitung sebagai lengkap.
 
-## Sumber kurikulum
-
-- Keputusan Kepala BSKAP Nomor 046/H/KR/2025, *Capaian Pembelajaran pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah*: https://bpmpbabel.kemendikdasmen.go.id/PPID/wp-content/uploads/2025/07/KepKaBSKAP-046_2025-ttg-CP.pdf
-- BKPDM, 23 Juni 2026, *Capaian Pembelajaran Baru Telah Terbit, yang Berubah Hanya Mata Pelajaran Agama dan Budi Pekerti*: https://bkpdm.kemendikdasmen.go.id/publikasi/capaian-pembelajaran-baru-telah-terbit-yang-berubah-hanya-mata-pelajaran-agama-dan-budi-pekerti
-
-## Catatan pemetaan
-
-Pemetaan kelas per kelas di Misi Nusantara adalah rancangan urutan belajar produk yang diturunkan dari CP fase, bukan kutipan ATP resmi yang berlaku sama untuk semua sekolah. Sekolah dan pemerintah daerah dapat mengurutkan tujuan secara berbeda sesuai kondisi, bahasa daerah, dan kebutuhan murid.
+Rujukan utama adalah [Keputusan Kepala BSKAP Nomor 046/H/KR/2025 tentang Capaian Pembelajaran](https://kurikulum.kemendikdasmen.go.id/file/1753929861_manage_file.pdf). Dokumen tersebut menetapkan CP per fase, sehingga pemetaan kelas pada Misi Nusantara merupakan rancangan jalur produk, bukan ATP resmi tunggal untuk semua sekolah.
