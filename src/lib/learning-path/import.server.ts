@@ -21,7 +21,11 @@ export type LearningLabConfig =
       length_cm: number;
       width_cm: number;
       height_cm: number;
-    };
+    }
+  | { type: "area_grid"; title: string; length_cm: number; width_cm: number }
+  | { type: "pythagoras"; title: string; leg_a: number; leg_b: number }
+  | { type: "quadratic_graph"; title: string; coefficient_a: number; coefficient_b: number; constant: number }
+  | { type: "electric_circuit"; title: string; voltage_v: number; resistance_ohm: number };
 
 interface LearningActivityBase {
   question: string;
@@ -167,6 +171,23 @@ function validateStages(value: unknown): value is LearningStage[] {
           || (lab.initial_shape !== "cube" && lab.initial_shape !== "cuboid")
           || dimensions.some((dimension) => typeof dimension !== "number" || !Number.isInteger(dimension) || dimension < 1 || dimension > 12)
           || (lab.initial_shape === "cube" && new Set(dimensions).size !== 1)) return false;
+      } else if (lab.type === "area_grid") {
+        const dimensions = [lab.length_cm, lab.width_cm];
+        if (!hasOnlyKeys(lab, ["type", "title", "length_cm", "width_cm"])
+          || dimensions.some((dimension) => typeof dimension !== "number" || !Number.isInteger(dimension) || dimension < 1 || dimension > 12)) return false;
+      } else if (lab.type === "pythagoras") {
+        const legs = [lab.leg_a, lab.leg_b];
+        if (!hasOnlyKeys(lab, ["type", "title", "leg_a", "leg_b"])
+          || legs.some((leg) => typeof leg !== "number" || !Number.isInteger(leg) || leg < 3 || leg > 12)) return false;
+      } else if (lab.type === "quadratic_graph") {
+        if (!hasOnlyKeys(lab, ["type", "title", "coefficient_a", "coefficient_b", "constant"])
+          || typeof lab.coefficient_a !== "number" || !Number.isInteger(lab.coefficient_a) || lab.coefficient_a < -3 || lab.coefficient_a > 3 || lab.coefficient_a === 0
+          || typeof lab.coefficient_b !== "number" || !Number.isInteger(lab.coefficient_b) || lab.coefficient_b < -10 || lab.coefficient_b > 10
+          || typeof lab.constant !== "number" || !Number.isInteger(lab.constant) || lab.constant < -10 || lab.constant > 10) return false;
+      } else if (lab.type === "electric_circuit") {
+        if (!hasOnlyKeys(lab, ["type", "title", "voltage_v", "resistance_ohm"])
+          || typeof lab.voltage_v !== "number" || !Number.isInteger(lab.voltage_v) || lab.voltage_v < 1 || lab.voltage_v > 12
+          || typeof lab.resistance_ohm !== "number" || !Number.isInteger(lab.resistance_ohm) || lab.resistance_ohm < 1 || lab.resistance_ohm > 24) return false;
       } else return false;
     }
     if (record.key === "terapkan") {

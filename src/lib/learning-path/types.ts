@@ -17,7 +17,11 @@ export type LearningLabView =
       length_cm: number;
       width_cm: number;
       height_cm: number;
-    };
+    }
+  | { type: "area_grid"; title: string; length_cm: number; width_cm: number }
+  | { type: "pythagoras"; title: string; leg_a: number; leg_b: number }
+  | { type: "quadratic_graph"; title: string; coefficient_a: number; coefficient_b: number; constant: number }
+  | { type: "electric_circuit"; title: string; voltage_v: number; resistance_ohm: number };
 
 interface LearningActivityBase {
   question: string;

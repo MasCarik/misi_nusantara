@@ -2,6 +2,7 @@
 
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { LearningLabView } from "@/lib/learning-path/types";
+import { AreaGridLab, ElectricCircuitLab, PythagorasLab, QuadraticGraphLab } from "@/components/learning/InteractiveSubjectLabs";
 
 const placeNames = ["Ribuan", "Ratusan", "Puluhan", "Satuan"];
 const placeValues = [1000, 100, 10, 1];
@@ -309,5 +310,9 @@ export function ExplorationLab({ lab }: { lab: LearningLabView }) {
     case "balance_equation": return <BalanceEquationLab lab={lab} />;
     case "source_check": return <SourceCheckLab lab={lab} />;
     case "solid_geometry": return <SolidGeometryLab lab={lab} />;
+    case "area_grid": return <AreaGridLab lab={lab} />;
+    case "pythagoras": return <PythagorasLab lab={lab} />;
+    case "quadratic_graph": return <QuadraticGraphLab lab={lab} />;
+    case "electric_circuit": return <ElectricCircuitLab lab={lab} />;
   }
 }

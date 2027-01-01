@@ -49,3 +49,7 @@ Tabel materi dan progres tidak memiliki hak akses langsung untuk `authenticated`
 ## Batas implementasi saat ini
 
 Peta dapat menampilkan semua pilihan kelas dan mapel yang sah. Jalur yang belum memiliki materi terbit menampilkan status persiapan, bukan materi contoh otomatis atau jumlah pos fiktif. Cakupan materi setiap kelas dan mata pelajaran bertambah melalui kurasi dan impor editorial; satu contoh CSV tidak berarti seluruh katalog telah terisi. Jawaban aktivitas interaktif dinilai benar/salah oleh server untuk keperluan melanjutkan pos, tetapi belum menghasilkan rekam penguasaan kompetensi. Latihan soal tetap menjadi pengalaman terpisah dan belum dibatasi otomatis ke tujuan belajar pos yang baru selesai.
+
+## Laboratorium interaktif lintas materi
+
+Migration `20270101160000_lms_interactive_subject_labs.sql` adds validated configurations and curriculum-linked lessons for grade 4 area/perimeter, grade 8 Pythagorean theorem, grade 9 quadratic functions, and grade 9 ideal series circuits. Each model exposes a small set of controls and updates its diagram and calculation together. The circuit is explicitly labeled as a conceptual ideal model, not an instruction for building a real circuit. These labs support exploration; the lesson explanation and application check remain the learning sequence.
