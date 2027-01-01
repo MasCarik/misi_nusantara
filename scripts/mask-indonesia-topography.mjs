@@ -16,26 +16,24 @@ const maskSvg = coastlineSvg.replace(
   groupTag,
   '<g fill="#ffffff" fill-opacity="1" stroke="none">'
 );
-const { data: maskPixels, info: maskInfo } = await sharp(Buffer.from(maskSvg))
-  .resize(1800, 660)
-  .ensureAlpha()
-  .raw()
-  .toBuffer({ resolveWithObject: true });
-const { data: terrainPixels, info: terrainInfo } = await sharp(terrainSourcePath)
-  .ensureAlpha()
-  .raw()
-  .toBuffer({ resolveWithObject: true });
-
-if (maskInfo.width !== terrainInfo.width || maskInfo.height !== terrainInfo.height) {
-  throw new Error("Mask garis pantai dan raster topografi tidak sejajar.");
+const terrainInfo = await sharp(terrainSourcePath).metadata();
+if (!terrainInfo.width || !terrainInfo.height) {
+  throw new Error("Ukuran raster topografi tidak dapat dibaca.");
 }
 
-for (let pixel = 0; pixel < terrainInfo.width * terrainInfo.height; pixel += 1) {
-  const offset = pixel * 4;
-  terrainPixels[offset + 3] = maskPixels[offset + 3];
-}
+// Render the SVG at its viewBox aspect ratio, then create a single-channel
+// alpha mask. Supplying both dimensions to resize avoids sharp's SVG default
+// 300×150 viewport from distorting the coastline mask before it is applied.
+const mask = await sharp(Buffer.from(maskSvg), { density: 180 })
+  .resize(terrainInfo.width, terrainInfo.height, { fit: "fill" })
+  .flatten({ background: "#000000" })
+  .greyscale()
+  .threshold(1)
+  .png()
+  .toBuffer();
 
-await sharp(terrainPixels, { raw: terrainInfo })
+await sharp(terrainSourcePath)
+  .joinChannel(mask)
   .webp({ quality: 90, alphaQuality: 92, effort: 5 })
   .toFile(terrainTempPath);
 await rename(terrainTempPath, terrainPath);

@@ -43,6 +43,13 @@ try {
   await db.exec(await sql("supabase/migrations/20261230150000_phase_2_authenticated_session_rpc.sql"));
   await db.exec(await sql("supabase/migrations/20261231100000_private_profile_avatars.sql"));
 
+  const userA = "10000000-0000-0000-0000-000000000001";
+  const userB = "10000000-0000-0000-0000-000000000002";
+  const teacher = "10000000-0000-0000-0000-000000000003";
+  const requestA = "20000000-0000-0000-0000-000000000001";
+  const requestB = "20000000-0000-0000-0000-000000000002";
+  const requestC = "20000000-0000-0000-0000-000000000003";
+
   await db.exec(`
     insert into public.subjects (id) values ('ipas'), ('ips');
     insert into public.questions
@@ -61,12 +68,71 @@ try {
       ('sabang-2', 'ipas', 4, 2, 'multiple_choice', true, 'expedition-sabang'),
       ('sabang-3', 'ipas', 4, 2, 'multiple_choice', true, 'expedition-sabang'),
       ('sabang-4', 'ipas', 4, 2, 'multiple_choice', true, 'expedition-sabang'),
-      ('sabang-5', 'ipas', 4, 2, 'multiple_choice', true, 'expedition-sabang');
+      ('sabang-5', 'ipas', 4, 2, 'multiple_choice', true, 'expedition-sabang'),
+      ('palembang-1', 'ipas', 4, 2, 'multiple_choice', true, 'expedition-palembang'),
+      ('palembang-2', 'ipas', 4, 2, 'multiple_choice', true, 'expedition-palembang'),
+      ('palembang-3', 'ipas', 4, 2, 'multiple_choice', true, 'expedition-palembang'),
+      ('palembang-4', 'ipas', 4, 2, 'multiple_choice', true, 'expedition-palembang'),
+      ('palembang-5', 'ipas', 4, 2, 'multiple_choice', true, 'expedition-palembang'),
+      ('palembang-6', 'ipas', 4, 1, 'multiple_choice', true, 'expedition-palembang'),
+      ('jakarta-1', 'ipas', 4, 2, 'multiple_choice', true, 'expedition-jakarta'),
+      ('jakarta-2', 'ipas', 4, 2, 'multiple_choice', true, 'expedition-jakarta'),
+      ('jakarta-3', 'ipas', 4, 2, 'multiple_choice', true, 'expedition-jakarta'),
+      ('jakarta-4', 'ipas', 4, 2, 'multiple_choice', true, 'expedition-jakarta'),
+      ('jakarta-5', 'ipas', 4, 2, 'multiple_choice', true, 'expedition-jakarta'),
+      ('jakarta-6', 'ipas', 4, 1, 'multiple_choice', true, 'expedition-jakarta');
     insert into public.question_keys (question_id, correct_option_id)
     select id, 'A' from public.questions;
     insert into public.expedition_stops (stop_id, sequence_number)
-    values ('sabang', 1), ('merauke', 24);
+    values
+      ('sabang', 1), ('banda-aceh', 2), ('medan', 3), ('palembang', 4),
+      ('jakarta', 5), ('bandung', 6), ('yogyakarta', 7), ('denpasar', 8),
+      ('pontianak', 9), ('palangka-raya', 10), ('banjarmasin', 11),
+      ('samarinda', 12), ('makassar', 13), ('palu', 14), ('gorontalo', 15),
+      ('manado', 16), ('mataram', 17), ('bima', 18), ('labuan-bajo', 19),
+      ('kupang', 20), ('ambon', 21), ('ternate', 22), ('jayapura', 23),
+      ('merauke', 24);
   `);
+
+  // Recreate the affected production shape: the first three stops are in the
+  // ledger, while a completed Palembang session has valid manifest/attempts
+  // but no progress row because the replaced completion RPC forgot to insert it.
+  await db.exec(`
+    insert into public.game_sessions
+      (id, user_id, mode, grade_level, seed, config, status, started_at, completed_at)
+    values
+      ('40000000-0000-0000-0000-000000000001', '${userA}', 'quick_mission', 4, 1, '{}', 'completed', now(), now()),
+      ('40000000-0000-0000-0000-000000000002', '${userA}', 'quick_mission', 4, 2, '{}', 'completed', now(), now()),
+      ('40000000-0000-0000-0000-000000000003', '${userA}', 'quick_mission', 4, 3, '{}', 'completed', now(), now());
+    insert into public.expedition_progress (user_id, stop_id, session_id)
+    values
+      ('${userA}', 'sabang', '40000000-0000-0000-0000-000000000001'),
+      ('${userA}', 'banda-aceh', '40000000-0000-0000-0000-000000000002'),
+      ('${userA}', 'medan', '40000000-0000-0000-0000-000000000003');
+  `);
+
+  await setActor(userA);
+  const legacyPalembangSession = (await db.query(
+    "select session_id from public.start_game_session($1, 'quick_mission', 4::smallint, 'ipas', 'palembang') limit 1",
+    ["20000000-0000-0000-0000-000000000004"]
+  )).rows[0].session_id;
+  const legacyPalembangAnswers = (await db.query(
+    "select question_id from public.get_session_manifest($1) order by item_index",
+    [legacyPalembangSession]
+  )).rows.map((row) => ({ questionId: row.question_id, response: "A" }));
+  await db.query("select public.record_session_attempts($1, $2::jsonb)", [legacyPalembangSession, JSON.stringify(legacyPalembangAnswers)]);
+  check((await db.query("select public.complete_session($1) as completed", [legacyPalembangSession])).rows[0].completed === true, "legacy completion RPC closes Palembang session");
+  check((await db.query("select count(*)::integer as count from public.expedition_progress where user_id = $1 and stop_id = 'palembang'", [userA])).rows[0].count === 0, "legacy defect leaves completed Palembang out of the ledger");
+  await resetRole();
+
+  await db.exec(await sql("supabase/migrations/20270101090000_restore_expedition_progress_on_completion.sql"));
+
+  const backfilledPalembang = (await db.query(`
+    select count(*)::integer as count
+    from public.expedition_progress
+    where user_id = $1 and stop_id = 'palembang'
+  `, [userA])).rows[0].count;
+  check(backfilledPalembang === 1, "valid completed Palembang session is restored to the progress ledger");
 
   const anonCanStart = (await db.query(`
     select has_function_privilege('anon',
@@ -107,12 +173,6 @@ try {
     rpcArguments === "{request_id,target_mode,target_grade_level,target_subject_id,target_expedition_stop_id}",
     "start RPC accepts no target user or client manifest fields"
   );
-
-  const userA = "10000000-0000-0000-0000-000000000001";
-  const userB = "10000000-0000-0000-0000-000000000002";
-  const teacher = "10000000-0000-0000-0000-000000000003";
-  const requestA = "20000000-0000-0000-0000-000000000001";
-  const requestB = "20000000-0000-0000-0000-000000000002";
 
   await setActor(userA, "anon");
   await rejects("anon session start is denied", () =>
@@ -234,6 +294,20 @@ try {
   await rejects("expedition cannot skip directly to Merauke", () =>
     db.query("select * from public.start_game_session($1, 'quick_mission', 4::smallint, 'ipas', 'merauke')", ["20000000-0000-0000-0000-000000000003"])
   );
+
+  const jakartaSession = (await db.query(
+    "select session_id from public.start_game_session($1, 'quick_mission', 4::smallint, 'ipas', 'jakarta') limit 1",
+    [requestC]
+  )).rows[0].session_id;
+  const jakartaManifest = (await db.query(
+    "select question_id from public.get_session_manifest($1) order by item_index",
+    [jakartaSession]
+  )).rows.map((row) => ({ questionId: row.question_id, response: "A" }));
+  check(jakartaManifest.length === 5, "Jakarta becomes playable immediately after recovered Palembang progress");
+  await db.query("select public.record_session_attempts($1, $2::jsonb)", [jakartaSession, JSON.stringify(jakartaManifest)]);
+  check((await db.query("select public.complete_session($1) as completed", [jakartaSession])).rows[0].completed === true, "completing Jakarta writes the next progress row");
+  check((await db.query("select count(*)::integer as count from public.expedition_progress where user_id = $1 and stop_id = 'jakarta'", [userA])).rows[0].count === 1, "Jakarta appears exactly once after completion");
+  check((await db.query("select public.complete_session($1) as completed", [jakartaSession])).rows[0].completed === true, "expedition completion retry remains idempotent");
   await resetRole();
 
   await db.exec(`

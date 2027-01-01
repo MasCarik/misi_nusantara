@@ -51,6 +51,7 @@ import {
 } from "@/lib/game/guest-stats";
 import {
   EXPEDITION_STOPS,
+  getFollowingExpeditionStop,
   type ExpeditionStop,
 } from "@/lib/expedition/itinerary";
 import { createExpeditionMission } from "@/lib/missions/expedition";
@@ -1075,7 +1076,7 @@ export function GameClient({
     const isStrong = percent >= 80;
     const isPassing = percent >= 60;
     const nextExpeditionStop = expeditionStop
-      ? EXPEDITION_STOPS[expeditionStop.order]
+      ? getFollowingExpeditionStop(expeditionStop)
       : undefined;
 
     // Kasus tepi: seluruh soal kehabisan waktu sehingga tidak ada yang

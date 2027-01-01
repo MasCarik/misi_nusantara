@@ -16,28 +16,25 @@ import {
   getNextExpeditionStop,
   getExpeditionStop,
   normalizeCompletedExpeditionStops,
+  projectExpeditionStop,
 } from "@/lib/expedition/itinerary";
-
-const ROUTE_PATH =
-  "M47.7 31.2C91 45 146 109 194.7 151.8C245 190 280 260 323 301.7C380 330 453 350 524.5 350.9C565 345 595 298 625.2 277.1C690 253 762 245 836.2 245.7C930 240 1030 218 1136 218.9C1135 265 1131 310 1128.8 353.1";
-
-interface RoutePoint {
-  x: number;
-  y: number;
-}
 export function ExpeditionJourney() {
   const [completedStopIds, setCompletedStopIds] = useState<string[]>([]);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isConnected, setIsConnected] = useState(false);
   const [progressError, setProgressError] = useState<string | null>(null);
   const isAuthenticatedRef = useRef(false);
-  const routeRef = useRef<SVGPathElement>(null);
   const seenSignals = useRef(new Set<string>());
-  const [travelerPosition, setTravelerPosition] = useState({ x: 4, y: 7 });
-  const [stopPositions, setStopPositions] = useState<RoutePoint[]>([]);
   const orderedCompletedStops =
     normalizeCompletedExpeditionStops(completedStopIds);
   const completedCount = orderedCompletedStops.length;
+  const stopPositions = EXPEDITION_STOPS.map(projectExpeditionStop);
+  const travelerPosition =
+    stopPositions[Math.min(completedCount, stopPositions.length - 1)] ??
+    stopPositions[0]!;
+  const routePath = stopPositions
+    .map((point, index) => `${index === 0 ? "M" : "L"}${point.x} ${point.y}`)
+    .join(" ");
   const progress = completedCount / EXPEDITION_STOPS.length;
   const progressPercent = Math.round(progress * 100);
   const nextStop = getNextExpeditionStop(orderedCompletedStops);
@@ -152,27 +149,6 @@ export function ExpeditionJourney() {
     };
   }, [refreshProgress]);
 
-  useEffect(() => {
-    const route = routeRef.current;
-    if (!route) return;
-
-    const totalLength = route.getTotalLength();
-    setStopPositions(
-      EXPEDITION_STOPS.map((_, index) => {
-        const point = route.getPointAtLength(
-          (totalLength * index) / (EXPEDITION_STOPS.length - 1)
-        );
-        return { x: point.x, y: point.y };
-      })
-    );
-
-    const point = route.getPointAtLength(totalLength * progress);
-    setTravelerPosition({
-      x: (point.x / 1200) * 100,
-      y: (point.y / 440) * 100,
-    });
-  }, [progress]);
-
   return (
     <section
       id="jalur-ekspedisi"
@@ -232,7 +208,7 @@ export function ExpeditionJourney() {
           className="absolute inset-0 h-full w-full overflow-visible"
         >
           <path
-            d={ROUTE_PATH}
+            d={routePath}
             fill="none"
             stroke="#e8f7ef"
             strokeOpacity=".52"
@@ -240,19 +216,23 @@ export function ExpeditionJourney() {
             strokeDasharray="3 9"
             strokeLinecap="round"
           />
-          <path
-            ref={routeRef}
-            d={ROUTE_PATH}
-            fill="none"
-            pathLength="100"
-            stroke="#d8fa72"
-            strokeWidth="4"
-            strokeDasharray={`${progressPercent} ${100 - progressPercent}`}
-            strokeLinecap="round"
-            className="drop-shadow-[0_0_5px_rgba(216,250,114,0.55)]"
-          />
-          <circle cx="47.7" cy="31.2" r="6" fill="#d8fa72" />
-          <circle cx="1128.8" cy="353.1" r="6" fill="#d8fa72" />
+          {stopPositions.slice(1).map((point, index) => {
+            const from = stopPositions[index];
+            if (!from || index + 1 > completedCount) return null;
+            return (
+              <line
+                key={`completed-route-${index}`}
+                x1={from.x}
+                y1={from.y}
+                x2={point.x}
+                y2={point.y}
+                stroke="#d8fa72"
+                strokeWidth="4"
+                strokeLinecap="round"
+                className="drop-shadow-[0_0_5px_rgba(216,250,114,0.55)]"
+              />
+            );
+          })}
         </svg>
 
         {stopPositions.map((point, index) => {
@@ -284,7 +264,10 @@ export function ExpeditionJourney() {
             top: `${(point.y / 440) * 100}%`,
           };
 
-          return isAvailable ? (
+          // Keep one active hit target on the map so nearby city markers do
+          // not compete for the same tap area. Completed stops can be replayed
+          // from their chapter list below.
+          return index === completedCount ? (
             <Link
               key={stop.id}
               href={`/play?ekspedisi=${stop.id}`}
@@ -349,7 +332,7 @@ export function ExpeditionJourney() {
         </p>
       ) : null}
       <p className="relative z-10 mt-2 text-[11px] leading-5 text-white/60">
-        Pilih Sabang atau pos aktif pada peta untuk memulai. Pos yang sudah tuntas dapat dimainkan ulang.
+        Pilih pos aktif pada peta untuk melanjutkan. Pos yang sudah tuntas dapat dimainkan ulang dari daftar bab.
       </p>
 
       <div className="relative z-10 mt-5 grid gap-4 lg:grid-cols-[minmax(240px,0.85fr)_minmax(0,1.15fr)]">
@@ -401,11 +384,8 @@ export function ExpeditionJourney() {
                 const order = (chapter.order - 1) * 4 + stopIndex + 1;
                 const isComplete = order <= completedCount;
                 const isNext = order === completedCount + 1;
-                return (
-                  <li
-                    key={stop.id}
-                    className="rounded-lg border border-white/10 bg-black/10 p-3"
-                  >
+                const stopContent = (
+                  <>
                     <p className="text-xs font-bold">
                       {order}. {stop.name}
                       <span className="ml-1 font-medium text-white/60">
@@ -414,11 +394,28 @@ export function ExpeditionJourney() {
                     </p>
                     <p className="mt-1 text-[10px] font-extrabold uppercase tracking-wider text-[#d8fa72]">
                       {isComplete
-                        ? "Tuntas"
+                        ? "Mainkan ulang"
                         : isNext
                           ? "Pos berikutnya"
                           : "Terkunci"}
                     </p>
+                  </>
+                );
+                return (
+                  <li
+                    key={stop.id}
+                    className="rounded-lg border border-white/10 bg-black/10"
+                  >
+                    {isComplete || isNext ? (
+                      <Link
+                        href={`/play?ekspedisi=${stop.id}`}
+                        className="block rounded-lg p-3 transition hover:bg-white/[0.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d8fa72]"
+                      >
+                        {stopContent}
+                      </Link>
+                    ) : (
+                      <div className="p-3">{stopContent}</div>
+                    )}
                   </li>
                 );
               })}
