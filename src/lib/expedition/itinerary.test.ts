@@ -5,7 +5,9 @@ import {
   EXPEDITION_CHAPTERS,
   EXPEDITION_MAP_BOUNDS,
   EXPEDITION_STOPS,
+  getCompletedExpeditionRouteSegments,
   getExpeditionStop,
+  getExpeditionTravelerStop,
   getFollowingExpeditionStop,
   getNextExpeditionStop,
   normalizeCompletedExpeditionStops,
@@ -62,6 +64,25 @@ describe("expedition itinerary", () => {
     expect(jakartaPoint.x).toBeGreaterThan(palembangPoint.x);
     expect(jakartaPoint.y).toBeGreaterThan(palembangPoint.y);
     expect(jakartaPoint.x).toBeGreaterThan(300);
+  });
+
+  it("keeps the explorer at the last completed stop, beginning at Sabang", () => {
+    expect(getExpeditionTravelerStop(0).id).toBe("sabang");
+    expect(getExpeditionTravelerStop(4).id).toBe("palembang");
+    expect(getExpeditionTravelerStop(24).id).toBe("merauke");
+  });
+
+  it("draws completed route only through the last completed stop", () => {
+    expect(getCompletedExpeditionRouteSegments(0)).toHaveLength(0);
+    expect(getCompletedExpeditionRouteSegments(4).map(({ to }) => to.id)).toEqual([
+      "banda-aceh",
+      "medan",
+      "palembang",
+    ]);
+    expect(getCompletedExpeditionRouteSegments(4).at(-1)?.to.id).toBe(
+      "palembang"
+    );
+    expect(getCompletedExpeditionRouteSegments(24)).toHaveLength(23);
   });
 
   it("keeps every stop coordinate consistent with its itinerary order", () => {

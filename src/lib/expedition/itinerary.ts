@@ -276,6 +276,33 @@ export function getFollowingExpeditionStop(
   return EXPEDITION_STOPS[stop.order];
 }
 
+/** The explorer rests on the last completed stop; before the first completion it starts at Sabang. */
+export function getExpeditionTravelerStop(
+  completedCount: number
+): ExpeditionStop {
+  const safeCount = Number.isFinite(completedCount)
+    ? Math.max(0, Math.floor(completedCount))
+    : 0;
+  const index = Math.max(
+    0,
+    Math.min(safeCount, EXPEDITION_STOPS.length) - 1
+  );
+  return EXPEDITION_STOPS[index] ?? EXPEDITION_STOPS[0]!;
+}
+
+/** Route segments end at the last stop that has actually been completed. */
+export function getCompletedExpeditionRouteSegments(
+  completedCount: number
+): Array<{ from: ExpeditionStop; to: ExpeditionStop }> {
+  const safeCount = Number.isFinite(completedCount)
+    ? Math.max(0, Math.min(Math.floor(completedCount), EXPEDITION_STOPS.length))
+    : 0;
+  return Array.from({ length: Math.max(0, safeCount - 1) }, (_, index) => ({
+    from: EXPEDITION_STOPS[index]!,
+    to: EXPEDITION_STOPS[index + 1]!,
+  }));
+}
+
 export function normalizeCompletedExpeditionStops(
   stopIds: readonly string[]
 ): string[] {

@@ -12,7 +12,10 @@ import {
 } from "@/lib/expedition/progress";
 import {
   EXPEDITION_CHAPTERS,
+  EXPEDITION_MAP_BOUNDS,
   EXPEDITION_STOPS,
+  getCompletedExpeditionRouteSegments,
+  getExpeditionTravelerStop,
   getNextExpeditionStop,
   getExpeditionStop,
   normalizeCompletedExpeditionStops,
@@ -29,9 +32,15 @@ export function ExpeditionJourney() {
     normalizeCompletedExpeditionStops(completedStopIds);
   const completedCount = orderedCompletedStops.length;
   const stopPositions = EXPEDITION_STOPS.map(projectExpeditionStop);
-  const travelerPosition =
-    stopPositions[Math.min(completedCount, stopPositions.length - 1)] ??
-    stopPositions[0]!;
+  const travelerPosition = projectExpeditionStop(
+    getExpeditionTravelerStop(completedCount)
+  );
+  const travelerStyle = {
+    left: `${(travelerPosition.x / EXPEDITION_MAP_BOUNDS.width) * 100}%`,
+    top: `${(travelerPosition.y / EXPEDITION_MAP_BOUNDS.height) * 100}%`,
+  };
+  const completedRouteSegments =
+    getCompletedExpeditionRouteSegments(completedCount);
   const routePath = stopPositions
     .map((point, index) => `${index === 0 ? "M" : "L"}${point.x} ${point.y}`)
     .join(" ");
@@ -216,12 +225,13 @@ export function ExpeditionJourney() {
             strokeDasharray="3 9"
             strokeLinecap="round"
           />
-          {stopPositions.slice(1).map((point, index) => {
-            const from = stopPositions[index];
-            if (!from || index + 1 > completedCount) return null;
+          {completedRouteSegments.map(({ from: fromStop, to: toStop }) => {
+            const from = stopPositions[fromStop.order - 1];
+            const point = stopPositions[toStop.order - 1];
+            if (!from || !point) return null;
             return (
               <line
-                key={`completed-route-${index}`}
+                key={`completed-route-${fromStop.id}-${toStop.id}`}
                 x1={from.x}
                 y1={from.y}
                 x2={point.x}
@@ -304,7 +314,7 @@ export function ExpeditionJourney() {
         <div
           aria-hidden="true"
           className="traveler-marker pointer-events-none absolute z-20"
-          style={{ left: `${travelerPosition.x}%`, top: `${travelerPosition.y}%` }}
+          style={travelerStyle}
         >
           <span className="absolute bottom-1 left-1/2 h-4 w-9 -translate-x-1/2 rounded-full bg-[#d8fa72]/35 blur-md" />
           <span
