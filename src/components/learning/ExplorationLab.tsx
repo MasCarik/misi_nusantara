@@ -4,6 +4,7 @@ import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react"
 import type { LearningLabView } from "@/lib/learning-path/types";
 import { AreaGridLab, ElectricCircuitLab, PythagorasLab, QuadraticGraphLab } from "@/components/learning/InteractiveSubjectLabs";
 import { FractionModelLab } from "@/components/learning/FractionModelLab";
+import { ReasoningLab } from "@/components/learning/ReasoningLabs";
 
 const placeNames = ["Ribuan", "Ratusan", "Puluhan", "Satuan"];
 const placeValues = [1000, 100, 10, 1];
@@ -316,5 +317,10 @@ export function ExplorationLab({ lab }: { lab: LearningLabView }) {
     case "pythagoras": return <PythagorasLab lab={lab} />;
     case "quadratic_graph": return <QuadraticGraphLab lab={lab} />;
     case "electric_circuit": return <ElectricCircuitLab lab={lab} />;
+    case "kpk_fpb": return <ReasoningLab key={lab.title} lab={lab} />;
+    case "data_investigation": return <ReasoningLab key={lab.title} lab={lab} />;
+    case "ratio_double_line": return <ReasoningLab key={lab.title} lab={lab} />;
+    case "food_web": return <ReasoningLab key={lab.title} lab={lab} />;
+    case "algorithm_tracer": return <ReasoningLab key={lab.title} lab={lab} />;
   }
 }

@@ -32,7 +32,17 @@ export type LearningLabView =
   | { type: "area_grid"; title: string; length_cm: number; width_cm: number }
   | { type: "pythagoras"; title: string; leg_a: number; leg_b: number }
   | { type: "quadratic_graph"; title: string; coefficient_a: number; coefficient_b: number; constant: number }
-  | { type: "electric_circuit"; title: string; voltage_v: number; resistance_ohm: number };
+  | { type: "electric_circuit"; title: string; voltage_v: number; resistance_ohm: number }
+  | { type: "kpk_fpb"; title: string; period_a: number; period_b: number; group_a: number; group_b: number }
+  | {
+      type: "data_investigation";
+      title: string;
+      dataset: "book_loans" | "class_labels" | "temperature" | "formula_values" | "score_spread";
+      focus: "compare" | "labels" | "chart_choice" | "formula" | "spread";
+    }
+  | { type: "ratio_double_line"; title: string; focus: "equivalent" | "unit_rate"; value_a: number; value_b: number; target_b: number }
+  | { type: "food_web"; title: string; complexity: "simple" | "extended" }
+  | { type: "algorithm_tracer"; title: string; focus: "sequence" | "repeat" | "debug" | "test_cases" };
 
 interface LearningActivityBase {
   question: string;
