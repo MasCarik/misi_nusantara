@@ -318,7 +318,11 @@ export async function startSessionAction(
     const dbQuestions = expeditionStop
       ? []
       : await fetchQuestionsForGrade(grade, resolvedSubject);
-    const pool = selectQuestionPool(dbQuestions, { grade, subjectId: resolvedSubject });
+    const pool = selectQuestionPool(dbQuestions, {
+      grade,
+      subjectId: resolvedSubject,
+      expeditionStopId: expeditionStop?.id,
+    });
     const guestSession = buildSession(mode, pool, SESSION_SEED, { grade, subjectId: resolvedSubject });
     config = guestSession.config;
     questions = guestSession.questions;
