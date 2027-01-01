@@ -2,7 +2,7 @@
 import { AppHeader } from "@/components/layout/AppHeader";
 import { SubjectMark } from "@/components/brand/SubjectMark";
 import { MissionActivitySprite } from "@/components/brand/MissionActivitySprite";
-import { CompassMedallion } from "@/components/brand/CompassMedallion";
+import { AdventurePhotoSpot } from "@/components/brand/AdventurePhotoSpot";
 import { Home3DIcon } from "@/components/brand/Home3DIcon";
 import { ExpeditionJourney } from "@/components/expedition/ExpeditionJourney";
 import { getSubjectTagline } from "@/lib/game/subject-taglines";
@@ -168,7 +168,7 @@ export default async function Home({
             </div>
 
             <div className="flex min-h-52 items-center justify-center py-2 md:min-h-0 md:py-0">
-              <CompassMedallion />
+              <AdventurePhotoSpot />
             </div>
           </div>
         </section>
