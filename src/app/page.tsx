@@ -3,19 +3,16 @@ import { AppHeader } from "@/components/layout/AppHeader";
 import { SubjectMark } from "@/components/brand/SubjectMark";
 import { MissionActivitySprite } from "@/components/brand/MissionActivitySprite";
 import { CompassMedallion } from "@/components/brand/CompassMedallion";
+import { Home3DIcon } from "@/components/brand/Home3DIcon";
 import { ExpeditionJourney } from "@/components/expedition/ExpeditionJourney";
 import { getSubjectTagline } from "@/lib/game/subject-taglines";
 import { GuestProgressCard } from "@/components/game/GuestProgressCard";
 import { getPlayableSubjects } from "@/lib/game/subject-options.server";
 import {
   AdventureMapCanvas,
-  CoinTokenIcon,
   HudBadgeIcon,
   ArchipelagoMapBackdrop,
-  LevelShieldIcon,
   NusantaraCornerOrnament,
-  TrophyCrestIcon,
-  XpSparkIcon,
 } from "@/components/ui/GameOrnaments";
 
 const missions = [
@@ -30,11 +27,7 @@ const missions = [
     accent: "text-amber-700",
     ring: "hover:border-amber-300",
     cta: "Mainkan 5 soal",
-    icon: (
-      <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
-      </svg>
-    ),
+    icon: <Home3DIcon name="flash" className="h-12 w-12" />,
   },
   {
     number: "02",
@@ -47,12 +40,7 @@ const missions = [
     accent: "text-emerald-700",
     ring: "hover:border-emerald-300",
     cta: "Jelajahi",
-    icon: (
-      <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="12" r="9" />
-        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
-      </svg>
-    ),
+    icon: <Home3DIcon name="compass" className="h-12 w-12" />,
   },
   {
     number: "03",
@@ -65,11 +53,7 @@ const missions = [
     accent: "text-sky-700",
     ring: "hover:border-sky-300",
     cta: "Ikuti Ujian",
-    icon: (
-      <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M3 21h18M4 10h16M5 6l7-3 7 3M6 10v8M10 10v8M14 10v8M18 10v8" />
-      </svg>
-    ),
+    icon: <Home3DIcon name="academy" className="h-12 w-12" />,
   },
   {
     number: "04",
@@ -82,12 +66,7 @@ const missions = [
     accent: "text-rose-700",
     ring: "hover:border-rose-300",
     cta: "Masuk Arena",
-    icon: (
-      <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2" />
-        <path d="M14.5 6.5 18 3h3v3l-3.5 3.5M5 14l4 4M7 17l-3 3M3 19l2 2" />
-      </svg>
-    ),
+    icon: <Home3DIcon name="duel" className="h-12 w-12" />,
   },
 ];
 
@@ -195,7 +174,7 @@ export default function Home() {
             detail="Misi kilat, latihan acak, ujian, dan duel"
             icon={
               <HudBadgeIcon tone="emerald">
-                <LevelShieldIcon />
+                <Home3DIcon name="shield" className="h-9 w-9" />
               </HudBadgeIcon>
             }
           />
@@ -206,7 +185,7 @@ export default function Home() {
             detail="SD kelas 4–6 · SMP kelas 7–9"
             icon={
               <HudBadgeIcon tone="amber">
-                <XpSparkIcon />
+                <Home3DIcon name="star" className="h-9 w-9" />
               </HudBadgeIcon>
             }
           />
@@ -217,7 +196,7 @@ export default function Home() {
             detail="Materi tersedia di kelas 4 sampai 9"
             icon={
               <HudBadgeIcon tone="orange">
-                <CoinTokenIcon />
+                <Home3DIcon name="coin" className="h-9 w-9" />
               </HudBadgeIcon>
             }
           />
@@ -361,7 +340,7 @@ export default function Home() {
           <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div className="flex items-start gap-4">
               <div className="hidden h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-amber-300/70 bg-amber-100 text-amber-800 shadow-sm dark:border-amber-300/30 dark:bg-amber-400/15 dark:text-amber-300 sm:flex">
-                <TrophyCrestIcon />
+                <Home3DIcon name="trophy" className="h-12 w-12" />
               </div>
               <div>
                 <p className="text-xs font-extrabold tracking-[0.22em] text-amber-700 dark:text-amber-300">
