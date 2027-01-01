@@ -39,17 +39,17 @@ export async function saveLearningPostProgressAction(
   return { ok: true as const, completed: Boolean(data?.[0]?.completed_at) };
 }
 
-export async function checkLearningPostActivityAction(postId: string, optionId: string) {
+export async function checkLearningPostActivityAction(postId: string, submittedAnswer: string) {
   await requireAuth("/belajar");
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(postId) || typeof optionId !== "string" || optionId.length < 1 || optionId.length > 32) {
-    return { ok: false as const, message: "Pilihan belum valid." };
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(postId) || typeof submittedAnswer !== "string" || submittedAnswer.trim().length < 1 || submittedAnswer.length > 4096) {
+    return { ok: false as const, message: "Jawaban belum valid." };
   }
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("check_learning_post_activity", {
     target_post_id: postId,
-    submitted_option_id: optionId,
+    submitted_option_id: submittedAnswer,
   });
-  if (error || !data?.[0]) return { ok: false as const, message: error?.message ?? "Cek pemahaman belum dapat diperiksa." };
+  if (error || !data?.[0]) return { ok: false as const, message: "Cek pemahaman belum dapat diperiksa. Periksa susunanmu, lalu coba lagi." };
   return { ok: true as const, ...data[0] };
 }
 

@@ -79,7 +79,10 @@ export function LearningPostImportCenter({
           <h2 id="learning-import-title" className="font-display mt-2 text-2xl font-extrabold text-brand-950 dark:text-white">Unggah bahan jadi pos belajar</h2>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-300">Impor XLSX, CSV, atau TSV. Satu baris menjadi satu Pos materi untuk kelas dan mapel tertentu. Sistem memeriksa tujuan belajar dan urutan sebelum materi masuk sebagai draf.</p>
         </div>
-        <a href="/panduan-impor-materi.csv" download className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-emerald-900/20 px-4 text-sm font-extrabold text-emerald-900 transition hover:bg-emerald-50 dark:border-white/15 dark:text-emerald-100 dark:hover:bg-white/5">Unduh contoh CSV</a>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <a href="/panduan-impor-materi.csv" download className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-900/20 px-4 text-sm font-extrabold text-emerald-900 transition hover:bg-emerald-50 dark:border-white/15 dark:text-emerald-100 dark:hover:bg-white/5">Unduh contoh CSV</a>
+          <a href="/panduan-aktivitas-interaktif.md" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-900/20 px-4 text-sm font-extrabold text-emerald-900 transition hover:bg-emerald-50 dark:border-white/15 dark:text-emerald-100 dark:hover:bg-white/5">Contoh susun & kelompokkan</a>
+        </div>
       </div>
 
       <form key={inputKey} onSubmit={previewFile} className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end">
@@ -96,8 +99,18 @@ export function LearningPostImportCenter({
         </div>
       </details>
 
-      <div className="mt-3 rounded-2xl border border-emerald-950/10 bg-emerald-50/60 p-4 text-xs leading-5 text-slate-700 dark:border-white/10 dark:bg-white/[0.035] dark:text-slate-300">
-        <strong>Kolom wajib:</strong> id, objective_code, subject_id, grade_level, post_order, title, summary, duration_minutes, source_reference, stages_json. Isi <code>stages_json</code> dengan 4–6 tahap berurutan dari Temukan sampai Refleksikan; wajib memuat Pahami dan Terapkan. Tahap Terapkan berisi cek pilihan ganda dengan kunci, penjelasan, dan petunjuk. Terapkan materi dengan bahasa jelas, contoh bertahap, alasan, dan kesempatan mencoba.
+      <div className="mt-3 grid gap-3 lg:grid-cols-[1fr_1.3fr]">
+        <div className="rounded-2xl border border-emerald-950/10 bg-emerald-50/60 p-4 text-xs leading-5 text-slate-700 dark:border-white/10 dark:bg-white/[0.035] dark:text-slate-300">
+          <strong className="text-brand-950 dark:text-white">Format materi</strong>
+          <p className="mt-1"><strong>Kolom wajib:</strong> id, objective_code, subject_id, grade_level, post_order, title, summary, duration_minutes, source_reference, stages_json.</p>
+          <p className="mt-2">Isi <code>stages_json</code> dengan 4–6 tahap berurutan; wajib ada Pahami dan Terapkan. Tahap Terapkan harus punya kunci, penjelasan, dan petunjuk.</p>
+        </div>
+        <div className="rounded-2xl border border-emerald-950/10 bg-white/50 p-4 text-xs leading-5 text-slate-700 dark:border-white/10 dark:bg-white/[0.025] dark:text-slate-300">
+          <strong className="text-brand-950 dark:text-white">Rancang tantangan sesuai usia</strong>
+          <p className="mt-1"><strong>SD kelas 4–6:</strong> gunakan benda/situasi konkret, kalimat langsung, petunjuk kecil, dan satu keputusan pada satu waktu. Urutan 2–4 langkah atau kelompok yang mudah dibedakan cocok untuk mulai berlatih.</p>
+          <p className="mt-2"><strong>SMP kelas 7–9:</strong> minta siswa menghubungkan konsep, membandingkan bukti, menguji alasan, atau memeriksa klaim. Kurangi petunjuk bertahap dan beri ruang untuk menjelaskan strategi.</p>
+          <p className="mt-2">Aktivitas tersedia: <strong>choice</strong>, <strong>sequence</strong>, dan <strong>categorize</strong>. Tambahkan <code>cards</code> pada tahap mana pun untuk kartu ingat dengan sisi <code>prompt</code> dan <code>reveal</code>. Kartu membantu belajar; tidak menjadi nilai atau evidence mastery.</p>
+        </div>
       </div>
 
       {message ? <p role="status" className="mt-4 rounded-xl border border-emerald-900/15 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-950 dark:border-emerald-300/15 dark:bg-emerald-400/10 dark:text-emerald-100">{message}</p> : null}

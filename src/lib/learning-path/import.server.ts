@@ -4,14 +4,33 @@ export interface LearningStage {
   key: "temukan" | "pahami" | "jelajahi" | "nalar" | "terapkan" | "refleksikan";
   title: string;
   content: string;
-  activity?: {
-    question: string;
-    options: { id: string; text: string }[];
-    correct_option_id: string;
-    explanation: string;
-    hint: string;
-  };
+  cards?: { prompt: string; reveal: string }[];
+  activity?: LearningPostActivity;
 }
+
+interface LearningActivityBase {
+  question: string;
+  explanation: string;
+  hint: string;
+}
+
+export type LearningPostActivity =
+  | (LearningActivityBase & {
+      type?: "choice";
+      options: { id: string; text: string }[];
+      correct_option_id: string;
+    })
+  | (LearningActivityBase & {
+      type: "sequence";
+      items: { id: string; text: string }[];
+      correct_order: string[];
+    })
+  | (LearningActivityBase & {
+      type: "categorize";
+      items: { id: string; text: string }[];
+      categories: { id: string; label: string }[];
+      correct_assignments: Record<string, string>;
+    });
 
 export interface LearningPostImportRow {
   id: string;
@@ -45,6 +64,10 @@ const REQUIRED_HEADERS = [
   "summary", "duration_minutes", "source_reference", "stages_json",
 ] as const;
 const STAGE_ORDER = ["temukan", "pahami", "jelajahi", "nalar", "terapkan", "refleksikan"];
+
+function hasOnlyKeys(record: Record<string, unknown>, allowed: readonly string[]) {
+  return Object.keys(record).every((key) => allowed.includes(key));
+}
 
 function cellText(value: unknown): string {
   if (value === null || value === undefined) return "";
@@ -97,16 +120,81 @@ function validateStages(value: unknown): value is LearningStage[] {
     if (rank <= previous || rank < 0) return false;
     if (typeof record.title !== "string" || record.title.trim().length < 3 || record.title.length > 100) return false;
     if (typeof record.content !== "string" || record.content.trim().length < 40 || record.content.length > 2400) return false;
+    if (record.cards !== undefined) {
+      if (!Array.isArray(record.cards) || record.cards.length < 1 || record.cards.length > 4) return false;
+      if (record.cards.some((card) => {
+        if (!card || typeof card !== "object") return true;
+        const entry = card as Record<string, unknown>;
+        return typeof entry.prompt !== "string" || entry.prompt.trim().length < 3 || entry.prompt.length > 120
+          || typeof entry.reveal !== "string" || entry.reveal.trim().length < 10 || entry.reveal.length > 700;
+      })) return false;
+    }
     if (record.key === "terapkan") {
       const activity = record.activity as Record<string, unknown> | undefined;
       if (!activity || typeof activity.question !== "string" || activity.question.trim().length < 20 || activity.question.length > 500) return false;
-      if (!Array.isArray(activity.options) || activity.options.length < 2 || activity.options.length > 4) return false;
-      const options = activity.options as unknown[];
-      if (options.some((option) => !option || typeof option !== "object" || typeof (option as Record<string, unknown>).id !== "string" || typeof (option as Record<string, unknown>).text !== "string" || ((option as Record<string, unknown>).text as string).trim().length < 1 || ((option as Record<string, unknown>).text as string).length > 300)) return false;
-      const ids = options.map((option) => (option as Record<string, unknown>).id);
-      if (new Set(ids).size !== ids.length || !ids.includes(activity.correct_option_id)) return false;
       if (typeof activity.explanation !== "string" || activity.explanation.trim().length < 40 || activity.explanation.length > 1800) return false;
       if (typeof activity.hint !== "string" || activity.hint.trim().length < 10 || activity.hint.length > 500) return false;
+      const activityType = activity.type ?? "choice";
+      if (activityType === "choice") {
+        if (!hasOnlyKeys(activity, ["type", "question", "options", "correct_option_id", "explanation", "hint"])) return false;
+        if (!Array.isArray(activity.options) || activity.options.length < 2 || activity.options.length > 4) return false;
+        const options = activity.options as unknown[];
+        if (options.some((option) => !option || typeof option !== "object"
+          || typeof (option as Record<string, unknown>).id !== "string"
+          || ((option as Record<string, unknown>).id as string).trim().length < 1
+          || ((option as Record<string, unknown>).id as string).length > 32
+          || typeof (option as Record<string, unknown>).text !== "string"
+          || ((option as Record<string, unknown>).text as string).trim().length < 1
+          || ((option as Record<string, unknown>).text as string).length > 300)) return false;
+        const ids = options.map((option) => (option as Record<string, unknown>).id);
+        if (new Set(ids).size !== ids.length || typeof activity.correct_option_id !== "string" || !ids.includes(activity.correct_option_id)) return false;
+      } else if (activityType === "sequence") {
+        if (!hasOnlyKeys(activity, ["type", "question", "items", "correct_order", "explanation", "hint"])) return false;
+        const correctOrder = activity.correct_order;
+        if (!Array.isArray(activity.items) || activity.items.length < 2 || activity.items.length > 8
+          || !Array.isArray(correctOrder)) return false;
+        const items = activity.items as unknown[];
+        if (items.some((item) => !item || typeof item !== "object"
+          || typeof (item as Record<string, unknown>).id !== "string"
+          || ((item as Record<string, unknown>).id as string).trim().length < 1
+          || ((item as Record<string, unknown>).id as string).length > 32
+          || typeof (item as Record<string, unknown>).text !== "string"
+          || ((item as Record<string, unknown>).text as string).trim().length < 1
+          || ((item as Record<string, unknown>).text as string).length > 300)) return false;
+        const ids = items.map((item) => (item as Record<string, unknown>).id as string);
+        if (new Set(ids).size !== ids.length || correctOrder.length !== ids.length
+          || correctOrder.some((id) => typeof id !== "string")
+          || new Set(correctOrder).size !== ids.length
+          || ids.some((id) => !correctOrder.includes(id))
+          || ids.every((id, index) => id === correctOrder[index])) return false;
+      } else if (activityType === "categorize") {
+        if (!hasOnlyKeys(activity, ["type", "question", "items", "categories", "correct_assignments", "explanation", "hint"])) return false;
+        if (!Array.isArray(activity.items) || activity.items.length < 2 || activity.items.length > 8
+          || !Array.isArray(activity.categories) || activity.categories.length < 2 || activity.categories.length > 4
+          || !activity.correct_assignments || typeof activity.correct_assignments !== "object" || Array.isArray(activity.correct_assignments)) return false;
+        const items = activity.items as unknown[];
+        const categories = activity.categories as unknown[];
+        if (items.some((item) => !item || typeof item !== "object"
+          || typeof (item as Record<string, unknown>).id !== "string"
+          || ((item as Record<string, unknown>).id as string).trim().length < 1
+          || ((item as Record<string, unknown>).id as string).length > 32
+          || typeof (item as Record<string, unknown>).text !== "string"
+          || ((item as Record<string, unknown>).text as string).trim().length < 1
+          || ((item as Record<string, unknown>).text as string).length > 300)) return false;
+        if (categories.some((category) => !category || typeof category !== "object"
+          || typeof (category as Record<string, unknown>).id !== "string"
+          || ((category as Record<string, unknown>).id as string).trim().length < 1
+          || ((category as Record<string, unknown>).id as string).length > 32
+          || typeof (category as Record<string, unknown>).label !== "string"
+          || ((category as Record<string, unknown>).label as string).trim().length < 1
+          || ((category as Record<string, unknown>).label as string).length > 100)) return false;
+        const itemIds = items.map((item) => (item as Record<string, unknown>).id as string);
+        const categoryIds = categories.map((category) => (category as Record<string, unknown>).id as string);
+        const assignments = activity.correct_assignments as Record<string, unknown>;
+        if (new Set(itemIds).size !== itemIds.length || new Set(categoryIds).size !== categoryIds.length
+          || Object.keys(assignments).length !== itemIds.length
+          || itemIds.some((id) => typeof assignments[id] !== "string" || !categoryIds.includes(assignments[id] as string))) return false;
+      } else return false;
     }
     hasPahami ||= record.key === "pahami";
     hasTerapkan ||= record.key === "terapkan";

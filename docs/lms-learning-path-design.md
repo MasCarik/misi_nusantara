@@ -13,7 +13,9 @@ Setiap pos memakai alur yang dekat dengan arah pendidikan Misi Nusantara:
 5. **Terapkan** gagasan pada situasi baru.
 6. **Refleksikan** strategi dan pemahaman.
 
-Materi boleh memakai 4–6 tahap, tetap berurutan, dan wajib memiliki tahap Pahami dan Terapkan. Tahap Terapkan memuat cek pilihan ganda formatif. Jawaban dan pembahasan disimpan di server; siswa menerima petunjuk saat keliru dan penjelasan setelah menjawab benar. Pos baru dapat dituntaskan setelah cek penerapan dijawab benar. Aktivitas ini tidak memberi XP, koin, nilai mastery, atau bukti kompetensi.
+Materi boleh memakai 4–6 tahap, tetap berurutan, dan wajib memiliki tahap Pahami dan Terapkan. Tahap dapat memuat kartu belajar berpasangan: siswa mencoba menjawab pertanyaan pemantik sebelum membuka inti gagasan. Tahap Terapkan mendukung pilihan jawaban, menyusun urutan, dan mengelompokkan contoh. Jenis tugas dipilih sesuai tujuan; tidak semua materi perlu memakai permainan yang sama. Jawaban dan pembahasan disimpan di server; siswa mendapat petunjuk saat keliru dan penjelasan setelah benar. Pos baru dapat dituntaskan setelah cek penerapan dijawab benar. Aktivitas ini tidak memberi XP, koin, nilai mastery, atau bukti kompetensi.
+
+Interaksi disesuaikan dengan jenjang. Untuk kelas 4–6, gunakan konteks konkret, instruksi singkat, dua sampai empat langkah, petunjuk kecil, dan satu keputusan pada satu waktu. Untuk kelas 7–9, gunakan hubungan antarkonsep, bukti, perbandingan alasan, atau pemeriksaan klaim; kurangi petunjuk dan minta siswa menjelaskan strategi. Jawaban terbuka dan proyek belum otomatis dinilai.
 
 ## Kurasi kurikulum
 
@@ -22,7 +24,8 @@ Setiap pos terikat ke kode tujuan belajar yang sudah ada di `learning_objectives
 ## Alur kelola materi
 
 - `/admin/materi` hanya dapat dibuka oleh Superadmin, Admin, atau Operator bank soal.
-- Operator dapat mengimpor XLSX, CSV, atau TSV hingga 100 pos per batch. Impor divalidasi di server lalu disimpan sebagai draf. Tahap Terapkan harus memuat `activity` berisi pertanyaan, opsi, `correct_option_id`, penjelasan, dan petunjuk.
+- Operator dapat mengimpor XLSX, CSV, atau TSV hingga 100 pos per batch. Impor divalidasi di server lalu disimpan sebagai draf. `activity` mendukung `choice` (opsi dan `correct_option_id`), `sequence` (item dan `correct_order`), atau `categorize` (item, kategori, dan `correct_assignments`). Setiap aktivitas memerlukan pertanyaan, penjelasan, dan petunjuk. `cards` berisi 1–4 pasangan `prompt`/`reveal` per tahap dan bukan asesmen.
+- Pada aktivitas `sequence`, susunan awal `items` harus berbeda dari `correct_order`; server menolak materi yang langsung menampilkan urutan benar. Siswa dapat menyusun ulang dengan tombol aksesibel. Aktivitas `categorize` meminta kelompok untuk setiap contoh. Contoh payload lengkap ada di `docs/lms-interactive-activity-examples.md`.
 - Impor memakai `request_id` idempoten. Retry dengan ID dan isi identik mengembalikan hasil yang sama; ID dengan isi lain ditolak.
 - Hanya Admin dan Superadmin yang dapat menerbitkan atau menarik pos.
 - Pos hanya dapat diterbitkan bila pos sebelumnya pada kelas dan mapel yang sama telah terbit. Pos terbit berikutnya harus ditarik lebih dulu sebelum pos sebelumnya ditarik.
@@ -36,10 +39,11 @@ Tabel materi dan progres tidak memiliki hak akses langsung untuk `authenticated`
 
 - `learning_posts`: materi, tujuan belajar, urutan pos, tahapan, rujukan, dan status publikasi.
 - `learning_post_progress`: tahap tersimpan dan waktu selesai per siswa per pos.
+- `learning_post_activity_attempts`: satu respons formatif terakhir per siswa per pos, termasuk payload aktivitas; tabel tetap tertutup dari akses langsung siswa.
 - `learning_post_import_batches`: kunci idempotensi impor.
 - `get_learning_catalog`, `get_learning_path`, `get_learning_post`, `save_learning_post_progress`: jalur dan progres siswa.
 - `get_learning_post_import_reference`, `get_learning_posts_admin`, `import_learning_post_batch`, `set_learning_post_publication`: pengelolaan editorial yang memeriksa role di database.
 
 ## Batas implementasi saat ini
 
-Peta dapat menampilkan semua pilihan kelas dan mapel yang sah. Jalur yang belum memiliki materi terbit menampilkan status persiapan, bukan materi contoh otomatis atau jumlah pos fiktif. Cakupan materi setiap kelas dan mata pelajaran bertambah melalui kurasi dan impor editorial; satu contoh CSV tidak berarti seluruh katalog telah terisi. Latihan soal tetap menjadi pengalaman terpisah dan belum dibatasi otomatis ke tujuan belajar pos yang baru selesai.
+Peta dapat menampilkan semua pilihan kelas dan mapel yang sah. Jalur yang belum memiliki materi terbit menampilkan status persiapan, bukan materi contoh otomatis atau jumlah pos fiktif. Cakupan materi setiap kelas dan mata pelajaran bertambah melalui kurasi dan impor editorial; satu contoh CSV tidak berarti seluruh katalog telah terisi. Jawaban aktivitas interaktif dinilai benar/salah oleh server untuk keperluan melanjutkan pos, tetapi belum menghasilkan rekam penguasaan kompetensi. Latihan soal tetap menjadi pengalaman terpisah dan belum dibatasi otomatis ke tujuan belajar pos yang baru selesai.

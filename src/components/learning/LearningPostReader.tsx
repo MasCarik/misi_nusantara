@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { checkLearningPostActivityAction, saveLearningPostProgressAction } from "@/app/belajar/actions";
+import { saveLearningPostProgressAction } from "@/app/belajar/actions";
+import { LearningActivityWidget } from "@/components/learning/LearningActivityWidget";
+import { StudyCards } from "@/components/learning/StudyCards";
 import type { LearningStageView } from "@/lib/learning-path/types";
 
 export function LearningPostReader({
@@ -34,13 +36,7 @@ export function LearningPostReader({
   const [done, setDone] = useState(completed);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const [selectedOption, setSelectedOption] = useState("");
-  const [activityResult, setActivityResult] = useState<{
-    is_correct: boolean;
-    feedback: string;
-    correct_option_text: string | null;
-    attempt_count: number;
-  } | null>(null);
+  const [activityPassed, setActivityPassed] = useState(false);
   const stage = stages[activeStage];
   const pathHref = `/belajar?kelas=${grade}&mapel=${subjectId}`;
 
@@ -58,26 +54,10 @@ export function LearningPostReader({
       if (isLast) setDone(true);
       else {
         setActiveStage((current) => current + 1);
-        setSelectedOption("");
-        setActivityResult(null);
+        setActivityPassed(false);
       }
     } catch {
       setMessage("Sambungan terputus. Coba lagi; progres yang sudah tersimpan tetap aman.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function checkActivity() {
-    if (!stage.activity || !selectedOption) return;
-    setBusy(true);
-    setMessage("");
-    try {
-      const result = await checkLearningPostActivityAction(postId, selectedOption);
-      if (!result.ok) setMessage(result.message);
-      else setActivityResult(result);
-    } catch {
-      setMessage("Jawaban belum dapat diperiksa. Coba lagi.");
     } finally {
       setBusy(false);
     }
@@ -116,25 +96,8 @@ export function LearningPostReader({
           </div>
           <h2 className="font-display mt-3 text-2xl font-extrabold text-brand-950 dark:text-white md:text-3xl">{stage.title}</h2>
           <p className="mt-4 whitespace-pre-wrap text-base leading-8 text-slate-700 dark:text-slate-200 md:text-lg">{stage.content}</p>
-          {stage.activity ? (
-            <div className="mt-5 rounded-2xl border border-accent-500/20 bg-accent-300/[0.07] p-4 md:p-5">
-              <p className="text-xs font-black uppercase tracking-[0.16em] text-emerald-800 dark:text-accent-200">CEK PENERAPAN · TANPA NILAI</p>
-              <h3 className="mt-2 text-base font-extrabold leading-7 text-brand-950 dark:text-white">{stage.activity.question}</h3>
-              <fieldset className="mt-3 grid gap-2">
-                <legend className="sr-only">Pilih satu jawaban</legend>
-                {stage.activity.options.map((option) => (
-                  <label key={option.id} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-sm font-semibold transition ${selectedOption === option.id ? "border-accent-500 bg-accent-300/15 text-brand-950 dark:text-white" : "border-emerald-950/10 bg-white/60 text-slate-700 hover:border-accent-500/40 dark:border-white/10 dark:bg-white/[0.035] dark:text-slate-200"}`}>
-                    <input type="radio" name="learning-activity" value={option.id} checked={selectedOption === option.id} onChange={() => { setSelectedOption(option.id); setActivityResult(null); }} className="accent-emerald-700" />
-                    <span>{option.text}</span>
-                  </label>
-                ))}
-              </fieldset>
-              <div className="mt-3 flex flex-wrap items-center gap-3">
-                <button type="button" disabled={!selectedOption || busy || activityResult?.is_correct === true} onClick={checkActivity} className="min-h-10 rounded-xl bg-brand-900 px-4 text-xs font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-50 dark:bg-accent-300 dark:text-brand-950">{busy ? "Memeriksa…" : "Periksa jawabanku"}</button>
-                {activityResult ? <p role="status" className={`min-w-0 flex-1 text-sm font-bold leading-6 ${activityResult.is_correct ? "text-emerald-800 dark:text-emerald-200" : "text-amber-800 dark:text-amber-200"}`}>{activityResult.is_correct ? `Tepat. ${activityResult.correct_option_text ? `Jawaban: ${activityResult.correct_option_text}. ` : ""}` : "Belum tepat. Coba lagi. "}{activityResult.feedback}</p> : null}
-              </div>
-            </div>
-          ) : null}
+          {stage.cards?.length ? <StudyCards key={`${postId}-${stage.key}-cards`} cards={stage.cards} /> : null}
+          {stage.activity ? <LearningActivityWidget key={`${postId}-${stage.key}-activity`} postId={postId} activity={stage.activity} onCorrectChange={setActivityPassed} /> : null}
         </section>
 
         {sourceReference ? (
@@ -152,7 +115,7 @@ export function LearningPostReader({
           {done ? (
             <Link href={pathHref} className="inline-flex min-h-12 items-center justify-center rounded-xl bg-accent-300 px-6 text-sm font-black text-brand-950 shadow-[0_4px_0_#789c27] hover:bg-accent-200">Kembali ke peta pos →</Link>
           ) : (
-            <button type="button" disabled={busy || Boolean(stage.activity && activityResult?.is_correct !== true)} onClick={advance} className="min-h-12 rounded-xl bg-brand-900 px-6 text-sm font-black text-white shadow-[0_4px_0_#0b2826] transition hover:-translate-y-0.5 hover:bg-brand-800 disabled:cursor-wait disabled:opacity-60 dark:bg-accent-300 dark:text-brand-950 dark:shadow-[0_4px_0_#789c27] dark:hover:bg-accent-200">
+            <button type="button" disabled={busy || Boolean(stage.activity && !activityPassed)} onClick={advance} className="min-h-12 rounded-xl bg-brand-900 px-6 text-sm font-black text-white shadow-[0_4px_0_#0b2826] transition hover:-translate-y-0.5 hover:bg-brand-800 disabled:cursor-wait disabled:opacity-60 dark:bg-accent-300 dark:text-brand-950 dark:shadow-[0_4px_0_#789c27] dark:hover:bg-accent-200">
               {busy ? "Menyimpan…" : activeStage === stages.length - 1 ? "Tuntaskan pos" : "Lanjut ke tahap berikutnya →"}
             </button>
           )}
