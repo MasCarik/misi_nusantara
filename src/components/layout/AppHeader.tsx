@@ -57,7 +57,7 @@ export async function AppHeader({
         {showNav && !isFocus ? (
           <nav
             aria-label="Navigasi utama"
-            className="primary-navigation hidden items-center gap-0.5 rounded-2xl border border-brand-900/10 bg-white/75 p-1 text-[11px] font-bold text-sand-700 shadow-sm lg:flex"
+            className="primary-navigation hidden items-center gap-1 rounded-2xl border border-brand-900/10 bg-white/75 p-1.5 text-sm font-bold text-sand-700 shadow-sm lg:flex"
           >
             <NavLink href="/">Beranda</NavLink>
             <NavLink href="/belajar">Belajar</NavLink>
@@ -85,7 +85,7 @@ export async function AppHeader({
           ) : (
             <Link
               href="/#jalur-ekspedisi"
-              className="shrink-0 rounded-xl border border-white/10 bg-gradient-to-b from-brand-800 to-brand-950 px-4 py-2.5 text-[11px] font-extrabold tracking-wide text-white shadow-[0_5px_14px_rgb(12_38_33/0.2),inset_0_1px_0_rgb(255_255_255/0.14)] transition hover:-translate-y-0.5 hover:from-brand-700 hover:to-brand-900 hover:shadow-[0_8px_20px_rgb(12_38_33/0.22)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+              className="shrink-0 rounded-xl border border-white/10 bg-gradient-to-b from-brand-800 to-brand-950 px-4 py-2.5 text-[11px] font-extrabold tracking-wide text-white shadow-[0_5px_14px_rgb(12_38_33/0.2),inset_0_1px_0_rgb(255_255_255/0.14)] transition hover:-translate-y-0.5 hover:from-brand-700 hover:to-brand-900 hover:shadow-[0_8px_20px_rgb(12_38_33/0.22)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 lg:py-3 lg:text-sm"
             >
               BUKA PETA
             </Link>
@@ -95,7 +95,7 @@ export async function AppHeader({
       {showNav && !isFocus ? (
         <nav
           aria-label="Navigasi utama seluler"
-          className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-5 pb-3 text-xs font-bold text-sand-600 lg:hidden"
+          className="mx-auto flex max-w-7xl gap-1.5 overflow-x-auto px-5 pb-3 text-sm font-bold text-sand-600 lg:hidden"
         >
           <MobileNavLink href="/">Beranda</MobileNavLink>
           <MobileNavLink href="/belajar">Belajar</MobileNavLink>
@@ -119,7 +119,7 @@ function NavLink({
   return (
     <Link
       href={href}
-      className="rounded-xl px-3.5 py-2.5 transition hover:bg-brand-50 hover:text-brand-900"
+      className="rounded-xl px-4 py-3 transition hover:bg-brand-50 hover:text-brand-900"
     >
       {children}
     </Link>
@@ -136,7 +136,7 @@ function MobileNavLink({
   return (
     <Link
       href={href}
-      className="shrink-0 rounded-full border border-slate-300/50 bg-white/55 px-4 py-2.5 transition hover:border-brand-500/35 hover:bg-white hover:text-brand-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10 dark:hover:text-accent-200"
+      className="shrink-0 rounded-full border border-slate-300/50 bg-white/55 px-4 py-3 transition hover:border-brand-500/35 hover:bg-white hover:text-brand-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10 dark:hover:text-accent-200"
     >
       {children}
     </Link>
