@@ -194,133 +194,135 @@ export function ExpeditionJourney({ grade = null }: { grade?: number | null }) {
       </div>
 
       <div className="relative -mx-4 mt-3 aspect-[1200/440] min-h-40 overflow-hidden bg-transparent md:mx-0 md:mt-4 md:min-h-0">
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-center bg-no-repeat opacity-90"
-          style={{
-            backgroundImage: "url('/maps/indonesia-topography-islands.webp')",
-            backgroundSize: "100% 100%",
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-center bg-no-repeat opacity-45"
-          style={{
-            backgroundImage: "url('/maps/indonesia-coastlines.svg')",
-            backgroundSize: "100% 100%",
-          }}
-        />
-        <svg
-          viewBox="0 0 1200 440"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-          className="absolute inset-0 h-full w-full overflow-visible"
-        >
-          <path
-            d={routePath}
-            fill="none"
-            stroke="#e8f7ef"
-            strokeOpacity=".52"
-            strokeWidth="3"
-            strokeDasharray="3 9"
-            strokeLinecap="round"
+        <div className="absolute inset-x-[6%] top-[9%] bottom-[3%]">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-center bg-no-repeat opacity-90"
+            style={{
+              backgroundImage: "url('/maps/indonesia-topography-islands.webp')",
+              backgroundSize: "100% 100%",
+            }}
           />
-          {completedRouteSegments.map(({ from: fromStop, to: toStop }) => {
-            const from = stopPositions[fromStop.order - 1];
-            const point = stopPositions[toStop.order - 1];
-            if (!from || !point) return null;
-            return (
-              <line
-                key={`completed-route-${fromStop.id}-${toStop.id}`}
-                x1={from.x}
-                y1={from.y}
-                x2={point.x}
-                y2={point.y}
-                stroke="#d8fa72"
-                strokeWidth="4"
-                strokeLinecap="round"
-                className="drop-shadow-[0_0_5px_rgba(216,250,114,0.55)]"
-              />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-center bg-no-repeat opacity-45"
+            style={{
+              backgroundImage: "url('/maps/indonesia-coastlines.svg')",
+              backgroundSize: "100% 100%",
+            }}
+          />
+          <svg
+            viewBox="0 0 1200 440"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full overflow-visible"
+          >
+            <path
+              d={routePath}
+              fill="none"
+              stroke="#e8f7ef"
+              strokeOpacity=".52"
+              strokeWidth="3"
+              strokeDasharray="3 9"
+              strokeLinecap="round"
+            />
+            {completedRouteSegments.map(({ from: fromStop, to: toStop }) => {
+              const from = stopPositions[fromStop.order - 1];
+              const point = stopPositions[toStop.order - 1];
+              if (!from || !point) return null;
+              return (
+                <line
+                  key={`completed-route-${fromStop.id}-${toStop.id}`}
+                  x1={from.x}
+                  y1={from.y}
+                  x2={point.x}
+                  y2={point.y}
+                  stroke="#d8fa72"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  className="drop-shadow-[0_0_5px_rgba(216,250,114,0.55)]"
+                />
+              );
+            })}
+          </svg>
+
+          {stopPositions.map((point, index) => {
+            const stop = EXPEDITION_STOPS[index];
+            if (!stop) return null;
+
+            const isComplete = index < completedCount;
+            const isAvailable = index <= completedCount;
+            const marker = (
+              <span
+                aria-hidden="true"
+                className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
+                  isAvailable ? "bg-[#123d49]/75 group-hover:bg-[#123d49]" : ""
+                }`}
+              >
+                <span
+                  className={`rounded-full border-[1.5px] border-[#123d49] ${
+                    isComplete
+                      ? "h-3 w-3 bg-[#d8fa72]"
+                      : index === completedCount
+                        ? "h-4 w-4 bg-[#f7fbf4] ring-2 ring-[#d8fa72]/50"
+                        : "h-2 w-2 bg-white/75"
+                  }`}
+                />
+              </span>
+            );
+            const position = {
+              left: `${(point.x / 1200) * 100}%`,
+              top: `${(point.y / 440) * 100}%`,
+            };
+
+            // Keep one active hit target on the map so nearby city markers do
+            // not compete for the same tap area. Completed stops can be replayed
+            // from their chapter list below.
+            return index === completedCount ? (
+              <Link
+                key={stop.id}
+                href={`/play?ekspedisi=${stop.id}`}
+                aria-label={`Pos ${stop.order}, ${stop.name}, ${stop.province}. ${
+                  isComplete ? "Sudah tuntas, pilih untuk bermain ulang." : "Pos berikutnya, pilih untuk mulai."
+                }`}
+                aria-current={index === completedCount ? "step" : undefined}
+                title={`${stop.order}. ${stop.name} · ${isComplete ? "Mainkan ulang" : "Mulai pos"}`}
+                className="group absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#123d49]"
+                style={position}
+              >
+                {marker}
+              </Link>
+            ) : (
+              <span
+                key={stop.id}
+                aria-hidden="true"
+                title={`Pos ${stop.order} terkunci`}
+                className="pointer-events-none absolute z-[5] -translate-x-1/2 -translate-y-1/2"
+                style={position}
+              >
+                {marker}
+              </span>
             );
           })}
-        </svg>
 
-        {stopPositions.map((point, index) => {
-          const stop = EXPEDITION_STOPS[index];
-          if (!stop) return null;
+          <span className="pointer-events-none absolute left-[12%] top-[7%] z-10 text-[9px] font-extrabold tracking-[0.16em] text-white md:left-[4%] md:top-3 md:text-[10px]">
+            SABANG
+          </span>
+          <span className="pointer-events-none absolute bottom-[2%] right-[5%] z-10 text-[9px] font-extrabold tracking-[0.16em] text-white md:bottom-3 md:right-3 md:text-[10px]">
+            MERAUKE
+          </span>
 
-          const isComplete = index < completedCount;
-          const isAvailable = index <= completedCount;
-          const marker = (
+          <div
+            aria-hidden="true"
+            className="traveler-marker pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2"
+            style={travelerStyle}
+          >
+            <span className="absolute bottom-1 left-1/2 h-4 w-9 -translate-x-1/2 rounded-full bg-[#d8fa72]/35 blur-md" />
             <span
-              aria-hidden="true"
-              className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
-                isAvailable ? "bg-[#123d49]/75 group-hover:bg-[#123d49]" : ""
-              }`}
-            >
-              <span
-                className={`rounded-full border-[1.5px] border-[#123d49] ${
-                  isComplete
-                    ? "h-3 w-3 bg-[#d8fa72]"
-                    : index === completedCount
-                      ? "h-4 w-4 bg-[#f7fbf4] ring-2 ring-[#d8fa72]/50"
-                      : "h-2 w-2 bg-white/75"
-                }`}
-              />
-            </span>
-          );
-          const position = {
-            left: `${(point.x / 1200) * 100}%`,
-            top: `${(point.y / 440) * 100}%`,
-          };
-
-          // Keep one active hit target on the map so nearby city markers do
-          // not compete for the same tap area. Completed stops can be replayed
-          // from their chapter list below.
-          return index === completedCount ? (
-            <Link
-              key={stop.id}
-              href={`/play?ekspedisi=${stop.id}`}
-              aria-label={`Pos ${stop.order}, ${stop.name}, ${stop.province}. ${
-                isComplete ? "Sudah tuntas, pilih untuk bermain ulang." : "Pos berikutnya, pilih untuk mulai."
-              }`}
-              aria-current={index === completedCount ? "step" : undefined}
-              title={`${stop.order}. ${stop.name} · ${isComplete ? "Mainkan ulang" : "Mulai pos"}`}
-              className="group absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#123d49]"
-              style={position}
-            >
-              {marker}
-            </Link>
-          ) : (
-            <span
-              key={stop.id}
-              aria-hidden="true"
-              title={`Pos ${stop.order} terkunci`}
-              className="pointer-events-none absolute z-[5] -translate-x-1/2 -translate-y-1/2"
-              style={position}
-            >
-              {marker}
-            </span>
-          );
-        })}
-
-        <span className="pointer-events-none absolute left-[9%] top-3 z-10 text-[9px] font-extrabold tracking-[0.16em] text-white md:left-[4%] md:text-[10px]">
-          SABANG
-        </span>
-        <span className="pointer-events-none absolute bottom-3 right-[5%] z-10 text-[9px] font-extrabold tracking-[0.16em] text-white md:right-3 md:text-[10px]">
-          MERAUKE
-        </span>
-
-        <div
-          aria-hidden="true"
-          className="traveler-marker pointer-events-none absolute z-20"
-          style={travelerStyle}
-        >
-          <span className="absolute bottom-1 left-1/2 h-4 w-9 -translate-x-1/2 rounded-full bg-[#d8fa72]/35 blur-md" />
-          <span
-            className="relative block h-12 w-12 bg-contain bg-center bg-no-repeat drop-shadow-[0_7px_8px_rgba(3,23,30,0.42)] sm:h-14 sm:w-14 lg:h-[4.5rem] lg:w-[4.5rem]"
-            style={{ backgroundImage: "url('/mission-icons/explorer-3d.webp')" }}
-          />
+              className="relative block h-12 w-12 bg-contain bg-center bg-no-repeat drop-shadow-[0_7px_8px_rgba(3,23,30,0.42)] sm:h-14 sm:w-14 lg:h-[4.5rem] lg:w-[4.5rem]"
+              style={{ backgroundImage: "url('/mission-icons/explorer-3d.webp')" }}
+            />
+          </div>
         </div>
       </div>
 
