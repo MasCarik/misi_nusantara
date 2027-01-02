@@ -2,6 +2,12 @@
 
 Alur ini memakai pesanan internal, transfer BRI, dan verifikasi manusia. Tidak ada gateway atau aktivasi otomatis dari bukti gambar.
 
+## Tarif yang berlaku
+
+- Keluarga Plus: Rp29.000 per bulan atau Rp249.000 per tahun.
+- Sekolah Perintis: Rp39.000 per siswa per tahun, minimum 50 kursi (Rp1.950.000 per tahun).
+- Nominal pesanan disimpan oleh database saat dibuat. Rincian pesanan adalah acuan jumlah transfer.
+
 ## Alur pelanggan
 
 1. Orang tua/wali atau admin sekolah dewasa masuk ke akun, lalu buka **Paket & Harga → Pesan paket**.

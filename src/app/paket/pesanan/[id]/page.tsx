@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { requireAuth } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
+import { formatRupiah } from "@/lib/billing/pricing";
 import type { PackageCode } from "@/types/database";
 
 export const metadata: Metadata = { title: "Instruksi Pembayaran Paket" };
@@ -31,9 +32,9 @@ export default async function PackageOrderDetailsPage({
   const order = data?.[0];
   if (error || !order) notFound();
 
-  const amount = order.amount_idr.toLocaleString("id-ID");
+  const amount = formatRupiah(order.amount_idr);
   const message = encodeURIComponent(
-    `Halo Misi Nusantara, saya sudah membuat pesanan ${PLAN_NAMES[order.plan_code]}. ID pesanan: ${order.id}. Total: Rp${amount}. Mohon konfirmasi nama penerima transfer BRI sebelum saya membayar.`
+    `Halo Misi Nusantara, saya sudah membuat pesanan ${PLAN_NAMES[order.plan_code]}. ID pesanan: ${order.id}. Total: ${amount}. Mohon konfirmasi nama penerima transfer BRI sebelum saya membayar.`
   );
 
   return (
@@ -60,7 +61,7 @@ export default async function PackageOrderDetailsPage({
                 Total
               </dt>
               <dd className="mt-1 text-xl font-black text-brand-950 dark:text-white">
-                Rp{amount}
+                {amount}
               </dd>
             </div>
             <div>
@@ -126,7 +127,7 @@ export default async function PackageOrderDetailsPage({
                 <p className="mt-3 text-sm leading-6 text-amber-950 dark:text-amber-50">
                   Sebelum transfer, chat WhatsApp untuk memastikan nama
                   penerima. Cocokkan nama yang muncul di aplikasi bank dengan
-                  konfirmasi penjual. Bayar tepat sejumlah Rp{amount}.
+                  konfirmasi penjual. Bayar tepat sejumlah {amount}.
                 </p>
               </div>
               <a

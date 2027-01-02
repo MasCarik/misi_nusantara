@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { requireAuth } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
+import { formatRupiah } from "@/lib/billing/pricing";
 import type { PackageCode } from "@/types/database";
 
 export const metadata: Metadata = { title: "Pesanan Paket Saya" };
@@ -73,7 +74,7 @@ export default async function MyPackageOrdersPage() {
                 </div>
                 <div className="text-right">
                   <p className="font-extrabold text-brand-950 dark:text-white">
-                    Rp{order.amount_idr.toLocaleString("id-ID")}
+                    {formatRupiah(order.amount_idr)}
                   </p>
                   <p className="mt-1 text-xs font-bold text-amber-800 dark:text-amber-200">
                     {order.status === "active"

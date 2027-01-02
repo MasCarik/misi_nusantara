@@ -7,6 +7,7 @@ import {
 } from "@/app/paket/actions";
 import { requireAuth } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
+import { formatRupiah } from "@/lib/billing/pricing";
 import type { PackageCode, PendingPackageOrder } from "@/types/database";
 
 export const metadata: Metadata = { title: "Aktivasi Paket" };
@@ -102,7 +103,7 @@ export default async function PackageAdminPage({
                   </div>
                   <div className="flex shrink-0 flex-col gap-3 md:items-end">
                     <p className="text-2xl font-black text-brand-950 dark:text-white">
-                      Rp{order.amount_idr.toLocaleString("id-ID")}
+                      {formatRupiah(order.amount_idr)}
                     </p>
                     <div className="flex flex-wrap gap-2">
                       <form action={rejectPackageOrderAction}>

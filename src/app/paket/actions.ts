@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAuth } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
+import { PACKAGE_PRICING } from "@/lib/billing/pricing";
 import type { PackageBillingPeriod, PackageCode } from "@/types/database";
 
 export async function createPackageOrderAction(formData: FormData) {
@@ -22,7 +23,13 @@ export async function createPackageOrderAction(formData: FormData) {
   if (packagePeriod !== "monthly" && packagePeriod !== "yearly") {
     redirect("/paket/pesan?error=period");
   }
-  if (!Number.isInteger(requestedSeats) || requestedSeats < 1) {
+  if (
+    !Number.isInteger(requestedSeats) ||
+    requestedSeats < 1 ||
+    (packageCode === "school_perintis" &&
+      (requestedSeats < PACKAGE_PRICING.schoolPerintis.minimumSeats ||
+        requestedSeats > PACKAGE_PRICING.schoolPerintis.maximumSeats))
+  ) {
     redirect("/paket/pesan?error=seats");
   }
 
@@ -37,7 +44,9 @@ export async function createPackageOrderAction(formData: FormData) {
   });
 
   if (error || !data?.id) {
-    const message = error?.message.includes("dewasa")
+    const message = error?.message.includes("kursi")
+      ? "seats"
+      : error?.message.includes("dewasa")
       ? "age"
       : error?.message.includes("pemilik atau admin")
         ? "school-role"

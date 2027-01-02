@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { IconCheck } from "@/components/brand/Icons";
+import { createClient } from "@/lib/supabase/server";
+import { PACKAGE_PRICING, formatRupiah } from "@/lib/billing/pricing";
 
 const SALES_WHATSAPP = "6285291440402";
 
 export const metadata: Metadata = {
   title: "Paket dan Harga",
   description:
-    "Coba Misi Nusantara gratis. Lihat harga perintis yang direncanakan untuk keluarga dan sekolah.",
+    "Coba Misi Nusantara gratis atau pilih paket keluarga dan sekolah dengan tarif yang berlaku.",
 };
 
 const plans = [
@@ -29,8 +31,8 @@ const plans = [
   {
     code: "family_plus",
     name: "Keluarga Plus",
-    price: "Rp29.000",
-    period: "/ bulan · atau Rp249.000 / tahun",
+    price: formatRupiah(PACKAGE_PRICING.familyPlus.monthlyIdr),
+    period: `/ bulan · atau ${formatRupiah(PACKAGE_PRICING.familyPlus.yearlyIdr)} / tahun`,
     summary: "Satu akun orang tua/wali untuk progres keluarga bersama.",
     items: [
       "Dibeli dan dikelola oleh akun orang tua/wali dewasa",
@@ -38,27 +40,35 @@ const plans = [
       "Lencana Keluarga Plus tampil di Dasbor setelah pembayaran diverifikasi",
       "Satu progres bersama untuk perangkat keluarga",
     ],
-    state: "Pesanan manual via BRI",
+    state: "Tersedia · aktivasi setelah verifikasi",
     featured: true,
   },
   {
     code: "school_perintis",
     name: "Sekolah Perintis",
-    price: "Rp39.000",
-    period: "/ siswa / tahun · minimum 50 siswa",
+    price: formatRupiah(PACKAGE_PRICING.schoolPerintis.yearlyPerStudentIdr),
+    period: `/ siswa / tahun · minimum ${PACKAGE_PRICING.schoolPerintis.minimumSeats} siswa`,
     summary: "Lisensi tahunan untuk organisasi sekolah yang sudah terhubung.",
     items: [
-      "Estimasi minimum Rp1.950.000 per tahun",
+      `Mulai ${formatRupiah(PACKAGE_PRICING.schoolPerintis.yearlyPerStudentIdr * PACKAGE_PRICING.schoolPerintis.minimumSeats)} per tahun`,
       "Kapasitas siswa sesuai jumlah kursi yang dibeli",
       "Siswa bergabung melalui kode kelas sekolah",
       "Lencana lisensi aktif tampil di Dasbor sekolah",
     ],
-    state: "Pesanan manual via BRI",
+    state: "Tersedia · aktivasi setelah verifikasi",
     featured: false,
   },
 ];
 
-export default function PackagesPage() {
+export default async function PackagesPage() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const { data: isBillingAdmin } = user
+    ? await supabase.rpc("is_package_billing_admin")
+    : { data: false };
+
   return (
     <main className="min-h-screen">
       <AppHeader />
@@ -71,9 +81,9 @@ export default function PackagesPage() {
             Harga yang ringan untuk mulai belajar.
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-slate-600 dark:text-slate-300">
-            Misi dasar tetap gratis. Paket keluarga dan sekolah bisa dipesan
-            oleh orang dewasa; transfer BRI dicocokkan manual sebelum akses
-            paket aktif.
+            Misi dasar tetap gratis. Tarif keluarga dan sekolah di bawah ini
+            berlaku untuk pesanan baru. Transfer BRI diverifikasi sebelum
+            akses paket aktif.
           </p>
         </section>
 
@@ -182,16 +192,27 @@ export default function PackagesPage() {
         </section>
 
         <p className="mx-auto mt-8 max-w-3xl text-center text-xs leading-5 text-slate-500 dark:text-slate-400">
-          Harga perintis merupakan rekomendasi awal dan bisa berubah setelah
-          uji coba. Paket keluarga memakai satu akun orang tua/wali dan satu
-          progres bersama, bukan profil anak yang terpisah. Paket sekolah
-          memerlukan organisasi dan kelas yang sudah disiapkan. Pesanan
-          hanya dibuat akun dewasa; akses aktif sesudah admin mencocokkan
-          transfer. Tidak ada biaya tersembunyi untuk permainan gratis.
+          Harga yang tercantum adalah tarif berlaku untuk pesanan baru. Total
+          tagihan ditetapkan saat pesanan dibuat dan ditampilkan pada halaman
+          instruksi pembayaran. Keluarga Plus memakai satu akun orang tua/wali
+          dengan progres bersama, bukan profil anak terpisah. Paket Sekolah
+          Perintis memerlukan organisasi sekolah yang sudah terhubung. Pesanan
+          berbayar dibuat oleh orang dewasa dan aktif setelah transfer BRI
+          diverifikasi. Jelajah Gratis tetap tanpa biaya.
         </p>
-        <p className="mt-3 text-center text-xs text-slate-500 dark:text-slate-400">
-          WhatsApp: <a className="font-semibold underline underline-offset-2" href={`https://wa.me/${SALES_WHATSAPP}`} target="_blank" rel="noopener noreferrer">+{SALES_WHATSAPP}</a>
-        </p>
+        <nav aria-label="Tautan paket" className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm font-bold">
+          <Link href="/paket/pesanan" className="text-emerald-800 underline underline-offset-4 dark:text-accent-200">
+            Riwayat pesanan saya
+          </Link>
+          {isBillingAdmin ? (
+            <Link href="/admin/paket" className="text-emerald-800 underline underline-offset-4 dark:text-accent-200">
+              Verifikasi pembayaran
+            </Link>
+          ) : null}
+          <a className="text-emerald-800 underline underline-offset-4 dark:text-accent-200" href={`https://wa.me/${SALES_WHATSAPP}`} target="_blank" rel="noopener noreferrer">
+            Tanya melalui WhatsApp
+          </a>
+        </nav>
       </div>
     </main>
   );

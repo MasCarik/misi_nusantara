@@ -4,13 +4,14 @@ import { AppHeader } from "@/components/layout/AppHeader";
 import { createPackageOrderAction } from "@/app/paket/actions";
 import { requireAuth } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
+import { PACKAGE_PRICING, formatRupiah } from "@/lib/billing/pricing";
 
 export const metadata: Metadata = { title: "Pesan Paket" };
 
 const errors: Record<string, string> = {
   age: "Pembelian harus dilakukan oleh orang tua/wali atau admin sekolah dewasa. Periksa tahun lahir di profil akun.",
   "school-role": "Paket sekolah hanya dapat dipesan pemilik atau admin sekolah yang sudah terhubung.",
-  seats: "Jumlah kursi sekolah minimal 50.",
+  seats: `Jumlah kursi harus ${PACKAGE_PRICING.schoolPerintis.minimumSeats} sampai ${PACKAGE_PRICING.schoolPerintis.maximumSeats}, dan tidak boleh di bawah jumlah siswa aktif saat ini.`,
   plan: "Paket yang dipilih tidak tersedia.",
   period: "Periode paket tidak valid.",
   unavailable: "Pesanan belum dapat dibuat. Pastikan migrasi paket sudah aktif atau hubungi kami melalui WhatsApp.",
@@ -75,10 +76,10 @@ export default async function PackageOrderPage({
               Keluarga Plus
             </p>
             <p className="font-display mt-3 text-2xl font-black text-brand-950 dark:text-white">
-              Rp29.000 / bulan
+              {formatRupiah(PACKAGE_PRICING.familyPlus.monthlyIdr)} / bulan
             </p>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-              atau Rp249.000 / tahun
+              atau {formatRupiah(PACKAGE_PRICING.familyPlus.yearlyIdr)} / tahun
             </p>
             <form action={createPackageOrderAction} className="mt-6 space-y-3">
               <input type="hidden" name="package_code" value="family_plus" />
@@ -106,10 +107,10 @@ export default async function PackageOrderPage({
               Sekolah Perintis
             </p>
             <p className="font-display mt-3 text-2xl font-black text-brand-950 dark:text-white">
-              Rp39.000 / siswa / tahun
+              {formatRupiah(PACKAGE_PRICING.schoolPerintis.yearlyPerStudentIdr)} / siswa / tahun
             </p>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-              Minimal 50 kursi · Rp1.950.000
+              Minimal {PACKAGE_PRICING.schoolPerintis.minimumSeats} kursi · {formatRupiah(PACKAGE_PRICING.schoolPerintis.yearlyPerStudentIdr * PACKAGE_PRICING.schoolPerintis.minimumSeats)} / tahun
             </p>
             {organizations.length > 0 ? (
               <form action={createPackageOrderAction} className="mt-6 space-y-3">
@@ -149,9 +150,9 @@ export default async function PackageOrderPage({
                   <input
                     type="number"
                     name="seat_count"
-                    min={50}
-                    max={10000}
-                    defaultValue={50}
+                    min={PACKAGE_PRICING.schoolPerintis.minimumSeats}
+                    max={PACKAGE_PRICING.schoolPerintis.maximumSeats}
+                    defaultValue={PACKAGE_PRICING.schoolPerintis.minimumSeats}
                     required
                     className="mt-2 min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 dark:border-white/15 dark:bg-slate-900 dark:text-white"
                   />
@@ -175,7 +176,9 @@ export default async function PackageOrderPage({
         <p className="mt-6 text-xs leading-5 text-slate-500 dark:text-slate-400">
           Dengan membuat pesanan, kamu meminta kami menghubungimu untuk
           pembayaran. Jangan membayar pesanan yang tidak kamu kenali. Akses
-          paket tetap pending sampai transfer diverifikasi.
+          paket tetap pending sampai transfer diverifikasi. Tagihan final
+          mengikuti jumlah kursi yang dipilih dan ditetapkan server saat
+          pesanan dibuat.
         </p>
       </div>
     </main>
